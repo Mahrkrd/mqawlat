@@ -1,0 +1,158 @@
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table';
+import { Pagination } from '@/components/pagination';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { useState } from 'react';
+import { Plus, Eye, Pencil, Trash2, Search } from 'lucide-react';
+import type { PaginatedData } from '@/types/models';
+import type { Customer } from '@/types/auth';
+
+interface Props {
+    customers: PaginatedData<Customer>;
+    filters: { search?: string };
+}
+
+export default function CustomersIndex({ customers, filters }: Props) {
+    const [search, setSearch] = useState(filters.search || '');
+    const [deleteId, setDeleteId] = useState<number | null>(null);
+
+    function handleSearch(e: React.FormEvent) {
+        e.preventDefault();
+        router.get(
+            '/customers',
+            { search: search || undefined },
+            { preserveState: true },
+        );
+    }
+
+    function handleDelete() {
+        if (deleteId) {
+            router.delete(`/customers/${deleteId}`, { preserveScroll: true });
+            setDeleteId(null);
+        }
+    }
+
+    return (
+        <>
+            <Head title="العملاء" />
+            <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                    <h1 className="text-2xl font-bold">العملاء</h1>
+                    <Button asChild>
+                        <Link href="/customers/create">
+                            <Plus className="ml-2 h-4 w-4" />
+                            إضافة عميل
+                        </Link>
+                    </Button>
+                </div>
+
+                <form onSubmit={handleSearch} className="flex gap-2">
+                    <Input
+                        placeholder="بحث بالاسم..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        className="max-w-sm"
+                    />
+                    <Button type="submit" variant="outline">
+                        <Search className="h-4 w-4" />
+                    </Button>
+                </form>
+
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>الاسم</TableHead>
+                            <TableHead>الهاتف</TableHead>
+                            <TableHead>المندوب</TableHead>
+                            <TableHead>الرصيد</TableHead>
+                            <TableHead>الإجراءات</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {customers.data.length === 0 ? (
+                            <TableRow>
+                                <TableCell
+                                    colSpan={5}
+                                    className="text-center text-muted-foreground"
+                                >
+                                    لا توجد بيانات
+                                </TableCell>
+                            </TableRow>
+                        ) : (
+                            customers.data.map((customer) => (
+                                <TableRow key={customer.id}>
+                                    <TableCell className="font-medium">
+                                        {customer.name}
+                                    </TableCell>
+                                    <TableCell>
+                                        {customer.phone || '-'}
+                                    </TableCell>
+                                    <TableCell>{customer.rep || '-'}</TableCell>
+                                    <TableCell>
+                                        {Number(
+                                            customer.balance,
+                                        ).toLocaleString()}
+                                    </TableCell>
+                                    <TableCell>
+                                        <div className="flex gap-1">
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                asChild
+                                            >
+                                                <Link
+                                                    href={`/customers/${customer.id}`}
+                                                >
+                                                    <Eye className="h-4 w-4" />
+                                                </Link>
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                asChild
+                                            >
+                                                <Link
+                                                    href={`/customers/${customer.id}/edit`}
+                                                >
+                                                    <Pencil className="h-4 w-4" />
+                                                </Link>
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                onClick={() =>
+                                                    setDeleteId(customer.id)
+                                                }
+                                            >
+                                                <Trash2 className="h-4 w-4 text-destructive" />
+                                            </Button>
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        )}
+                    </TableBody>
+                </Table>
+
+                <Pagination links={customers.links} />
+
+                <ConfirmDialog
+                    open={deleteId !== null}
+                    onConfirm={handleDelete}
+                    onCancel={() => setDeleteId(null)}
+                    title="حذف العميل"
+                    description="هل أنت متأكد من حذف هذا العميل؟ لا يمكن التراجع عن هذا الإجراء."
+                />
+            </div>
+        </>
+    );
+}

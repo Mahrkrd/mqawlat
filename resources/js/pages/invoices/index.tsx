@@ -1,0 +1,202 @@
+import { Head, Link, router } from '@inertiajs/react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table';
+import { Pagination } from '@/components/pagination';
+import { StatusBadge } from '@/components/status-badge';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { useState } from 'react';
+import { Plus, Eye, Pencil, Trash2, Printer, Search } from 'lucide-react';
+import type { PaginatedData, Invoice } from '@/types/models';
+
+interface Props {
+    invoices: PaginatedData<Invoice>;
+    filters: { search?: string; status?: string };
+}
+
+export default function InvoicesIndex({ invoices, filters }: Props) {
+    const [search, setSearch] = useState(filters.search || '');
+    const [status, setStatus] = useState(filters.status || '');
+    const [deleteId, setDeleteId] = useState<number | null>(null);
+
+    function handleSearch(e: React.FormEvent) {
+        e.preventDefault();
+        router.get(
+            '/invoices',
+            { search: search || undefined, status: status || undefined },
+            { preserveState: true },
+        );
+    }
+
+    function handleDelete() {
+        if (deleteId) {
+            router.delete(`/invoices/${deleteId}`, { preserveScroll: true });
+            setDeleteId(null);
+        }
+    }
+
+    return (
+        <>
+            <Head title="الفواتير" />
+            <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                    <h1 className="text-2xl font-bold">الفواتير</h1>
+                    <Button asChild>
+                        <Link href="/invoices/create">
+                            <Plus className="ml-2 h-4 w-4" />
+                            إضافة فاتورة
+                        </Link>
+                    </Button>
+                </div>
+
+                <form onSubmit={handleSearch} className="flex gap-2">
+                    <Input
+                        placeholder="بحث بالمرجع أو اسم العميل..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        className="max-w-sm"
+                    />
+                    <Select
+                        value={status}
+                        onValueChange={(v) => {
+                            setStatus(v === 'all' ? '' : v);
+                        }}
+                    >
+                        <SelectTrigger className="w-40">
+                            <SelectValue placeholder="الحالة" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">الكل</SelectItem>
+                            <SelectItem value="paid">مدفوع</SelectItem>
+                            <SelectItem value="unpaid">غير مدفوع</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <Button type="submit" variant="outline">
+                        <Search className="h-4 w-4" />
+                    </Button>
+                </form>
+
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>المرجع</TableHead>
+                            <TableHead>التاريخ</TableHead>
+                            <TableHead>العميل</TableHead>
+                            <TableHead>الإجمالي</TableHead>
+                            <TableHead>العملة</TableHead>
+                            <TableHead>الحالة</TableHead>
+                            <TableHead>الإجراءات</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {invoices.data.length === 0 ? (
+                            <TableRow>
+                                <TableCell
+                                    colSpan={7}
+                                    className="text-center text-muted-foreground"
+                                >
+                                    لا توجد فواتير
+                                </TableCell>
+                            </TableRow>
+                        ) : (
+                            invoices.data.map((inv) => (
+                                <TableRow key={inv.id}>
+                                    <TableCell className="font-medium">
+                                        {inv.ref}
+                                    </TableCell>
+                                    <TableCell>{inv.date || '-'}</TableCell>
+                                    <TableCell>
+                                        {inv.customer?.name || '-'}
+                                    </TableCell>
+                                    <TableCell>
+                                        {Number(
+                                            inv.total_price,
+                                        ).toLocaleString()}
+                                    </TableCell>
+                                    <TableCell>
+                                        {inv.currency?.name || '-'}
+                                    </TableCell>
+                                    <TableCell>
+                                        <StatusBadge
+                                            status={inv.payment_status}
+                                        />
+                                    </TableCell>
+                                    <TableCell>
+                                        <div className="flex gap-1">
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                asChild
+                                            >
+                                                <Link
+                                                    href={`/invoices/${inv.id}`}
+                                                >
+                                                    <Eye className="h-4 w-4" />
+                                                </Link>
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                asChild
+                                            >
+                                                <Link
+                                                    href={`/invoices/${inv.id}/edit`}
+                                                >
+                                                    <Pencil className="h-4 w-4" />
+                                                </Link>
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                asChild
+                                            >
+                                                <a
+                                                    href={`/invoices/${inv.id}/print`}
+                                                    target="_blank"
+                                                >
+                                                    <Printer className="h-4 w-4" />
+                                                </a>
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                onClick={() =>
+                                                    setDeleteId(inv.id)
+                                                }
+                                            >
+                                                <Trash2 className="h-4 w-4 text-destructive" />
+                                            </Button>
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        )}
+                    </TableBody>
+                </Table>
+                <Pagination links={invoices.links} />
+
+                <ConfirmDialog
+                    open={deleteId !== null}
+                    onConfirm={handleDelete}
+                    onCancel={() => setDeleteId(null)}
+                    title="حذف الفاتورة"
+                    description="هل أنت متأكد من حذف هذه الفاتورة؟"
+                />
+            </div>
+        </>
+    );
+}

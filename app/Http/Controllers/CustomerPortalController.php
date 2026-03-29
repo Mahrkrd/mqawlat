@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Currency;
+use App\Exports\ExpensesExport;
+use App\Exports\TransactionsExport;
+use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+use Maatwebsite\Excel\Facades\Excel;
+
+class CustomerPortalController extends Controller
+{
+    public function index()
+    {
+        $customer = Auth::guard('customer')->user();
+        $customer->load('client');
+
+        $invoices = $customer->invoices()->with('currency')->latest()->paginate(10, ['*'], 'invoices_page');
+        $expenses = $customer->expenses()->with(['category', 'currency'])->latest()->paginate(10, ['*'], 'expenses_page');
+        $transactions = $customer->transactions()->with(['transactionType', 'currency'])->latest()->paginate(10, ['*'], 'transactions_page');
+
+        $currencies = Currency::all();
+        $balances = [];
+        foreach ($currencies as $currency) {
+            $deposits = $customer->transactions()->whereHas('transactionType', fn($q) => $q->where('operation', '+'))->where('currency_id', $currency->id)->sum('amount');
+            $withdrawals = $customer->transactions()->whereHas('transactionType', fn($q) => $q->where('operation', '-'))->where('currency_id', $currency->id)->sum('amount');
+            $balances[$currency->name] = [
+                'deposits' => $deposits,
+                'withdrawals' => $withdrawals,
+                'balance' => $deposits - $withdrawals,
+            ];
+        }
+
+        return Inertia::render('customer-portal/dashboard', [
+            'customer' => $customer,
+            'invoices' => $invoices,
+            'expenses' => $expenses,
+            'transactions' => $transactions,
+            'balances' => $balances,
+        ]);
+    }
+
+    public function exportExpenses()
+    {
+        $customer = Auth::guard('customer')->user();
+        return Excel::download(new ExpensesExport($customer->client_id, null, null, $customer->id), 'expenses.xlsx');
+    }
+
+    public function exportTransactions()
+    {
+        $customer = Auth::guard('customer')->user();
+        return Excel::download(new TransactionsExport($customer->client_id, null, null, $customer->id), 'transactions.xlsx');
+    }
+}

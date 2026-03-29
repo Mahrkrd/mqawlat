@@ -1,0 +1,251 @@
+import { Head, Link } from '@inertiajs/react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
+import { StatusBadge } from '@/components/status-badge';
+import { Pagination } from '@/components/pagination';
+import { StatCard } from '@/components/stat-card';
+import { ArrowRight, Pencil } from 'lucide-react';
+import type {
+    PaginatedData,
+    Invoice,
+    Expense,
+    Transaction,
+} from '@/types/models';
+import type { Customer } from '@/types/auth';
+
+interface Props {
+    customer: Customer;
+    invoices: PaginatedData<Invoice>;
+    expenses: PaginatedData<Expense>;
+    transactions: PaginatedData<Transaction>;
+    balances: Record<
+        string,
+        {
+            deposits: number;
+            withdrawals: number;
+            expenses: number;
+            invoices: number;
+            balance: number;
+        }
+    >;
+}
+
+export default function CustomerShow({
+    customer,
+    invoices,
+    expenses,
+    transactions,
+    balances,
+}: Props) {
+    return (
+        <>
+            <Head title={customer.name} />
+            <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                        <Button variant="ghost" size="icon" asChild>
+                            <Link href="/customers">
+                                <ArrowRight className="h-4 w-4" />
+                            </Link>
+                        </Button>
+                        <div>
+                            <h1 className="text-2xl font-bold">
+                                {customer.name}
+                            </h1>
+                            <p className="text-sm text-muted-foreground">
+                                {customer.phone} | {customer.address}
+                            </p>
+                        </div>
+                    </div>
+                    <Button asChild>
+                        <Link href={`/customers/${customer.id}/edit`}>
+                            <Pencil className="ml-2 h-4 w-4" />
+                            تعديل
+                        </Link>
+                    </Button>
+                </div>
+
+                <div className="grid gap-4 md:grid-cols-3">
+                    {Object.entries(balances).map(([currency, data]) => (
+                        <Card key={currency}>
+                            <CardHeader className="pb-2">
+                                <CardTitle className="text-sm">
+                                    {currency}
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-1 text-sm">
+                                <div className="flex justify-between">
+                                    <span>الإيداعات:</span>
+                                    <span className="text-green-600">
+                                        {data.deposits.toLocaleString()}
+                                    </span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span>السحوبات:</span>
+                                    <span className="text-red-600">
+                                        {data.withdrawals.toLocaleString()}
+                                    </span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span>الفواتير:</span>
+                                    <span>
+                                        {data.invoices.toLocaleString()}
+                                    </span>
+                                </div>
+                                <div className="flex justify-between border-t pt-1 font-bold">
+                                    <span>الرصيد:</span>
+                                    <span>{data.balance.toLocaleString()}</span>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+
+                <Tabs defaultValue="invoices" dir="rtl">
+                    <TabsList>
+                        <TabsTrigger value="invoices">
+                            الفواتير ({invoices.total})
+                        </TabsTrigger>
+                        <TabsTrigger value="expenses">
+                            المصاريف ({expenses.total})
+                        </TabsTrigger>
+                        <TabsTrigger value="transactions">
+                            المعاملات ({transactions.total})
+                        </TabsTrigger>
+                    </TabsList>
+
+                    <TabsContent value="invoices">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>المرجع</TableHead>
+                                    <TableHead>التاريخ</TableHead>
+                                    <TableHead>الإجمالي</TableHead>
+                                    <TableHead>العملة</TableHead>
+                                    <TableHead>الحالة</TableHead>
+                                    <TableHead>الإجراءات</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {invoices.data.map((inv) => (
+                                    <TableRow key={inv.id}>
+                                        <TableCell>{inv.ref}</TableCell>
+                                        <TableCell>{inv.date || '-'}</TableCell>
+                                        <TableCell>
+                                            {Number(
+                                                inv.total_price,
+                                            ).toLocaleString()}
+                                        </TableCell>
+                                        <TableCell>
+                                            {inv.currency?.name}
+                                        </TableCell>
+                                        <TableCell>
+                                            <StatusBadge
+                                                status={inv.payment_status}
+                                            />
+                                        </TableCell>
+                                        <TableCell>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                asChild
+                                            >
+                                                <Link
+                                                    href={`/invoices/${inv.id}`}
+                                                >
+                                                    عرض
+                                                </Link>
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                        <Pagination links={invoices.links} />
+                    </TabsContent>
+
+                    <TabsContent value="expenses">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>الوصف</TableHead>
+                                    <TableHead>الفئة</TableHead>
+                                    <TableHead>المبلغ</TableHead>
+                                    <TableHead>العملة</TableHead>
+                                    <TableHead>التاريخ</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {expenses.data.map((exp) => (
+                                    <TableRow key={exp.id}>
+                                        <TableCell>
+                                            {exp.title || '-'}
+                                        </TableCell>
+                                        <TableCell>
+                                            {exp.category?.name}
+                                        </TableCell>
+                                        <TableCell>
+                                            {Number(
+                                                exp.amount,
+                                            ).toLocaleString()}
+                                        </TableCell>
+                                        <TableCell>
+                                            {exp.currency?.name}
+                                        </TableCell>
+                                        <TableCell>{exp.date || '-'}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                        <Pagination links={expenses.links} />
+                    </TabsContent>
+
+                    <TabsContent value="transactions">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>المرجع</TableHead>
+                                    <TableHead>النوع</TableHead>
+                                    <TableHead>المبلغ</TableHead>
+                                    <TableHead>العملة</TableHead>
+                                    <TableHead>التاريخ</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {transactions.data.map((trx) => (
+                                    <TableRow key={trx.id}>
+                                        <TableCell>{trx.ref}</TableCell>
+                                        <TableCell>
+                                            {trx.transactionType?.name}
+                                        </TableCell>
+                                        <TableCell>
+                                            {Number(
+                                                trx.amount,
+                                            ).toLocaleString()}
+                                        </TableCell>
+                                        <TableCell>
+                                            {trx.currency?.name}
+                                        </TableCell>
+                                        <TableCell>
+                                            {trx.transaction_date || '-'}
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                        <Pagination links={transactions.links} />
+                    </TabsContent>
+                </Tabs>
+            </div>
+        </>
+    );
+}

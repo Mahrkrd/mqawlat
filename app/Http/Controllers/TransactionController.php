@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreTransactionRequest;
+use App\Models\Transaction;
+use App\Models\TransactionType;
+use App\Models\Customer;
+use App\Models\Invoice;
+use App\Models\Currency;
+use App\Exports\TransactionsExport;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Maatwebsite\Excel\Facades\Excel;
+
+class TransactionController extends Controller
+{
+    private function generateRef(): string
+    {
+        $count = DB::table('transactions')->where('client_id', Auth::user()->client_id)->count() + 1;
+        return 'TRX-' . str_pad($count, 5, '0', STR_PAD_LEFT);
+    }
+
+    public function index(Request $request)
+    {
+        $clientId = Auth::user()->client_id;
+
+        $transactions = Transaction::where('client_id', $clientId)
+            ->with(['transactionType', 'currency', 'customer'])
+            ->when($request->search, fn($q, $s) => $q->where('ref', 'like', "%{$s}%")
+                ->orWhereHas('customer', fn($q) => $q->where('name', 'like', "%{$s}%")))
+            ->when($request->from, fn($q, $d) => $q->where('transaction_date', '>=', $d))
+            ->when($request->to, fn($q, $d) => $q->where('transaction_date', '<=', $d))
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return Inertia::render('transactions/index', [
+            'transactions' => $transactions,
+            'currencies' => Currency::all(),
+            'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
+            'transactionTypes' => TransactionType::all(),
+            'filters' => $request->only('search', 'from', 'to'),
+        ]);
+    }
+
+    public function create()
+    {
+        $clientId = Auth::user()->client_id;
+        return Inertia::render('transactions/create', [
+            'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
+            'transactionTypes' => TransactionType::all(),
+            'currencies' => Currency::all(),
+            'invoices' => Invoice::where('client_id', $clientId)->select('id', 'ref')->get(),
+        ]);
+    }
+
+    public function store(StoreTransactionRequest $request)
+    {
+        $data = $request->validated();
+        $data['client_id'] = Auth::user()->client_id;
+        $data['ref'] = $this->generateRef();
+
+        Transaction::create($data);
+
+        return redirect()->route('transactions.index')->with('success', 'تم إضافة المعاملة بنجاح');
+    }
+
+    public function edit(Transaction $transaction)
+    {
+        abort_unless($transaction->client_id === Auth::user()->client_id, 403);
+        $clientId = Auth::user()->client_id;
+
+        return Inertia::render('transactions/edit', [
+            'transaction' => $transaction->load(['transactionType', 'currency', 'customer']),
+            'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
+            'transactionTypes' => TransactionType::all(),
+            'currencies' => Currency::all(),
+            'invoices' => Invoice::where('client_id', $clientId)->select('id', 'ref')->get(),
+        ]);
+    }
+
+    public function update(StoreTransactionRequest $request, Transaction $transaction)
+    {
+        abort_unless($transaction->client_id === Auth::user()->client_id, 403);
+        $transaction->update($request->validated());
+        return redirect()->route('transactions.index')->with('success', 'تم تحديث المعاملة بنجاح');
+    }
+
+    public function destroy(Transaction $transaction)
+    {
+        abort_unless($transaction->client_id === Auth::user()->client_id, 403);
+        $transaction->delete();
+        return redirect()->route('transactions.index')->with('success', 'تم حذف المعاملة بنجاح');
+    }
+
+    public function export(Request $request)
+    {
+        $clientId = Auth::user()->client_id;
+        return Excel::download(new TransactionsExport($clientId, $request->from, $request->to), 'transactions.xlsx');
+    }
+}

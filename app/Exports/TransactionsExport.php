@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Exports;
+
+use App\Models\Transaction;
+use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithMapping;
+
+class TransactionsExport implements FromQuery, WithHeadings, WithMapping
+{
+    public function __construct(
+        protected int $clientId,
+        protected ?string $from = null,
+        protected ?string $to = null,
+        protected ?int $customerId = null,
+    ) {}
+
+    public function query()
+    {
+        $query = Transaction::query()
+            ->where('client_id', $this->clientId)
+            ->with(['transactionType', 'currency', 'customer']);
+
+        if ($this->customerId) {
+            $query->where('customer_id', $this->customerId);
+        }
+        if ($this->from) {
+            $query->where('transaction_date', '>=', $this->from);
+        }
+        if ($this->to) {
+            $query->where('transaction_date', '<=', $this->to);
+        }
+
+        return $query;
+    }
+
+    public function headings(): array
+    {
+        return ['رقم المعاملة', 'العميل', 'المبلغ', 'العملة', 'نوع العملية', 'التاريخ'];
+    }
+
+    public function map($transaction): array
+    {
+        return [
+            $transaction->ref,
+            $transaction->customer?->name ?? '-',
+            $transaction->amount,
+            $transaction->currency?->name ?? '-',
+            $transaction->transactionType?->name ?? '-',
+            $transaction->transaction_date?->format('Y-m-d') ?? '-',
+        ];
+    }
+}
