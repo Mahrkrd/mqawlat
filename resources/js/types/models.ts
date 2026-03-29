@@ -17,6 +17,7 @@ export type Expense = {
     amount: number;
     date: string | null;
     note: string | null;
+    photo: string | null;
     client_id: number;
     currency_id: number;
     customer_id: number | null;

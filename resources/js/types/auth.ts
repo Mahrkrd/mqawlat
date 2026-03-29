@@ -9,6 +9,9 @@ export type Client = {
     report_stamp: string | null;
     system_name: string | null;
     system_icon: string | null;
+    email_report_enabled: boolean;
+    email_report_address: string | null;
+    email_report_frequency: 'daily' | 'weekly' | 'monthly';
 };
 
 export type User = {

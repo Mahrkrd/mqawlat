@@ -11,13 +11,13 @@ class SettingsController extends Controller
 {
     public function edit()
     {
-        $client = Client::find(Auth::user()->client_id);
+        $client = Client::find(Auth::guard('web')->user()->client_id);
         return Inertia::render('settings/index', ['client' => $client]);
     }
 
     public function update(UpdateSettingsRequest $request)
     {
-        $client = Client::find(Auth::user()->client_id);
+        $client = Client::find(Auth::guard('web')->user()->client_id);
         $data = $request->validated();
 
         foreach (['system_icon', 'report_header_bg', 'report_stamp'] as $fileField) {

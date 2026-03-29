@@ -10,8 +10,11 @@ use App\Models\Currency;
 use App\Exports\ExpensesExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Maatwebsite\Excel\Facades\Excel;
+use Spatie\Image\Image;
+use Spatie\Image\Enums\Fit;
 
 class ExpenseController extends Controller
 {
@@ -54,6 +57,10 @@ class ExpenseController extends Controller
         $data = $request->validated();
         $data['client_id'] = Auth::user()->client_id;
 
+        if ($request->hasFile('photo')) {
+            $data['photo'] = $this->storeAndOptimizePhoto($request->file('photo'), $data['client_id']);
+        }
+
         Expense::create($data);
 
         return redirect()->route('expenses.index')->with('success', 'تم إضافة المصروف بنجاح');
@@ -75,13 +82,27 @@ class ExpenseController extends Controller
     public function update(StoreExpenseRequest $request, Expense $expense)
     {
         abort_unless($expense->client_id === Auth::user()->client_id, 403);
-        $expense->update($request->validated());
+
+        $data = $request->validated();
+
+        if ($request->hasFile('photo')) {
+            // Delete old photo
+            if ($expense->photo) {
+                Storage::disk('public')->delete($expense->photo);
+            }
+            $data['photo'] = $this->storeAndOptimizePhoto($request->file('photo'), $expense->client_id);
+        }
+
+        $expense->update($data);
         return redirect()->route('expenses.index')->with('success', 'تم تحديث المصروف بنجاح');
     }
 
     public function destroy(Expense $expense)
     {
         abort_unless($expense->client_id === Auth::user()->client_id, 403);
+        if ($expense->photo) {
+            Storage::disk('public')->delete($expense->photo);
+        }
         $expense->delete();
         return redirect()->route('expenses.index')->with('success', 'تم حذف المصروف بنجاح');
     }
@@ -90,5 +111,18 @@ class ExpenseController extends Controller
     {
         $clientId = Auth::user()->client_id;
         return Excel::download(new ExpensesExport($clientId, $request->from, $request->to), 'expenses.xlsx');
+    }
+
+    private function storeAndOptimizePhoto($file, int $clientId): string
+    {
+        $path = $file->store("clients/{$clientId}/expenses", 'public');
+        $fullPath = Storage::disk('public')->path($path);
+
+        Image::load($fullPath)
+            ->fit(Fit::Max, 1200, 1200)
+            ->quality(80)
+            ->save();
+
+        return $path;
     }
 }

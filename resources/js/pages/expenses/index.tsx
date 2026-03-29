@@ -192,6 +192,7 @@ export default function ExpensesIndex({
                             <TableHead>العملة</TableHead>
                             <TableHead>المبلغ</TableHead>
                             <TableHead>التاريخ</TableHead>
+                            <TableHead>الصورة</TableHead>
                             <TableHead>ملاحظة</TableHead>
                             <TableHead>الإجراءات</TableHead>
                         </TableRow>
@@ -200,7 +201,7 @@ export default function ExpensesIndex({
                         {expenses.data.length === 0 ? (
                             <TableRow>
                                 <TableCell
-                                    colSpan={9}
+                                    colSpan={10}
                                     className="text-center text-muted-foreground"
                                 >
                                     لا توجد مصروفات
@@ -230,6 +231,23 @@ export default function ExpensesIndex({
                                         ).toLocaleString()}
                                     </TableCell>
                                     <TableCell>{expense.date || '-'}</TableCell>
+                                    <TableCell>
+                                        {expense.photo ? (
+                                            <a
+                                                href={`/storage/${expense.photo}`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
+                                                <img
+                                                    src={`/storage/${expense.photo}`}
+                                                    alt="صورة المصروف"
+                                                    className="h-10 w-10 rounded border object-cover"
+                                                />
+                                            </a>
+                                        ) : (
+                                            '-'
+                                        )}
+                                    </TableCell>
                                     <TableCell>{expense.note || '-'}</TableCell>
                                     <TableCell>
                                         <div className="flex gap-1">

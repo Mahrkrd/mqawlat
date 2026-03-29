@@ -12,6 +12,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import InputError from '@/components/input-error';
+import { FileUpload } from '@/components/file-upload';
 import type { ExpenseCategory, Currency } from '@/types/models';
 
 interface Props {
@@ -33,11 +34,12 @@ export default function ExpenseCreate({
         date: '',
         title: '',
         note: '',
+        photo: null as File | null,
     });
 
     function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
-        post('/expenses');
+        post('/expenses', { forceFormData: true });
     }
 
     return (
@@ -171,6 +173,15 @@ export default function ExpenseCreate({
                                     rows={3}
                                 />
                                 <InputError message={errors.note} />
+                            </div>
+                            <div className="space-y-2">
+                                <FileUpload
+                                    name="photo"
+                                    label="صورة المصروف"
+                                    accept="image/*"
+                                    onChange={(file) => setData('photo', file)}
+                                />
+                                <InputError message={errors.photo} />
                             </div>
                             <div className="flex gap-2">
                                 <Button type="submit" disabled={processing}>

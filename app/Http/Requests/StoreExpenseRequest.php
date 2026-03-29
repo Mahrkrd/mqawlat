@@ -21,6 +21,7 @@ class StoreExpenseRequest extends FormRequest
             'customer_id' => 'required|exists:customers,id',
             'date' => 'nullable|date',
             'note' => 'nullable|string',
+            'photo' => 'nullable|image|max:5120',
         ];
     }
 }

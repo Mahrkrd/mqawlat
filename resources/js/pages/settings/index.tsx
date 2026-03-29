@@ -4,6 +4,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FileUpload } from '@/components/file-upload';
+import { Switch } from '@/components/ui/switch';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import InputError from '@/components/input-error';
 import { Toaster } from '@/components/ui/sonner';
 import { toast } from 'sonner';
@@ -37,6 +45,9 @@ export default function SettingsIndex({ client }: Props) {
         system_icon: null as File | null,
         report_header_bg: null as File | null,
         report_stamp: null as File | null,
+        email_report_enabled: client.email_report_enabled ?? false,
+        email_report_address: client.email_report_address || '',
+        email_report_frequency: client.email_report_frequency || 'weekly',
     });
 
     useEffect(() => {
@@ -68,7 +79,10 @@ export default function SettingsIndex({ client }: Props) {
                                     <Input
                                         value={data.system_name}
                                         onChange={(e) =>
-                                            setData('system_name', e.target.value)
+                                            setData(
+                                                'system_name',
+                                                e.target.value,
+                                            )
                                         }
                                         placeholder="مثال: نظام دلور"
                                     />
@@ -87,7 +101,9 @@ export default function SettingsIndex({ client }: Props) {
 
                             <hr className="my-2" />
 
-                            <h3 className="text-sm font-medium text-muted-foreground">معلومات العميل</h3>
+                            <h3 className="text-sm font-medium text-muted-foreground">
+                                معلومات العميل
+                            </h3>
                             <div className="grid gap-4 md:grid-cols-2">
                                 <div className="space-y-2">
                                     <Label>الاسم *</Label>
@@ -134,7 +150,9 @@ export default function SettingsIndex({ client }: Props) {
 
                             <hr className="my-2" />
 
-                            <h3 className="text-sm font-medium text-muted-foreground">ملفات التقارير</h3>
+                            <h3 className="text-sm font-medium text-muted-foreground">
+                                ملفات التقارير
+                            </h3>
                             <div className="grid gap-4 md:grid-cols-2">
                                 <FileUpload
                                     name="report_header_bg"
@@ -155,6 +173,96 @@ export default function SettingsIndex({ client }: Props) {
                                     }
                                 />
                                 <InputError message={errors.report_stamp} />
+                            </div>
+
+                            <hr className="my-2" />
+
+                            <h3 className="text-sm font-medium text-muted-foreground">
+                                إرسال التقارير بالبريد الإلكتروني
+                            </h3>
+                            <div className="space-y-4">
+                                <div className="flex items-center justify-between rounded-lg border p-4">
+                                    <div className="space-y-0.5">
+                                        <Label>تفعيل إرسال التقارير</Label>
+                                        <p className="text-xs text-muted-foreground">
+                                            إرسال تقارير المصروفات والحركات
+                                            كملفات Excel
+                                        </p>
+                                    </div>
+                                    <Switch
+                                        checked={data.email_report_enabled}
+                                        onCheckedChange={(checked) =>
+                                            setData(
+                                                'email_report_enabled',
+                                                checked,
+                                            )
+                                        }
+                                    />
+                                </div>
+                                {data.email_report_enabled && (
+                                    <div className="space-y-4">
+                                        <div className="space-y-2">
+                                            <Label>
+                                                البريد الإلكتروني للتقارير *
+                                            </Label>
+                                            <Input
+                                                type="email"
+                                                value={
+                                                    data.email_report_address
+                                                }
+                                                onChange={(e) =>
+                                                    setData(
+                                                        'email_report_address',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                placeholder="example@email.com"
+                                            />
+                                            <InputError
+                                                message={
+                                                    errors.email_report_address
+                                                }
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label>تكرار الإرسال</Label>
+                                            <Select
+                                                value={
+                                                    data.email_report_frequency
+                                                }
+                                                onValueChange={(v) =>
+                                                    setData(
+                                                        'email_report_frequency',
+                                                        v as
+                                                            | 'daily'
+                                                            | 'weekly'
+                                                            | 'monthly',
+                                                    )
+                                                }
+                                            >
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="اختر التكرار" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="daily">
+                                                        يومياً
+                                                    </SelectItem>
+                                                    <SelectItem value="weekly">
+                                                        أسبوعياً
+                                                    </SelectItem>
+                                                    <SelectItem value="monthly">
+                                                        شهرياً
+                                                    </SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                            <InputError
+                                                message={
+                                                    errors.email_report_frequency
+                                                }
+                                            />
+                                        </div>
+                                    </div>
+                                )}
                             </div>
 
                             <div className="flex gap-2 pt-2">
@@ -185,7 +293,9 @@ export default function SettingsIndex({ client }: Props) {
                                     }`}
                                 >
                                     <Icon className="h-6 w-6" />
-                                    <span className="text-sm font-medium">{label}</span>
+                                    <span className="text-sm font-medium">
+                                        {label}
+                                    </span>
                                 </button>
                             ))}
                         </div>

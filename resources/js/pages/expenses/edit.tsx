@@ -12,6 +12,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import InputError from '@/components/input-error';
+import { FileUpload } from '@/components/file-upload';
 import type { Expense, ExpenseCategory, Currency } from '@/types/models';
 
 interface Props {
@@ -27,7 +28,8 @@ export default function ExpenseEdit({
     customers,
     currencies,
 }: Props) {
-    const { data, setData, put, processing, errors } = useForm({
+    const { data, setData, post, processing, errors } = useForm({
+        _method: 'PUT',
         customer_id: String(expense.customer_id || ''),
         category_id: String(expense.category_id || ''),
         currency_id: String(expense.currency_id || ''),
@@ -35,11 +37,12 @@ export default function ExpenseEdit({
         date: expense.date || '',
         title: expense.title || '',
         note: expense.note || '',
+        photo: null as File | null,
     });
 
     function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
-        put(`/expenses/${expense.id}`);
+        post(`/expenses/${expense.id}`, { forceFormData: true });
     }
 
     return (
@@ -173,6 +176,16 @@ export default function ExpenseEdit({
                                     rows={3}
                                 />
                                 <InputError message={errors.note} />
+                            </div>
+                            <div className="space-y-2">
+                                <FileUpload
+                                    name="photo"
+                                    label="صورة المصروف"
+                                    accept="image/*"
+                                    currentUrl={expense.photo}
+                                    onChange={(file) => setData('photo', file)}
+                                />
+                                <InputError message={errors.photo} />
                             </div>
                             <div className="flex gap-2">
                                 <Button type="submit" disabled={processing}>

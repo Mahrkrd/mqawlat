@@ -1,50 +1,57 @@
-import { Head, router } from '@inertiajs/react';
-import { StatCard } from '@/components/stat-card';
+import { Head, router, Link } from '@inertiajs/react';
 import { DateRangePicker } from '@/components/date-range-picker';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-    DollarSign,
-    Receipt,
-    TrendingDown,
-    TrendingUp,
-    FileText,
-    CheckCircle,
-    XCircle,
-} from 'lucide-react';
-import {
-    BarChart,
-    Bar,
-    XAxis,
-    YAxis,
-    CartesianGrid,
-    Tooltip,
-    ResponsiveContainer,
-    Legend,
-} from 'recharts';
 import { Toaster } from '@/components/ui/sonner';
 import { toast } from 'sonner';
 import { useEffect, useState } from 'react';
 import { usePage } from '@inertiajs/react';
+import {
+    CheckCircle,
+    XCircle,
+    DollarSign,
+    Settings,
+    Camera,
+    Users,
+} from 'lucide-react';
+
+interface CurrencyStat {
+    currency: string;
+    total: number;
+    paid: number;
+    unpaid: number;
+}
 
 interface DashboardProps {
-    stats: Record<
-        string,
-        { expenses: number; deposits: number; withdrawals: number }
-    >;
-    totalInvoices: number;
-    paidInvoices: number;
-    unpaidInvoices: number;
+    currencyStats: CurrencyStat[];
     filters: { from: string | null; to: string | null };
 }
 
-export default function Dashboard({
-    stats,
-    totalInvoices,
-    paidInvoices,
-    unpaidInvoices,
-    filters,
-}: DashboardProps) {
+function formatNumber(value: number): string {
+    return Math.abs(value).toLocaleString('en-US', {
+        maximumFractionDigits: 0,
+    });
+}
+
+function CurrencyIcon({ currency }: { currency: string }) {
+    if (
+        currency === '$' ||
+        currency.toLowerCase().includes('dollar') ||
+        currency === 'USD'
+    ) {
+        return (
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-orange-100 text-orange-500">
+                <DollarSign className="h-6 w-6" />
+            </div>
+        );
+    }
+    return (
+        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-orange-100 text-sm font-bold text-orange-500">
+            {currency}
+        </div>
+    );
+}
+
+export default function Dashboard({ currencyStats, filters }: DashboardProps) {
     const { flash } = usePage<{ flash: { success?: string; error?: string } }>()
         .props;
     const [from, setFrom] = useState(filters.from || '');
@@ -62,13 +69,6 @@ export default function Dashboard({
             { preserveState: true },
         );
     }
-
-    const chartData = Object.entries(stats).map(([currency, data]) => ({
-        name: currency,
-        المصاريف: data.expenses,
-        الإيداعات: data.deposits,
-        السحوبات: data.withdrawals,
-    }));
 
     return (
         <>
@@ -89,67 +89,92 @@ export default function Dashboard({
                     </div>
                 </div>
 
-                <div className="grid gap-4 md:grid-cols-3">
-                    <StatCard
-                        title="إجمالي الفواتير"
-                        value={totalInvoices}
-                        icon={FileText}
-                    />
-                    <StatCard
-                        title="الفواتير المدفوعة"
-                        value={paidInvoices}
-                        icon={CheckCircle}
-                    />
-                    <StatCard
-                        title="الفواتير غير المدفوعة"
-                        value={unpaidInvoices}
-                        icon={XCircle}
-                    />
-                </div>
+                {/* Currency Stats Cards */}
+                <div className="space-y-4">
+                    {currencyStats.map((stat) => (
+                        <div
+                            key={stat.currency}
+                            className="grid grid-cols-1 gap-4 md:grid-cols-3"
+                        >
+                            {/* Total Amount */}
+                            <div className="flex items-center justify-between rounded-xl border-r-4 border-r-orange-400 bg-card p-5 shadow-sm">
+                                <div className="text-right">
+                                    <p className="text-sm text-muted-foreground">
+                                        المبلغ الإجمالي
+                                    </p>
+                                    <p className="mt-1 text-2xl font-bold text-orange-500">
+                                        {stat.currency === '$' ||
+                                        stat.currency === 'USD'
+                                            ? `${formatNumber(stat.total)} $`
+                                            : `${stat.currency} ${formatNumber(stat.total)}`}
+                                    </p>
+                                </div>
+                                <CurrencyIcon currency={stat.currency} />
+                            </div>
 
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {Object.entries(stats).map(([currency, data]) => (
-                        <div key={currency} className="space-y-4">
-                            <StatCard
-                                title={`المصاريف (${currency})`}
-                                value={data.expenses.toLocaleString()}
-                                icon={Receipt}
-                            />
-                            <StatCard
-                                title={`الإيداعات (${currency})`}
-                                value={data.deposits.toLocaleString()}
-                                icon={TrendingUp}
-                            />
-                            <StatCard
-                                title={`السحوبات (${currency})`}
-                                value={data.withdrawals.toLocaleString()}
-                                icon={TrendingDown}
-                            />
+                            {/* Total Paid */}
+                            <div className="flex items-center justify-between rounded-xl border-r-4 border-r-green-500 bg-card p-5 shadow-sm">
+                                <div className="text-right">
+                                    <p className="text-sm text-muted-foreground">
+                                        إجمالي المبلغ المدفوع
+                                    </p>
+                                    <p className="mt-1 text-2xl font-bold text-green-500">
+                                        {stat.currency === '$' ||
+                                        stat.currency === 'USD'
+                                            ? `${formatNumber(stat.paid)} $`
+                                            : `${stat.currency} ${formatNumber(stat.paid)}`}
+                                    </p>
+                                </div>
+                                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-500">
+                                    <CheckCircle className="h-6 w-6" />
+                                </div>
+                            </div>
+
+                            {/* Total Unpaid */}
+                            <div className="flex items-center justify-between rounded-xl border-r-4 border-r-red-500 bg-card p-5 shadow-sm">
+                                <div className="text-right">
+                                    <p className="text-sm text-muted-foreground">
+                                        إجمالي المبلغ غير المدفوع
+                                    </p>
+                                    <p className="mt-1 text-2xl font-bold text-red-500">
+                                        {stat.currency === '$' ||
+                                        stat.currency === 'USD'
+                                            ? `${stat.unpaid < 0 ? '-' : ''}${formatNumber(stat.unpaid)} $`
+                                            : `${stat.currency} ${stat.unpaid < 0 ? '-' : ''}${formatNumber(stat.unpaid)}`}
+                                    </p>
+                                </div>
+                                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-500">
+                                    <XCircle className="h-6 w-6" />
+                                </div>
+                            </div>
                         </div>
                     ))}
                 </div>
 
-                {chartData.length > 0 && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>الملخص المالي</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <ResponsiveContainer width="100%" height={350}>
-                                <BarChart data={chartData}>
-                                    <CartesianGrid strokeDasharray="3 3" />
-                                    <XAxis dataKey="name" />
-                                    <YAxis />
-                                    <Tooltip />
-                                    <Legend />
-                                    <Bar dataKey="المصاريف" fill="#ef4444" />
-                                    <Bar dataKey="الإيداعات" fill="#22c55e" />
-                                    <Bar dataKey="السحوبات" fill="#f59e0b" />
-                                </BarChart>
-                            </ResponsiveContainer>
-                        </CardContent>
-                    </Card>
-                )}
+                {/* Quick Navigation Cards */}
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <Link
+                        href="/customers"
+                        className="flex items-center justify-between rounded-xl bg-gray-800 px-6 py-5 text-white shadow-md transition-transform hover:scale-[1.02] dark:bg-gray-900"
+                    >
+                        <span className="text-lg font-semibold">العملاء</span>
+                        <Users className="h-8 w-8 opacity-80" />
+                    </Link>
+                    <Link
+                        href="/expenses"
+                        className="flex items-center justify-between rounded-xl bg-gray-800 px-6 py-5 text-white shadow-md transition-transform hover:scale-[1.02] dark:bg-gray-900"
+                    >
+                        <span className="text-lg font-semibold">مصروفات</span>
+                        <Camera className="h-8 w-8 opacity-80" />
+                    </Link>
+                    <Link
+                        href="/settings"
+                        className="flex items-center justify-between rounded-xl bg-gray-800 px-6 py-5 text-white shadow-md transition-transform hover:scale-[1.02] dark:bg-gray-900"
+                    >
+                        <span className="text-lg font-semibold">اعدادات</span>
+                        <Settings className="h-8 w-8 opacity-80" />
+                    </Link>
+                </div>
             </div>
             <Toaster position="top-left" />
         </>
