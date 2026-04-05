@@ -30,7 +30,8 @@ export function FileUpload({
         }
     }
 
-    const displayUrl = preview ?? (currentUrl ? `/storage/${currentUrl}` : null);
+    const displayUrl =
+        preview ?? (currentUrl ? `/storage/${currentUrl}` : null);
 
     return (
         <div className="space-y-2">

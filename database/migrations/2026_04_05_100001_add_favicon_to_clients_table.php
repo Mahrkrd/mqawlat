@@ -6,17 +6,17 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    public function up(): void
-    {
-        Schema::table('clients', function (Blueprint $table) {
-            $table->string('favicon', 220)->nullable()->after('system_icon');
-        });
-    }
+  public function up(): void
+  {
+    Schema::table('clients', function (Blueprint $table) {
+      $table->string('favicon', 220)->nullable()->after('system_icon');
+    });
+  }
 
-    public function down(): void
-    {
-        Schema::table('clients', function (Blueprint $table) {
-            $table->dropColumn('favicon');
-        });
-    }
+  public function down(): void
+  {
+    Schema::table('clients', function (Blueprint $table) {
+      $table->dropColumn('favicon');
+    });
+  }
 };

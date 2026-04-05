@@ -89,7 +89,9 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
                                             }
                                             placeholder="مثال: نظام دلور"
                                         />
-                                        <InputError message={errors.system_name} />
+                                        <InputError
+                                            message={errors.system_name}
+                                        />
                                     </div>
                                     <FileUpload
                                         name="system_icon"
@@ -125,7 +127,9 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
                 {isSuperAdmin && (
                     <Card>
                         <CardHeader>
-                            <CardTitle>إرسال التقارير بالبريد الإلكتروني</CardTitle>
+                            <CardTitle>
+                                إرسال التقارير بالبريد الإلكتروني
+                            </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <form onSubmit={handleSubmit} className="space-y-4">
