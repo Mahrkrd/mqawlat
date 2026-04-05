@@ -21,8 +21,18 @@
             html.dark { background-color: oklch(0.145 0 0); }
         </style>
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        @php
+            $client = \Illuminate\Support\Facades\Auth::guard('web')->user()?->client
+                ?? \Illuminate\Support\Facades\Auth::guard('customer')->user()?->client;
+            $faviconUrl = $client?->favicon ? asset('storage/' . $client->favicon) : null;
+        @endphp
+
+        @if($faviconUrl)
+            <link rel="icon" href="{{ $faviconUrl }}" type="image/x-icon">
+        @else
+            <link rel="icon" href="/favicon.ico" sizes="any">
+            <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        @endif
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         <link rel="preconnect" href="https://fonts.bunny.net">

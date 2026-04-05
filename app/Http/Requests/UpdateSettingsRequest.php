@@ -22,6 +22,7 @@ class UpdateSettingsRequest extends FormRequest
             'system_icon' => 'nullable|image|max:2048',
             'report_header_bg' => 'nullable|image|max:2048',
             'report_stamp' => 'nullable|image|max:2048',
+            'favicon' => 'nullable|image|max:1024',
             'email_report_enabled' => 'boolean',
             'email_report_address' => 'nullable|email|max:120',
             'email_report_frequency' => 'nullable|in:daily,weekly,monthly',

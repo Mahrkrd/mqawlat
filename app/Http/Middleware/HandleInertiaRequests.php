@@ -35,6 +35,7 @@ class HandleInertiaRequests extends Middleware
             'clientSettings' => ($user?->client ?? $customer?->client) ? [
                 'system_name' => ($user?->client ?? $customer?->client)?->system_name,
                 'system_icon' => ($user?->client ?? $customer?->client)?->system_icon,
+                'favicon' => ($user?->client ?? $customer?->client)?->favicon,
             ] : null,
             'currencies' => fn() => Currency::all(),
             'flash' => [

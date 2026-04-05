@@ -9,12 +9,9 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            ClientSeeder::class,
-            CurrencySeeder::class,
-            TransactionTypeSeeder::class,
             RoleSeeder::class,
+            OldDatabaseSeeder::class,
             UserSeeder::class,
-            ExpenseCategorySeeder::class,
         ]);
     }
 }

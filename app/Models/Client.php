@@ -22,6 +22,7 @@ class Client extends Model
         'report_stamp',
         'system_name',
         'system_icon',
+        'favicon',
         'email_report_enabled',
         'email_report_address',
         'email_report_frequency',

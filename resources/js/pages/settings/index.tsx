@@ -22,6 +22,7 @@ import type { Client } from '@/types/auth';
 
 interface Props {
     client: Client;
+    isSuperAdmin: boolean;
 }
 
 const themes: { value: Appearance; label: string; icon: typeof Sun }[] = [
@@ -30,7 +31,7 @@ const themes: { value: Appearance; label: string; icon: typeof Sun }[] = [
     { value: 'system', label: 'تلقائي', icon: Monitor },
 ];
 
-export default function SettingsIndex({ client }: Props) {
+export default function SettingsIndex({ client, isSuperAdmin }: Props) {
     const { flash } = usePage<{ flash: { success?: string; error?: string } }>()
         .props;
 
@@ -43,6 +44,7 @@ export default function SettingsIndex({ client }: Props) {
         address: client.address || '',
         system_name: client.system_name || '',
         system_icon: null as File | null,
+        favicon: null as File | null,
         report_header_bg: null as File | null,
         report_stamp: null as File | null,
         email_report_enabled: client.email_report_enabled ?? false,
@@ -66,121 +68,67 @@ export default function SettingsIndex({ client }: Props) {
             <div className="mx-auto max-w-2xl space-y-6">
                 <h1 className="text-2xl font-bold">الإعدادات</h1>
 
-                {/* System Branding */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle>هوية النظام</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <form onSubmit={handleSubmit} className="space-y-4">
-                            <div className="grid gap-4 md:grid-cols-2">
-                                <div className="space-y-2">
-                                    <Label>اسم النظام</Label>
-                                    <Input
-                                        value={data.system_name}
-                                        onChange={(e) =>
-                                            setData(
-                                                'system_name',
-                                                e.target.value,
-                                            )
-                                        }
-                                        placeholder="مثال: نظام دلور"
-                                    />
-                                    <InputError message={errors.system_name} />
-                                </div>
-                                <FileUpload
-                                    name="system_icon"
-                                    label="أيقونة النظام"
-                                    currentUrl={client.system_icon}
-                                    onChange={(file) =>
-                                        setData('system_icon', file)
-                                    }
-                                />
-                                <InputError message={errors.system_icon} />
-                            </div>
-
-                            <hr className="my-2" />
-
-                            <h3 className="text-sm font-medium text-muted-foreground">
-                                معلومات العميل
-                            </h3>
-                            <div className="grid gap-4 md:grid-cols-2">
-                                <div className="space-y-2">
-                                    <Label>الاسم *</Label>
-                                    <Input
-                                        value={data.name}
-                                        onChange={(e) =>
-                                            setData('name', e.target.value)
+                {/* System Branding - Super Admin Only */}
+                {isSuperAdmin && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>هوية النظام</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <form onSubmit={handleSubmit} className="space-y-4">
+                                <div className="grid gap-4 md:grid-cols-2">
+                                    <div className="space-y-2">
+                                        <Label>اسم النظام</Label>
+                                        <Input
+                                            value={data.system_name}
+                                            onChange={(e) =>
+                                                setData(
+                                                    'system_name',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            placeholder="مثال: نظام دلور"
+                                        />
+                                        <InputError message={errors.system_name} />
+                                    </div>
+                                    <FileUpload
+                                        name="system_icon"
+                                        label="أيقونة النظام"
+                                        currentUrl={client.system_icon}
+                                        onChange={(file) =>
+                                            setData('system_icon', file)
                                         }
                                     />
-                                    <InputError message={errors.name} />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label>الهاتف</Label>
-                                    <Input
-                                        value={data.phone}
-                                        onChange={(e) =>
-                                            setData('phone', e.target.value)
+                                    <InputError message={errors.system_icon} />
+                                    <FileUpload
+                                        name="favicon"
+                                        label="أيقونة المتصفح (Favicon)"
+                                        currentUrl={client.favicon}
+                                        onChange={(file) =>
+                                            setData('favicon', file)
                                         }
                                     />
-                                    <InputError message={errors.phone} />
+                                    <InputError message={errors.favicon} />
                                 </div>
-                                <div className="space-y-2">
-                                    <Label>البريد الإلكتروني</Label>
-                                    <Input
-                                        type="email"
-                                        value={data.email}
-                                        onChange={(e) =>
-                                            setData('email', e.target.value)
-                                        }
-                                    />
-                                    <InputError message={errors.email} />
+
+                                <div className="flex gap-2 pt-2">
+                                    <Button type="submit" disabled={processing}>
+                                        حفظ هوية النظام
+                                    </Button>
                                 </div>
-                                <div className="space-y-2">
-                                    <Label>العنوان</Label>
-                                    <Input
-                                        value={data.address}
-                                        onChange={(e) =>
-                                            setData('address', e.target.value)
-                                        }
-                                    />
-                                    <InputError message={errors.address} />
-                                </div>
-                            </div>
+                            </form>
+                        </CardContent>
+                    </Card>
+                )}
 
-                            <hr className="my-2" />
-
-                            <h3 className="text-sm font-medium text-muted-foreground">
-                                ملفات التقارير
-                            </h3>
-                            <div className="grid gap-4 md:grid-cols-2">
-                                <FileUpload
-                                    name="report_header_bg"
-                                    label="خلفية رأس التقرير"
-                                    currentUrl={client.report_header_bg}
-                                    onChange={(file) =>
-                                        setData('report_header_bg', file)
-                                    }
-                                />
-                                <InputError message={errors.report_header_bg} />
-
-                                <FileUpload
-                                    name="report_stamp"
-                                    label="ختم التقرير"
-                                    currentUrl={client.report_stamp}
-                                    onChange={(file) =>
-                                        setData('report_stamp', file)
-                                    }
-                                />
-                                <InputError message={errors.report_stamp} />
-                            </div>
-
-                            <hr className="my-2" />
-
-                            <h3 className="text-sm font-medium text-muted-foreground">
-                                إرسال التقارير بالبريد الإلكتروني
-                            </h3>
-                            <div className="space-y-4">
+                {/* Email Reports - Super Admin Only */}
+                {isSuperAdmin && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>إرسال التقارير بالبريد الإلكتروني</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <form onSubmit={handleSubmit} className="space-y-4">
                                 <div className="flex items-center justify-between rounded-lg border p-4">
                                     <div className="space-y-0.5">
                                         <Label>تفعيل إرسال التقارير</Label>
@@ -263,6 +211,93 @@ export default function SettingsIndex({ client }: Props) {
                                         </div>
                                     </div>
                                 )}
+
+                                <div className="flex gap-2 pt-2">
+                                    <Button type="submit" disabled={processing}>
+                                        حفظ إعدادات البريد
+                                    </Button>
+                                </div>
+                            </form>
+                        </CardContent>
+                    </Card>
+                )}
+
+                {/* Client Info & Report Files - All Users */}
+                <Card>
+                    <CardHeader>
+                        <CardTitle>معلومات العميل</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            <div className="grid gap-4 md:grid-cols-2">
+                                <div className="space-y-2">
+                                    <Label>الاسم *</Label>
+                                    <Input
+                                        value={data.name}
+                                        onChange={(e) =>
+                                            setData('name', e.target.value)
+                                        }
+                                    />
+                                    <InputError message={errors.name} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>الهاتف</Label>
+                                    <Input
+                                        value={data.phone}
+                                        onChange={(e) =>
+                                            setData('phone', e.target.value)
+                                        }
+                                    />
+                                    <InputError message={errors.phone} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>البريد الإلكتروني</Label>
+                                    <Input
+                                        type="email"
+                                        value={data.email}
+                                        onChange={(e) =>
+                                            setData('email', e.target.value)
+                                        }
+                                    />
+                                    <InputError message={errors.email} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>العنوان</Label>
+                                    <Input
+                                        value={data.address}
+                                        onChange={(e) =>
+                                            setData('address', e.target.value)
+                                        }
+                                    />
+                                    <InputError message={errors.address} />
+                                </div>
+                            </div>
+
+                            <hr className="my-2" />
+
+                            <h3 className="text-sm font-medium text-muted-foreground">
+                                ملفات التقارير
+                            </h3>
+                            <div className="grid gap-4 md:grid-cols-2">
+                                <FileUpload
+                                    name="report_header_bg"
+                                    label="خلفية رأس التقرير"
+                                    currentUrl={client.report_header_bg}
+                                    onChange={(file) =>
+                                        setData('report_header_bg', file)
+                                    }
+                                />
+                                <InputError message={errors.report_header_bg} />
+
+                                <FileUpload
+                                    name="report_stamp"
+                                    label="ختم التقرير"
+                                    currentUrl={client.report_stamp}
+                                    onChange={(file) =>
+                                        setData('report_stamp', file)
+                                    }
+                                />
+                                <InputError message={errors.report_stamp} />
                             </div>
 
                             <div className="flex gap-2 pt-2">
