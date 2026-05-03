@@ -24,13 +24,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
     Route::get('invoices/{invoice}/transaction-print', [InvoiceController::class, 'transactionPrint'])->name('invoices.transaction-print');
 
+    Route::get('expenses/export', [ExpenseController::class, 'export'])->name('expenses.export');
     Route::resource('expenses', ExpenseController::class)->except(['show']);
-    Route::get('expenses-export', [ExpenseController::class, 'export'])->name('expenses.export');
 
     Route::resource('expense-categories', ExpenseCategoryController::class)->except(['show']);
 
+    Route::get('transactions/export', [TransactionController::class, 'export'])->name('transactions.export');
     Route::resource('transactions', TransactionController::class)->except(['show']);
-    Route::get('transactions-export', [TransactionController::class, 'export'])->name('transactions.export');
 
     Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
 
@@ -49,7 +49,7 @@ Route::prefix('portal')->name('portal.')->group(function () {
     Route::middleware(['auth:customer'])->group(function () {
         Route::post('logout', [CustomerAuthController::class, 'destroy'])->name('logout');
         Route::get('dashboard', [CustomerPortalController::class, 'index'])->name('dashboard');
-        Route::get('expenses-export', [CustomerPortalController::class, 'exportExpenses'])->name('expenses.export');
-        Route::get('transactions-export', [CustomerPortalController::class, 'exportTransactions'])->name('transactions.export');
+        Route::get('expenses/export', [CustomerPortalController::class, 'exportExpenses'])->name('expenses.export');
+        Route::get('transactions/export', [CustomerPortalController::class, 'exportTransactions'])->name('transactions.export');
     });
 });

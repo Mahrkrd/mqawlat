@@ -1,4 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
+import { formatDate } from '@/lib/date';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
@@ -46,6 +48,7 @@ export default function CustomerShow({
     transactions,
     balances,
 }: Props) {
+    const { t } = useTranslation();
     return (
         <>
             <Head title={customer.name} />
@@ -69,7 +72,7 @@ export default function CustomerShow({
                     <Button asChild>
                         <Link href={`/customers/${customer.id}/edit`}>
                             <Pencil className="ml-2 h-4 w-4" />
-                            تعديل
+                            {t('common.edit')}
                         </Link>
                     </Button>
                 </div>
@@ -84,25 +87,37 @@ export default function CustomerShow({
                             </CardHeader>
                             <CardContent className="space-y-1 text-sm">
                                 <div className="flex justify-between">
-                                    <span>الإيداعات:</span>
+                                    <span>{t('customers.deposits')}:</span>
                                     <span className="text-green-600">
                                         {data.deposits.toLocaleString()}
                                     </span>
                                 </div>
                                 <div className="flex justify-between">
-                                    <span>السحوبات:</span>
+                                    <span>{t('customers.withdrawals')}:</span>
                                     <span className="text-red-600">
                                         {data.withdrawals.toLocaleString()}
                                     </span>
                                 </div>
                                 <div className="flex justify-between">
-                                    <span>الفواتير:</span>
+                                    <span>
+                                        {t('customers.totalExpenses')}:
+                                    </span>
+                                    <span className="text-orange-600">
+                                        {Number(
+                                            data.expenses,
+                                        ).toLocaleString()}
+                                    </span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span>
+                                        {t('customers.totalInvoices')}:
+                                    </span>
                                     <span>
                                         {data.invoices.toLocaleString()}
                                     </span>
                                 </div>
                                 <div className="flex justify-between border-t pt-1 font-bold">
-                                    <span>الرصيد:</span>
+                                    <span>{t('customers.balance')}:</span>
                                     <span>{data.balance.toLocaleString()}</span>
                                 </div>
                             </CardContent>
@@ -113,13 +128,14 @@ export default function CustomerShow({
                 <Tabs defaultValue="invoices" dir="rtl">
                     <TabsList>
                         <TabsTrigger value="invoices">
-                            الفواتير ({invoices.total})
+                            {t('customers.tabs.invoices')} ({invoices.total})
                         </TabsTrigger>
                         <TabsTrigger value="expenses">
-                            المصاريف ({expenses.total})
+                            {t('customers.tabs.expenses')} ({expenses.total})
                         </TabsTrigger>
                         <TabsTrigger value="transactions">
-                            المعاملات ({transactions.total})
+                            {t('customers.tabs.transactions')} (
+                            {transactions.total})
                         </TabsTrigger>
                     </TabsList>
 
@@ -139,7 +155,7 @@ export default function CustomerShow({
                                 {invoices.data.map((inv) => (
                                     <TableRow key={inv.id}>
                                         <TableCell>{inv.ref}</TableCell>
-                                        <TableCell>{inv.date || '-'}</TableCell>
+                                        <TableCell>{formatDate(inv.date)}</TableCell>
                                         <TableCell>
                                             {Number(
                                                 inv.total_price,
@@ -201,7 +217,7 @@ export default function CustomerShow({
                                         <TableCell>
                                             {exp.currency?.name}
                                         </TableCell>
-                                        <TableCell>{exp.date || '-'}</TableCell>
+                                        <TableCell>{formatDate(exp.date)}</TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>
@@ -236,7 +252,7 @@ export default function CustomerShow({
                                             {trx.currency?.name}
                                         </TableCell>
                                         <TableCell>
-                                            {trx.transaction_date || '-'}
+                                            {formatDate(trx.transaction_date)}
                                         </TableCell>
                                     </TableRow>
                                 ))}

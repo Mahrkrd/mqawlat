@@ -1,5 +1,9 @@
 import { Head, router, Link } from '@inertiajs/react';
 import { DateRangePicker } from '@/components/date-range-picker';
+import {
+    useAutoApplyFilters,
+    useHasActiveFilterParams,
+} from '@/hooks/use-auto-apply-filters';
 import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/sonner';
 import { toast } from 'sonner';
@@ -56,6 +60,9 @@ export default function Dashboard({ currencyStats, filters }: DashboardProps) {
         .props;
     const [from, setFrom] = useState(filters.from || '');
     const [to, setTo] = useState(filters.to || '');
+    const hasActiveFilters = useHasActiveFilterParams(['from', 'to']);
+
+    useAutoApplyFilters('/', { from, to });
 
     useEffect(() => {
         if (flash?.success) toast.success(flash.success);
@@ -68,6 +75,10 @@ export default function Dashboard({ currencyStats, filters }: DashboardProps) {
             { from: from || undefined, to: to || undefined },
             { preserveState: true },
         );
+    }
+
+    function clearFilters() {
+        router.get('/', {}, { preserveScroll: true, replace: true });
     }
 
     return (
@@ -86,6 +97,11 @@ export default function Dashboard({ currencyStats, filters }: DashboardProps) {
                             }}
                         />
                         <Button onClick={applyFilter}>تطبيق</Button>
+                        {hasActiveFilters && (
+                            <Button variant="outline" onClick={clearFilters}>
+                                مسح الفلاتر
+                            </Button>
+                        )}
                     </div>
                 </div>
 

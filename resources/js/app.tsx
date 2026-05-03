@@ -4,6 +4,7 @@ import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import CustomerPortalLayout from '@/layouts/customer-portal-layout';
+import '@/lib/i18n';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Dilwar';
 

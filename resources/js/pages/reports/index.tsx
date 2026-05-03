@@ -1,6 +1,10 @@
 import { Head, router } from '@inertiajs/react';
 import { StatCard } from '@/components/stat-card';
 import { DateRangePicker } from '@/components/date-range-picker';
+import {
+    useAutoApplyFilters,
+    useHasActiveFilterParams,
+} from '@/hooks/use-auto-apply-filters';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useState } from 'react';
@@ -21,6 +25,9 @@ interface ReportProps {
 export default function Reports({ report, filters }: ReportProps) {
     const [from, setFrom] = useState(filters.from || '');
     const [to, setTo] = useState(filters.to || '');
+    const hasActiveFilters = useHasActiveFilterParams(['from', 'to']);
+
+    useAutoApplyFilters('/reports', { from, to });
 
     function applyFilter() {
         router.get(
@@ -28,6 +35,10 @@ export default function Reports({ report, filters }: ReportProps) {
             { from: from || undefined, to: to || undefined },
             { preserveState: true },
         );
+    }
+
+    function clearFilters() {
+        router.get('/reports', {}, { preserveScroll: true, replace: true });
     }
 
     return (
@@ -46,6 +57,11 @@ export default function Reports({ report, filters }: ReportProps) {
                             }}
                         />
                         <Button onClick={applyFilter}>تطبيق</Button>
+                        {hasActiveFilters && (
+                            <Button variant="outline" onClick={clearFilters}>
+                                مسح الفلاتر
+                            </Button>
+                        )}
                     </div>
                 </div>
 

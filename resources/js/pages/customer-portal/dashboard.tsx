@@ -13,6 +13,7 @@ import { StatusBadge } from '@/components/status-badge';
 import { Pagination } from '@/components/pagination';
 import { StatCard } from '@/components/stat-card';
 import { Button } from '@/components/ui/button';
+import { formatDate } from '@/lib/date';
 import type {
     PaginatedData,
     Invoice,
@@ -57,10 +58,10 @@ export default function PortalDashboard({
 
                 <div className="flex gap-2">
                     <Button asChild variant="outline">
-                        <a href="/portal/expenses-export">تصدير المصاريف</a>
+                        <a href="/portal/expenses/export">تصدير المصاريف</a>
                     </Button>
                     <Button asChild variant="outline">
-                        <a href="/portal/transactions-export">
+                        <a href="/portal/transactions/export">
                             تصدير المعاملات
                         </a>
                     </Button>
@@ -96,7 +97,7 @@ export default function PortalDashboard({
                                             <TableRow key={inv.id}>
                                                 <TableCell>{inv.ref}</TableCell>
                                                 <TableCell>
-                                                    {inv.date || '-'}
+                                                    {formatDate(inv.date)}
                                                 </TableCell>
                                                 <TableCell>
                                                     {Number(
@@ -156,7 +157,7 @@ export default function PortalDashboard({
                                                     {exp.currency?.name || '-'}
                                                 </TableCell>
                                                 <TableCell>
-                                                    {exp.date || '-'}
+                                                    {formatDate(exp.date)}
                                                 </TableCell>
                                             </TableRow>
                                         ))}
@@ -200,8 +201,9 @@ export default function PortalDashboard({
                                                     {trx.currency?.name || '-'}
                                                 </TableCell>
                                                 <TableCell>
-                                                    {trx.transaction_date ||
-                                                        '-'}
+                                                    {formatDate(
+                                                        trx.transaction_date,
+                                                    )}
                                                 </TableCell>
                                             </TableRow>
                                         ))}

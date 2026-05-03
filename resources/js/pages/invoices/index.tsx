@@ -19,6 +19,11 @@ import {
 import { Pagination } from '@/components/pagination';
 import { StatusBadge } from '@/components/status-badge';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import {
+    useAutoApplyFilters,
+    useHasActiveFilterParams,
+} from '@/hooks/use-auto-apply-filters';
+import { formatDate } from '@/lib/date';
 import { useState } from 'react';
 import { Plus, Eye, Pencil, Trash2, Printer, Search } from 'lucide-react';
 import type { PaginatedData, Invoice } from '@/types/models';
@@ -32,6 +37,9 @@ export default function InvoicesIndex({ invoices, filters }: Props) {
     const [search, setSearch] = useState(filters.search || '');
     const [status, setStatus] = useState(filters.status || '');
     const [deleteId, setDeleteId] = useState<number | null>(null);
+    const hasActiveFilters = useHasActiveFilterParams(['search', 'status']);
+
+    useAutoApplyFilters('/invoices', { search, status });
 
     function handleSearch(e: React.FormEvent) {
         e.preventDefault();
@@ -47,6 +55,10 @@ export default function InvoicesIndex({ invoices, filters }: Props) {
             router.delete(`/invoices/${deleteId}`, { preserveScroll: true });
             setDeleteId(null);
         }
+    }
+
+    function clearFilters() {
+        router.get('/invoices', {}, { preserveScroll: true, replace: true });
     }
 
     return (
@@ -88,6 +100,15 @@ export default function InvoicesIndex({ invoices, filters }: Props) {
                     <Button type="submit" variant="outline">
                         <Search className="h-4 w-4" />
                     </Button>
+                    {hasActiveFilters && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={clearFilters}
+                        >
+                            مسح الفلاتر
+                        </Button>
+                    )}
                 </form>
 
                 <Table>
@@ -118,7 +139,7 @@ export default function InvoicesIndex({ invoices, filters }: Props) {
                                     <TableCell className="font-medium">
                                         {inv.ref}
                                     </TableCell>
-                                    <TableCell>{inv.date || '-'}</TableCell>
+                                    <TableCell>{formatDate(inv.date)}</TableCell>
                                     <TableCell>
                                         {inv.customer?.name || '-'}
                                     </TableCell>

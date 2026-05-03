@@ -19,6 +19,11 @@ import {
 import { Pagination } from '@/components/pagination';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DateRangePicker } from '@/components/date-range-picker';
+import {
+    useAutoApplyFilters,
+    useHasActiveFilterParams,
+} from '@/hooks/use-auto-apply-filters';
+import { formatDate } from '@/lib/date';
 import { useState } from 'react';
 import { Plus, Pencil, Trash2, Search, Download } from 'lucide-react';
 import type {
@@ -43,6 +48,32 @@ interface Props {
     };
 }
 
+function getTransactionTypeLabel(type?: TransactionType) {
+    if (!type) {
+        return '-';
+    }
+
+    if (type.operation === '+') {
+        return 'إيداع';
+    }
+
+    if (type.operation === '-') {
+        return 'سحب';
+    }
+
+    const normalizedName = type.name.trim().toLowerCase();
+
+    if (['deposit', 'deposits'].includes(normalizedName)) {
+        return 'إيداع';
+    }
+
+    if (['withdraw', 'withdrawal', 'withdrawals'].includes(normalizedName)) {
+        return 'سحب';
+    }
+
+    return type.name;
+}
+
 export default function TransactionsIndex({
     transactions,
     customers,
@@ -57,6 +88,26 @@ export default function TransactionsIndex({
     const [from, setFrom] = useState(filters.from || '');
     const [to, setTo] = useState(filters.to || '');
     const [deleteId, setDeleteId] = useState<number | null>(null);
+    const hasActiveFilters = useHasActiveFilterParams([
+        'search',
+        'type_id',
+        'currency_id',
+        'customer_id',
+        'from',
+        'to',
+    ]);
+    const transactionTypeMap = new Map(
+        transactionTypes.map((type) => [type.id, type]),
+    );
+
+    useAutoApplyFilters('/transactions', {
+        search,
+        type_id: typeId,
+        currency_id: currencyId,
+        customer_id: customerId,
+        from,
+        to,
+    });
 
     function handleSearch(e: React.FormEvent) {
         e.preventDefault();
@@ -85,6 +136,10 @@ export default function TransactionsIndex({
 
     function handleExport() {
         window.location.href = `/transactions/export?from=${from}&to=${to}`;
+    }
+
+    function clearFilters() {
+        router.get('/transactions', {}, { preserveScroll: true, replace: true });
     }
 
     return (
@@ -128,7 +183,7 @@ export default function TransactionsIndex({
                             <SelectItem value="all">الكل</SelectItem>
                             {transactionTypes.map((t) => (
                                 <SelectItem key={t.id} value={String(t.id)}>
-                                    {t.name}
+                                    {getTransactionTypeLabel(t)}
                                 </SelectItem>
                             ))}
                         </SelectContent>
@@ -180,6 +235,15 @@ export default function TransactionsIndex({
                     <Button type="submit" variant="outline">
                         <Search className="h-4 w-4" />
                     </Button>
+                    {hasActiveFilters && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={clearFilters}
+                        >
+                            مسح الفلاتر
+                        </Button>
+                    )}
                 </form>
 
                 <Table>
@@ -220,10 +284,15 @@ export default function TransactionsIndex({
                                         {txn.currency?.name || '-'}
                                     </TableCell>
                                     <TableCell>
-                                        {txn.transactionType?.name || '-'}
+                                        {getTransactionTypeLabel(
+                                            txn.transactionType ??
+                                                transactionTypeMap.get(
+                                                    txn.transaction_type_id,
+                                                ),
+                                        )}
                                     </TableCell>
                                     <TableCell>
-                                        {txn.transaction_date || '-'}
+                                        {formatDate(txn.transaction_date)}
                                     </TableCell>
                                     <TableCell>
                                         <div className="flex gap-1">

@@ -139,4 +139,13 @@
     body {
         @apply bg-background text-foreground;
     }
+
+    html[dir='rtl'] body {
+        text-align: right;
+    }
+
+    html[dir='rtl'] th,
+    html[dir='rtl'] td {
+        text-align: right;
+    }
 }

@@ -11,6 +11,10 @@ import {
 } from '@/components/ui/table';
 import { Pagination } from '@/components/pagination';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import {
+    useAutoApplyFilters,
+    useHasActiveFilterParams,
+} from '@/hooks/use-auto-apply-filters';
 import { useState } from 'react';
 import { Plus, Eye, Pencil, Trash2, Search } from 'lucide-react';
 import type { PaginatedData } from '@/types/models';
@@ -24,6 +28,9 @@ interface Props {
 export default function CustomersIndex({ customers, filters }: Props) {
     const [search, setSearch] = useState(filters.search || '');
     const [deleteId, setDeleteId] = useState<number | null>(null);
+    const hasActiveFilters = useHasActiveFilterParams(['search']);
+
+    useAutoApplyFilters('/customers', { search });
 
     function handleSearch(e: React.FormEvent) {
         e.preventDefault();
@@ -39,6 +46,10 @@ export default function CustomersIndex({ customers, filters }: Props) {
             router.delete(`/customers/${deleteId}`, { preserveScroll: true });
             setDeleteId(null);
         }
+    }
+
+    function clearFilters() {
+        router.get('/customers', {}, { preserveScroll: true, replace: true });
     }
 
     return (
@@ -65,6 +76,15 @@ export default function CustomersIndex({ customers, filters }: Props) {
                     <Button type="submit" variant="outline">
                         <Search className="h-4 w-4" />
                     </Button>
+                    {hasActiveFilters && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={clearFilters}
+                        >
+                            مسح الفلاتر
+                        </Button>
+                    )}
                 </form>
 
                 <Table>

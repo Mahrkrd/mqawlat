@@ -19,6 +19,11 @@ import {
 import { Pagination } from '@/components/pagination';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DateRangePicker } from '@/components/date-range-picker';
+import {
+    useAutoApplyFilters,
+    useHasActiveFilterParams,
+} from '@/hooks/use-auto-apply-filters';
+import { formatDate } from '@/lib/date';
 import { useState } from 'react';
 import { Plus, Pencil, Trash2, Search, Download } from 'lucide-react';
 import type {
@@ -57,6 +62,23 @@ export default function ExpensesIndex({
     const [from, setFrom] = useState(filters.from || '');
     const [to, setTo] = useState(filters.to || '');
     const [deleteId, setDeleteId] = useState<number | null>(null);
+    const hasActiveFilters = useHasActiveFilterParams([
+        'search',
+        'category_id',
+        'currency_id',
+        'customer_id',
+        'from',
+        'to',
+    ]);
+
+    useAutoApplyFilters('/expenses', {
+        search,
+        category_id: categoryId,
+        currency_id: currencyId,
+        customer_id: customerId,
+        from,
+        to,
+    });
 
     function handleSearch(e: React.FormEvent) {
         e.preventDefault();
@@ -83,6 +105,10 @@ export default function ExpensesIndex({
 
     function handleExport() {
         window.location.href = `/expenses/export?from=${from}&to=${to}`;
+    }
+
+    function clearFilters() {
+        router.get('/expenses', {}, { preserveScroll: true, replace: true });
     }
 
     return (
@@ -180,6 +206,15 @@ export default function ExpensesIndex({
                     <Button type="submit" variant="outline">
                         <Search className="h-4 w-4" />
                     </Button>
+                    {hasActiveFilters && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={clearFilters}
+                        >
+                            مسح الفلاتر
+                        </Button>
+                    )}
                 </form>
 
                 <Table>
@@ -230,7 +265,7 @@ export default function ExpensesIndex({
                                             expense.amount,
                                         ).toLocaleString()}
                                     </TableCell>
-                                    <TableCell>{expense.date || '-'}</TableCell>
+                                    <TableCell>{formatDate(expense.date)}</TableCell>
                                     <TableCell>
                                         {expense.photo ? (
                                             <a

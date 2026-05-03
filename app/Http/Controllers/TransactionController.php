@@ -29,8 +29,18 @@ class TransactionController extends Controller
 
         $transactions = Transaction::where('client_id', $clientId)
             ->with(['transactionType', 'currency', 'customer'])
-            ->when($request->search, fn($q, $s) => $q->where('ref', 'like', "%{$s}%")
-                ->orWhereHas('customer', fn($q) => $q->where('name', 'like', "%{$s}%")))
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $search = $request->string('search')->toString();
+
+                $query->where(function ($searchQuery) use ($search) {
+                    $searchQuery
+                        ->where('ref', 'like', "%{$search}%")
+                        ->orWhereHas('customer', fn($customerQuery) => $customerQuery->where('name', 'like', "%{$search}%"));
+                });
+            })
+            ->when($request->filled('type_id'), fn($query) => $query->where('transaction_type_id', $request->integer('type_id')))
+            ->when($request->filled('currency_id'), fn($query) => $query->where('currency_id', $request->integer('currency_id')))
+            ->when($request->filled('customer_id'), fn($query) => $query->where('customer_id', $request->integer('customer_id')))
             ->when($request->from, fn($q, $d) => $q->where('transaction_date', '>=', $d))
             ->when($request->to, fn($q, $d) => $q->where('transaction_date', '<=', $d))
             ->latest()
@@ -42,7 +52,7 @@ class TransactionController extends Controller
             'currencies' => Currency::all(),
             'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
             'transactionTypes' => TransactionType::all(),
-            'filters' => $request->only('search', 'from', 'to'),
+            'filters' => $request->only('search', 'type_id', 'currency_id', 'customer_id', 'from', 'to'),
         ]);
     }
 

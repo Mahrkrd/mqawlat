@@ -27,6 +27,7 @@ class ExpenseController extends Controller
             ->when($request->search, fn($q, $s) => $q->where('title', 'like', "%{$s}%"))
             ->when($request->category_id, fn($q, $c) => $q->where('category_id', $c))
             ->when($request->currency_id, fn($q, $c) => $q->where('currency_id', $c))
+            ->when($request->customer_id, fn($q, $c) => $q->where('customer_id', $c))
             ->when($request->from, fn($q, $d) => $q->where('date', '>=', $d))
             ->when($request->to, fn($q, $d) => $q->where('date', '<=', $d))
             ->latest()
@@ -38,7 +39,7 @@ class ExpenseController extends Controller
             'categories' => ExpenseCategory::where('client_id', $clientId)->get(),
             'currencies' => Currency::all(),
             'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
-            'filters' => $request->only('search', 'category_id', 'currency_id', 'from', 'to'),
+            'filters' => $request->only('search', 'category_id', 'currency_id', 'customer_id', 'from', 'to'),
         ]);
     }
 

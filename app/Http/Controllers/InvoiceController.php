@@ -7,11 +7,13 @@ use App\Models\Invoice;
 use App\Models\Customer;
 use App\Models\Client;
 use App\Models\Currency;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use Mpdf\Mpdf;
+use Mpdf\Config\ConfigVariables;
+use Mpdf\Config\FontVariables;
 
 class InvoiceController extends Controller
 {
@@ -103,27 +105,63 @@ class InvoiceController extends Controller
         return redirect()->route('invoices.index')->with('success', 'تم حذف الفاتورة بنجاح');
     }
 
-    public function print(Invoice $invoice)
+    private function buildMpdf(): Mpdf
+    {
+        $defaultConfig = (new ConfigVariables())->getDefaults();
+        $defaultFontConfig = (new FontVariables())->getDefaults();
+
+        return new Mpdf([
+            'mode' => 'utf-8',
+            'format' => 'A4',
+            'directionality' => 'rtl',
+            'default_font' => 'vazirmatn',
+            'default_font_size' => 11,
+            'margin_left' => 0,
+            'margin_right' => 0,
+            'margin_top' => 0,
+            'margin_bottom' => 18,
+            'fontDir' => array_merge($defaultConfig['fontDir'], [storage_path('fonts')]),
+            'fontdata' => $defaultFontConfig['fontdata'] + [
+                'vazirmatn' => [
+                    'R' => 'Vazirmatn-Regular.ttf',
+                    'B' => 'Vazirmatn-Bold.ttf',
+                    'useOTL' => 0xFF,
+                    'useKashida' => 75,
+                ],
+            ],
+            'tempDir' => storage_path('app/mpdf'),
+        ]);
+    }
+
+    public function print(Request $request, Invoice $invoice)
     {
         abort_unless($invoice->client_id === Auth::user()->client_id, 403);
         $invoice->load('customer', 'currency');
         $client = Client::find(Auth::user()->client_id);
+        $lang = in_array($request->query('lang'), ['ar', 'ckb']) ? $request->query('lang') : 'ar';
 
-        $pdf = Pdf::loadView('pdf.invoice', compact('invoice', 'client'));
-        $pdf->setPaper('a4', 'portrait');
+        $html = view('pdf.invoice', compact('invoice', 'client', 'lang'))->render();
+        $mpdf = $this->buildMpdf();
+        $mpdf->WriteHTML($html);
 
-        return $pdf->stream("invoice-{$invoice->ref}.pdf");
+        return response($mpdf->Output("invoice-{$invoice->ref}.pdf", 'I'), 200, [
+            'Content-Type' => 'application/pdf',
+        ]);
     }
 
-    public function transactionPrint(Invoice $invoice)
+    public function transactionPrint(Request $request, Invoice $invoice)
     {
         abort_unless($invoice->client_id === Auth::user()->client_id, 403);
         $invoice->load(['customer', 'currency', 'transactions.transactionType', 'transactions.currency']);
         $client = Client::find(Auth::user()->client_id);
+        $lang = in_array($request->query('lang'), ['ar', 'ckb']) ? $request->query('lang') : 'ar';
 
-        $pdf = Pdf::loadView('pdf.transaction', compact('invoice', 'client'));
-        $pdf->setPaper('a4', 'portrait');
+        $html = view('pdf.transaction', compact('invoice', 'client', 'lang'))->render();
+        $mpdf = $this->buildMpdf();
+        $mpdf->WriteHTML($html);
 
-        return $pdf->stream("transaction-{$invoice->ref}.pdf");
+        return response($mpdf->Output("transaction-{$invoice->ref}.pdf", 'I'), 200, [
+            'Content-Type' => 'application/pdf',
+        ]);
     }
 }

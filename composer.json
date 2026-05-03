@@ -17,6 +17,7 @@
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
         "maatwebsite/excel": "*",
+        "mpdf/mpdf": "*",
         "spatie/image": "*",
         "spatie/laravel-permission": "*"
     },
