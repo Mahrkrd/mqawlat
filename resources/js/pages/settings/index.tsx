@@ -17,6 +17,7 @@ import InputError from '@/components/input-error';
 import { Toaster } from '@/components/ui/sonner';
 import { useFlashToast } from '@/hooks/use-flash-toast';
 import { useAppearance, type Appearance } from '@/hooks/use-appearance';
+import { PageHeader } from '@/components/page-header';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import type { Client } from '@/types/auth';
 
@@ -61,7 +62,7 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
         <>
             <Head title={t('settings.title')} />
             <div className="mx-auto max-w-2xl space-y-6">
-                <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
+                <PageHeader title={t('settings.title')} />
 
                 {/* System Branding - Super Admin Only */}
                 {isSuperAdmin && (

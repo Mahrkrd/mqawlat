@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/select';
 import { FileUpload } from '@/components/file-upload';
 import InputError from '@/components/input-error';
+import { PageHeader } from '@/components/page-header';
 
 export default function UserCreate() {
     const { t } = useTranslation();
@@ -34,7 +35,7 @@ export default function UserCreate() {
         <>
             <Head title={t('users.add')} />
             <div className="mx-auto max-w-2xl space-y-4">
-                <h1 className="text-2xl font-bold">{t('users.addNew')}</h1>
+                <PageHeader title={t('users.addNew')} />
                 <Card>
                     <CardContent className="pt-6">
                         <form onSubmit={handleSubmit} className="space-y-4">

@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Skill(run)",
+      "Skill(run:*)",
+      "Bash(command -v chromium-cli)",
+      "Read(//c/Users/4MB/.claude/**)",
+      "Bash(npx --no-install playwright --version)",
+      "Bash(timeout 60 npx -y playwright@1.48 --version)",
+      "Bash(timeout 90 npx -y playwright@1.48 --version)",
+      "Bash(echo \"EXIT:$?\")",
+      "Bash(timeout 120 npm install --no-save playwright@1.48)",
+      "Bash(node /tmp/pw-debug/repro.js)",
+      "Bash(cp /tmp/pw-debug/repro.js ./__pw_repro.cjs)",
+      "Bash(node ./__pw_repro.cjs)",
+      "Bash(node -e ' *)"
+    ]
+  }
+}

@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/select';
 import InputError from '@/components/input-error';
 import type { Currency, Invoice } from '@/types/models';
+import { PageHeader } from '@/components/page-header';
 import { FEE_KEYS } from '@/lib/fee-keys';
 
 interface Props {
@@ -62,9 +63,9 @@ export default function InvoiceEdit({ invoice, customers, currencies }: Props) {
         <>
             <Head title={t('invoices.edit')} />
             <div className="mx-auto max-w-4xl space-y-4">
-                <h1 className="text-2xl font-bold">
-                    {t('invoices.edit')}: {invoice.ref}
-                </h1>
+                <PageHeader
+                    title={`${t('invoices.edit')}: ${invoice.ref}`}
+                />
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <Card>
                         <CardHeader>

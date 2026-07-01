@@ -1,5 +1,6 @@
 import { Head, useForm, router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -10,9 +11,13 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { Toaster } from '@/components/ui/sonner';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Pagination } from '@/components/pagination';
+import { PageHeader } from '@/components/page-header';
 import InputError from '@/components/input-error';
+import { useFlashToast } from '@/hooks/use-flash-toast';
+import { translateFlashMessage } from '@/lib/i18n';
 import { useState } from 'react';
 import { Plus, Pencil, Trash2, Check, X } from 'lucide-react';
 import type { PaginatedData, ExpenseCategory } from '@/types/models';
@@ -74,9 +79,12 @@ export default function ExpenseCategoriesIndex({ categories }: Props) {
         <>
             <Head title={t('expenseCategories.title')} />
             <div className="space-y-4">
-                <h1 className="text-2xl font-bold">{t('expenseCategories.title')}</h1>
+                <PageHeader title={t('expenseCategories.title')} />
 
-                <form onSubmit={handleCreate} className="flex max-w-md gap-2">
+                <form
+                    onSubmit={handleCreate}
+                    className="flex max-w-md flex-col gap-2 sm:flex-row"
+                >
                     <Input
                         placeholder={t('expenseCategories.placeholder')}
                         value={createForm.data.name}

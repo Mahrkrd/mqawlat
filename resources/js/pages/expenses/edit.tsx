@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/select';
 import InputError from '@/components/input-error';
 import { FileUpload } from '@/components/file-upload';
+import { PageHeader } from '@/components/page-header';
 import type { Expense, ExpenseCategory, Currency } from '@/types/models';
 
 interface Props {
@@ -51,7 +52,7 @@ export default function ExpenseEdit({
         <>
             <Head title={t('expenses.edit')} />
             <div className="mx-auto max-w-2xl space-y-4">
-                <h1 className="text-2xl font-bold">{t('expenses.edit')}</h1>
+                <PageHeader title={t('expenses.edit')} />
                 <Card>
                     <CardHeader>
                         <CardTitle>{t('expenses.expenseInfo')}</CardTitle>

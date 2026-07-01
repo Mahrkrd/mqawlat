@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
+import { PageHeader } from '@/components/page-header';
 import InputError from '@/components/input-error';
 import type { Customer } from '@/types/auth';
 
@@ -27,9 +28,9 @@ export default function CustomerEdit({ customer }: { customer: Customer }) {
         <>
             <Head title={t('customers.edit')} />
             <div className="mx-auto max-w-2xl space-y-4">
-                <h1 className="text-2xl font-bold">
-                    {t('customers.edit')}: {customer.name}
-                </h1>
+                <PageHeader
+                    title={`${t('customers.edit')}: ${customer.name}`}
+                />
                 <Card>
                     <CardContent className="pt-6">
                         <form onSubmit={handleSubmit} className="space-y-4">

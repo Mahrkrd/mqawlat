@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { PageHeader } from '@/components/page-header';
 import InputError from '@/components/input-error';
 import { Toaster } from '@/components/ui/sonner';
 import { useFlashToast } from '@/hooks/use-flash-toast';
@@ -83,7 +84,7 @@ export default function CurrenciesIndex({ currencies }: Props) {
         <>
             <Head title={t('currencies.title')} />
             <div className="space-y-4">
-                <h1 className="text-2xl font-bold">{t('currencies.title')}</h1>
+                <PageHeader title={t('currencies.title')} />
 
                 <Card>
                     <CardHeader>
@@ -92,7 +93,7 @@ export default function CurrenciesIndex({ currencies }: Props) {
                     <CardContent>
                         <form
                             onSubmit={handleCreate}
-                            className="flex items-end gap-3"
+                            className="flex flex-col gap-3 sm:flex-row sm:items-end sm:flex-wrap"
                         >
                             <div className="space-y-2">
                                 <Label>{t('currencies.currencyName')} *</Label>
@@ -102,7 +103,7 @@ export default function CurrenciesIndex({ currencies }: Props) {
                                         setData('name', e.target.value)
                                     }
                                     placeholder={t('currencies.namePlaceholder')}
-                                    className="w-48"
+                                    className="w-full sm:w-48"
                                 />
                                 <InputError message={errors.name} />
                             </div>
@@ -116,7 +117,7 @@ export default function CurrenciesIndex({ currencies }: Props) {
                                         setData('rate', e.target.value)
                                     }
                                     placeholder="0.00"
-                                    className="w-40"
+                                    className="w-full sm:w-40"
                                 />
                                 <InputError message={errors.rate} />
                             </div>

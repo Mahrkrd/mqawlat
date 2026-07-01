@@ -11,6 +11,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { Pagination } from '@/components/pagination';
+import { PageHeader } from '@/components/page-header';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import {
     useAutoApplyFilters,
@@ -62,35 +63,39 @@ export default function CustomersIndex({ customers, filters }: Props) {
         <>
             <Head title={t('customers.title')} />
             <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-bold">{t('customers.title')}</h1>
-                    <Button asChild>
-                        <Link href="/customers/create">
-                            <Plus className="ml-2 h-4 w-4" />
-                            {t('customers.add')}
-                        </Link>
-                    </Button>
-                </div>
+                <PageHeader
+                    title={t('customers.title')}
+                    actions={
+                        <Button asChild>
+                            <Link href="/customers/create">
+                                <Plus className="me-2 h-4 w-4" />
+                                {t('customers.add')}
+                            </Link>
+                        </Button>
+                    }
+                />
 
-                <form onSubmit={handleSearch} className="flex gap-2">
+                <form
+                    onSubmit={handleSearch}
+                    className="flex flex-col gap-2 sm:flex-row sm:items-center"
+                >
                     <Input
                         placeholder={t('customers.searchPlaceholder')}
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        className="max-w-sm"
+                        className="w-full sm:max-w-sm"
                     />
                     <Button type="submit" variant="outline">
                         <Search className="h-4 w-4" />
                     </Button>
-                    {hasActiveFilters && (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={clearFilters}
-                        >
-                            {t('common.clearFilters')}
-                        </Button>
-                    )}
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={clearFilters}
+                        disabled={!hasActiveFilters}
+                    >
+                        {t('common.clearFilters')}
+                    </Button>
                 </form>
 
                 <Table>

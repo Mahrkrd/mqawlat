@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
+import { PageHeader } from '@/components/page-header';
 import InputError from '@/components/input-error';
 
 export default function CustomerCreate() {
@@ -26,7 +27,7 @@ export default function CustomerCreate() {
         <>
             <Head title={t('customers.add')} />
             <div className="mx-auto max-w-2xl space-y-4">
-                <h1 className="text-2xl font-bold">{t('customers.addNew')}</h1>
+                <PageHeader title={t('customers.addNew')} />
                 <Card>
                     <CardContent className="pt-6">
                         <form onSubmit={handleSubmit} className="space-y-4">

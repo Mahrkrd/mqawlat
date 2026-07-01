@@ -19,7 +19,7 @@ export default function AppLogo() {
                         className="size-8 object-cover"
                     />
                 ) : (
-                    <AppLogoIcon className="size-5 fill-current text-white dark:text-black" />
+                    <AppLogoIcon className="size-5 fill-current text-sidebar-primary-foreground" />
                 )}
             </div>
             <div className="mr-1 grid flex-1 text-right text-sm">

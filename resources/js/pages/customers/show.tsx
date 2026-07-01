@@ -54,25 +54,25 @@ export default function CustomerShow({
         <>
             <Head title={customer.name} />
             <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-center gap-3">
                         <Button variant="ghost" size="icon" asChild>
                             <Link href="/customers">
-                                <ArrowRight className="h-4 w-4" />
+                                <ArrowRight className="h-4 w-4 ltr:rotate-180" />
                             </Link>
                         </Button>
-                        <div>
-                            <h1 className="text-2xl font-bold">
+                        <div className="min-w-0">
+                            <h1 className="truncate text-xl font-bold tracking-tight sm:text-2xl">
                                 {customer.name}
                             </h1>
-                            <p className="text-sm text-muted-foreground">
+                            <p className="truncate text-sm text-muted-foreground">
                                 {customer.phone} | {customer.address}
                             </p>
                         </div>
                     </div>
-                    <Button asChild>
+                    <Button asChild className="shrink-0">
                         <Link href={`/customers/${customer.id}/edit`}>
-                            <Pencil className="ml-2 h-4 w-4" />
+                            <Pencil className="me-2 h-4 w-4" />
                             {t('common.edit')}
                         </Link>
                     </Button>

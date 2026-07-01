@@ -13,6 +13,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import InputError from '@/components/input-error';
+import { PageHeader } from '@/components/page-header';
 import type { TransactionType, Currency } from '@/types/models';
 
 interface Props {
@@ -48,7 +49,7 @@ export default function TransactionCreate({
         <>
             <Head title={t('transactions.add')} />
             <div className="mx-auto max-w-2xl space-y-4">
-                <h1 className="text-2xl font-bold">{t('transactions.addNew')}</h1>
+                <PageHeader title={t('transactions.addNew')} />
                 <Card>
                     <CardHeader>
                         <CardTitle>{t('transactions.transactionInfo')}</CardTitle>

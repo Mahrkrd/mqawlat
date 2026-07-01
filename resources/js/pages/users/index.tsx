@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Pagination } from '@/components/pagination';
+import { PageHeader } from '@/components/page-header';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Toaster } from '@/components/ui/sonner';
 import { useFlashToast } from '@/hooks/use-flash-toast';
@@ -42,15 +43,17 @@ export default function UsersIndex({ users }: Props) {
         <>
             <Head title={t('users.title')} />
             <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-bold">{t('users.title')}</h1>
-                    <Button asChild>
-                        <Link href="/users/create">
-                            <Plus className="ml-2 h-4 w-4" />
-                            {t('users.add')}
-                        </Link>
-                    </Button>
-                </div>
+                <PageHeader
+                    title={t('users.title')}
+                    actions={
+                        <Button asChild>
+                            <Link href="/users/create">
+                                <Plus className="me-2 h-4 w-4" />
+                                {t('users.add')}
+                            </Link>
+                        </Button>
+                    }
+                />
 
                 <Table>
                     <TableHeader>
