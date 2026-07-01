@@ -39,7 +39,7 @@ class CustomerController extends Controller
 
         Customer::create($data);
 
-        return redirect()->route('customers.index')->with('success', 'تم إضافة العميل بنجاح');
+        return redirect()->route('customers.index')->with('success', 'flash.customerCreated');
     }
 
     public function show(Customer $customer)
@@ -94,13 +94,13 @@ class CustomerController extends Controller
 
         $customer->update($data);
 
-        return redirect()->route('customers.index')->with('success', 'تم تحديث العميل بنجاح');
+        return redirect()->route('customers.index')->with('success', 'flash.customerUpdated');
     }
 
     public function destroy(Customer $customer)
     {
         abort_unless($customer->client_id === Auth::user()->client_id, 403);
         $customer->delete();
-        return redirect()->route('customers.index')->with('success', 'تم حذف العميل بنجاح');
+        return redirect()->route('customers.index')->with('success', 'flash.customerDeleted');
     }
 }

@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import {
     LayoutGrid,
     Users,
@@ -24,20 +25,34 @@ import {
 } from '@/components/ui/sidebar';
 import type { NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
-    { title: 'لوحة التحكم', href: '/', icon: LayoutGrid },
-    { title: 'العملاء', href: '/customers', icon: Users },
-    { title: 'الفواتير', href: '/invoices', icon: FileText },
-    { title: 'المصاريف', href: '/expenses', icon: Receipt },
-    { title: 'المعاملات', href: '/transactions', icon: Wallet },
-    { title: 'التقارير', href: '/reports', icon: BarChart3 },
-    { title: 'فئات المصاريف', href: '/expense-categories', icon: FolderOpen },
-    { title: 'العملات', href: '/currencies', icon: CircleDollarSign },
-    { title: 'المستخدمون', href: '/users', icon: Users },
-    { title: 'الإعدادات', href: '/settings', icon: Settings },
-];
-
 export function AppSidebar() {
+    const { t } = useTranslation();
+
+    const mainNavItems: NavItem[] = [
+        { title: t('common.dashboard'), href: '/', icon: LayoutGrid },
+        { title: t('common.customers'), href: '/customers', icon: Users },
+        { title: t('common.invoices'), href: '/invoices', icon: FileText },
+        { title: t('common.expenses'), href: '/expenses', icon: Receipt },
+        {
+            title: t('common.transactions'),
+            href: '/transactions',
+            icon: Wallet,
+        },
+        { title: t('common.reports'), href: '/reports', icon: BarChart3 },
+        {
+            title: t('common.expenseCategories'),
+            href: '/expense-categories',
+            icon: FolderOpen,
+        },
+        {
+            title: t('common.currencies'),
+            href: '/currencies',
+            icon: CircleDollarSign,
+        },
+        { title: t('common.users'), href: '/users', icon: Users },
+        { title: t('common.settings'), href: '/settings', icon: Settings },
+    ];
+
     return (
         <Sidebar collapsible="icon" variant="inset" side="right">
             <SidebarHeader>

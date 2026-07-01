@@ -17,20 +17,7 @@ import { formatDate } from '@/lib/date';
 import { ArrowRight, Pencil, Printer, Eye, EyeOff } from 'lucide-react';
 import type { Invoice } from '@/types/models';
 
-const FEE_KEYS = [
-    'fee_customs',
-    'fee_export_price',
-    'fee_declaration',
-    'fee_worker',
-    'fee_sgs',
-    'fee_discovery',
-    'fee_name_change',
-    'fee_discovery_tasreha',
-    'fee_other',
-    'fee_customs_penalty',
-    'fee_dp',
-] as const;
-
+import { FEE_KEYS } from '@/lib/fee-keys';
 export default function InvoiceShow({ invoice }: { invoice: Invoice }) {
     const { t, i18n } = useTranslation();
     const [showAll, setShowAll] = useState(false);

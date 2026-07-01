@@ -1,4 +1,5 @@
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -26,6 +27,7 @@ interface Props {
 }
 
 export default function CustomersIndex({ customers, filters }: Props) {
+    const { t } = useTranslation();
     const [search, setSearch] = useState(filters.search || '');
     const [deleteId, setDeleteId] = useState<number | null>(null);
     const hasActiveFilters = useHasActiveFilterParams(['search']);
@@ -54,21 +56,21 @@ export default function CustomersIndex({ customers, filters }: Props) {
 
     return (
         <>
-            <Head title="العملاء" />
+            <Head title={t('customers.title')} />
             <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-bold">العملاء</h1>
+                    <h1 className="text-2xl font-bold">{t('customers.title')}</h1>
                     <Button asChild>
                         <Link href="/customers/create">
                             <Plus className="ml-2 h-4 w-4" />
-                            إضافة عميل
+                            {t('customers.add')}
                         </Link>
                     </Button>
                 </div>
 
                 <form onSubmit={handleSearch} className="flex gap-2">
                     <Input
-                        placeholder="بحث بالاسم..."
+                        placeholder={t('customers.searchPlaceholder')}
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         className="max-w-sm"
@@ -82,7 +84,7 @@ export default function CustomersIndex({ customers, filters }: Props) {
                             variant="outline"
                             onClick={clearFilters}
                         >
-                            مسح الفلاتر
+                            {t('common.clearFilters')}
                         </Button>
                     )}
                 </form>
@@ -90,11 +92,11 @@ export default function CustomersIndex({ customers, filters }: Props) {
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>الاسم</TableHead>
-                            <TableHead>الهاتف</TableHead>
-                            <TableHead>المندوب</TableHead>
-                            <TableHead>الرصيد</TableHead>
-                            <TableHead>الإجراءات</TableHead>
+                            <TableHead>{t('common.name')}</TableHead>
+                            <TableHead>{t('common.phone')}</TableHead>
+                            <TableHead>{t('common.representative')}</TableHead>
+                            <TableHead>{t('common.balance')}</TableHead>
+                            <TableHead>{t('common.actions')}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -104,7 +106,7 @@ export default function CustomersIndex({ customers, filters }: Props) {
                                     colSpan={5}
                                     className="text-center text-muted-foreground"
                                 >
-                                    لا توجد بيانات
+                                    {t('common.noData')}
                                 </TableCell>
                             </TableRow>
                         ) : (
@@ -169,8 +171,8 @@ export default function CustomersIndex({ customers, filters }: Props) {
                     open={deleteId !== null}
                     onConfirm={handleDelete}
                     onCancel={() => setDeleteId(null)}
-                    title="حذف العميل"
-                    description="هل أنت متأكد من حذف هذا العميل؟ لا يمكن التراجع عن هذا الإجراء."
+                    title={t('customers.delete')}
+                    description={t('customers.deleteConfirm')}
                 />
             </div>
         </>

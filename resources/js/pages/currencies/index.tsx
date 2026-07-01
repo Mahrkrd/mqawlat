@@ -1,4 +1,5 @@
-import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,8 +15,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import InputError from '@/components/input-error';
 import { Toaster } from '@/components/ui/sonner';
-import { toast } from 'sonner';
-import { useState, useEffect } from 'react';
+import { useFlashToast } from '@/hooks/use-flash-toast';
+import { useState } from 'react';
 import { Plus, Pencil, Trash2, Check, X } from 'lucide-react';
 import type { PaginatedData, Currency } from '@/types/models';
 
@@ -24,8 +25,7 @@ interface Props {
 }
 
 export default function CurrenciesIndex({ currencies }: Props) {
-    const { flash } = usePage<{ flash: { success?: string; error?: string } }>()
-        .props;
+    const { t } = useTranslation();
     const [deleteId, setDeleteId] = useState<number | null>(null);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [editName, setEditName] = useState('');
@@ -36,10 +36,7 @@ export default function CurrenciesIndex({ currencies }: Props) {
         rate: '',
     });
 
-    useEffect(() => {
-        if (flash?.success) toast.success(flash.success);
-        if (flash?.error) toast.error(flash.error);
-    }, [flash]);
+    useFlashToast();
 
     function handleCreate(e: React.FormEvent) {
         e.preventDefault();
@@ -84,13 +81,13 @@ export default function CurrenciesIndex({ currencies }: Props) {
 
     return (
         <>
-            <Head title="العملات" />
+            <Head title={t('currencies.title')} />
             <div className="space-y-4">
-                <h1 className="text-2xl font-bold">العملات</h1>
+                <h1 className="text-2xl font-bold">{t('currencies.title')}</h1>
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>إضافة عملة جديدة</CardTitle>
+                        <CardTitle>{t('currencies.addNew')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <form
@@ -98,19 +95,19 @@ export default function CurrenciesIndex({ currencies }: Props) {
                             className="flex items-end gap-3"
                         >
                             <div className="space-y-2">
-                                <Label>اسم العملة *</Label>
+                                <Label>{t('currencies.currencyName')} *</Label>
                                 <Input
                                     value={data.name}
                                     onChange={(e) =>
                                         setData('name', e.target.value)
                                     }
-                                    placeholder="مثال: دولار"
+                                    placeholder={t('currencies.namePlaceholder')}
                                     className="w-48"
                                 />
                                 <InputError message={errors.name} />
                             </div>
                             <div className="space-y-2">
-                                <Label>سعر الصرف *</Label>
+                                <Label>{t('currencies.exchangeRate')} *</Label>
                                 <Input
                                     type="number"
                                     step="any"
@@ -125,7 +122,7 @@ export default function CurrenciesIndex({ currencies }: Props) {
                             </div>
                             <Button type="submit" disabled={processing}>
                                 <Plus className="ml-2 h-4 w-4" />
-                                إضافة
+                                {t('common.add')}
                             </Button>
                         </form>
                     </CardContent>
@@ -134,9 +131,9 @@ export default function CurrenciesIndex({ currencies }: Props) {
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>الاسم</TableHead>
-                            <TableHead>سعر الصرف</TableHead>
-                            <TableHead>الإجراءات</TableHead>
+                            <TableHead>{t('common.name')}</TableHead>
+                            <TableHead>{t('currencies.exchangeRate')}</TableHead>
+                            <TableHead>{t('common.actions')}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -146,7 +143,7 @@ export default function CurrenciesIndex({ currencies }: Props) {
                                     colSpan={3}
                                     className="text-center text-muted-foreground"
                                 >
-                                    لا توجد عملات
+                                    {t('currencies.noCurrencies')}
                                 </TableCell>
                             </TableRow>
                         ) : (
@@ -247,8 +244,8 @@ export default function CurrenciesIndex({ currencies }: Props) {
                     open={deleteId !== null}
                     onConfirm={handleDelete}
                     onCancel={() => setDeleteId(null)}
-                    title="حذف العملة"
-                    description="هل أنت متأكد من حذف هذه العملة؟ لا يمكن التراجع عن هذا الإجراء."
+                    title={t('currencies.delete')}
+                    description={t('currencies.deleteConfirm')}
                 />
             </div>
             <Toaster position="top-left" />

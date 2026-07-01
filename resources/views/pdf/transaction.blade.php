@@ -1,5 +1,5 @@
 @php
-    $lang = in_array($lang ?? 'ar', ['ar', 'ckb'], true) ? $lang : 'ar';
+    $lang = in_array($lang ?? 'ar', ['ar', 'ckb', 'en'], true) ? $lang : 'ar';
     app()->setLocale($lang);
 
     $T = [
@@ -59,6 +59,34 @@
             'page' => 'لاپەڕە',
             'of' => 'لە',
         ],
+        'en' => [
+            'title' => 'Invoice transaction report',
+            'invoice_no' => 'Invoice No.',
+            'customer' => 'Customer',
+            'date' => 'Date',
+            'issued_on' => 'Issue date',
+            'phone' => 'Phone',
+            'address' => 'Address',
+            'currency' => 'Currency',
+            'status' => 'Status',
+            'paid' => 'Paid',
+            'unpaid' => 'Unpaid',
+            'summary' => 'Report summary',
+            'summary_text' => 'Complete record of transactions linked to this invoice as recorded in the system.',
+            'ref_col' => 'Reference',
+            'type_col' => 'Type',
+            'currency_col' => 'Currency',
+            'date_col' => 'Date',
+            'amount_col' => 'Amount',
+            'count' => 'Transaction count',
+            'sum' => 'Total amount',
+            'no_tx' => 'No transactions linked to this invoice',
+            'signature' => 'Recipient signature',
+            'auth_sig' => 'Company authorization',
+            'thank_you' => 'Thank you for your business',
+            'page' => 'Page',
+            'of' => 'of',
+        ],
     ][$lang];
 
     $generatedAt = now()->translatedFormat('j F Y');
@@ -69,7 +97,7 @@
     $currencyName = $invoice->currency?->name ?? '-';
 @endphp
 <!DOCTYPE html>
-<html dir="rtl" lang="{{ $lang === 'ckb' ? 'ckb' : 'ar' }}">
+<html dir="{{ $lang === 'en' ? 'ltr' : 'rtl' }}" lang="{{ $lang }}">
 <head>
     <meta charset="UTF-8">
     <title>{{ $T['title'] }} {{ $invoice->ref }}</title>

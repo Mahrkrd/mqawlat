@@ -47,6 +47,6 @@ class SettingsController extends Controller
 
         $client->update($data);
 
-        return redirect()->route('settings.edit')->with('success', 'تم تحديث الإعدادات بنجاح');
+        return redirect()->route('settings.edit')->with('success', 'flash.settingsUpdated');
     }
 }

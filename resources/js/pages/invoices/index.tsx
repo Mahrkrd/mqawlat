@@ -1,4 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -34,6 +35,7 @@ interface Props {
 }
 
 export default function InvoicesIndex({ invoices, filters }: Props) {
+    const { t } = useTranslation();
     const [search, setSearch] = useState(filters.search || '');
     const [status, setStatus] = useState(filters.status || '');
     const [deleteId, setDeleteId] = useState<number | null>(null);
@@ -63,21 +65,21 @@ export default function InvoicesIndex({ invoices, filters }: Props) {
 
     return (
         <>
-            <Head title="الفواتير" />
+            <Head title={t('invoices.title')} />
             <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-bold">الفواتير</h1>
+                    <h1 className="text-2xl font-bold">{t('invoices.title')}</h1>
                     <Button asChild>
                         <Link href="/invoices/create">
                             <Plus className="ml-2 h-4 w-4" />
-                            إضافة فاتورة
+                            {t('invoices.add')}
                         </Link>
                     </Button>
                 </div>
 
                 <form onSubmit={handleSearch} className="flex gap-2">
                     <Input
-                        placeholder="بحث بالمرجع أو اسم العميل..."
+                        placeholder={t('invoices.searchPlaceholder')}
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         className="max-w-sm"
@@ -89,12 +91,12 @@ export default function InvoicesIndex({ invoices, filters }: Props) {
                         }}
                     >
                         <SelectTrigger className="w-40">
-                            <SelectValue placeholder="الحالة" />
+                            <SelectValue placeholder={t('common.status')} />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">الكل</SelectItem>
-                            <SelectItem value="paid">مدفوع</SelectItem>
-                            <SelectItem value="unpaid">غير مدفوع</SelectItem>
+                            <SelectItem value="all">{t('common.all')}</SelectItem>
+                            <SelectItem value="paid">{t('invoice.paid')}</SelectItem>
+                            <SelectItem value="unpaid">{t('invoice.unpaid')}</SelectItem>
                         </SelectContent>
                     </Select>
                     <Button type="submit" variant="outline">
@@ -106,7 +108,7 @@ export default function InvoicesIndex({ invoices, filters }: Props) {
                             variant="outline"
                             onClick={clearFilters}
                         >
-                            مسح الفلاتر
+                            {t('common.clearFilters')}
                         </Button>
                     )}
                 </form>
@@ -114,13 +116,13 @@ export default function InvoicesIndex({ invoices, filters }: Props) {
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>المرجع</TableHead>
-                            <TableHead>التاريخ</TableHead>
-                            <TableHead>العميل</TableHead>
-                            <TableHead>الإجمالي</TableHead>
-                            <TableHead>العملة</TableHead>
-                            <TableHead>الحالة</TableHead>
-                            <TableHead>الإجراءات</TableHead>
+                            <TableHead>{t('common.reference')}</TableHead>
+                            <TableHead>{t('common.date')}</TableHead>
+                            <TableHead>{t('common.customer')}</TableHead>
+                            <TableHead>{t('common.total')}</TableHead>
+                            <TableHead>{t('common.currency')}</TableHead>
+                            <TableHead>{t('common.status')}</TableHead>
+                            <TableHead>{t('common.actions')}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -130,7 +132,7 @@ export default function InvoicesIndex({ invoices, filters }: Props) {
                                     colSpan={7}
                                     className="text-center text-muted-foreground"
                                 >
-                                    لا توجد فواتير
+                                    {t('invoices.noInvoices')}
                                 </TableCell>
                             </TableRow>
                         ) : (
@@ -214,8 +216,8 @@ export default function InvoicesIndex({ invoices, filters }: Props) {
                     open={deleteId !== null}
                     onConfirm={handleDelete}
                     onCancel={() => setDeleteId(null)}
-                    title="حذف الفاتورة"
-                    description="هل أنت متأكد من حذف هذه الفاتورة؟"
+                    title={t('invoices.delete')}
+                    description={t('invoices.deleteConfirm')}
                 />
             </div>
         </>

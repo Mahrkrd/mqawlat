@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
@@ -12,10 +13,12 @@ export function DateRangePicker({
     to = '',
     onChange,
 }: DateRangePickerProps) {
+    const { t } = useTranslation();
+
     return (
         <div className="flex items-end gap-4">
             <div className="space-y-1">
-                <Label>من</Label>
+                <Label>{t('common.from')}</Label>
                 <Input
                     type="date"
                     value={from}
@@ -23,7 +26,7 @@ export function DateRangePicker({
                 />
             </div>
             <div className="space-y-1">
-                <Label>إلى</Label>
+                <Label>{t('common.to')}</Label>
                 <Input
                     type="date"
                     value={to}

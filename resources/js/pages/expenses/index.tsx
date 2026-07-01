@@ -1,4 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -55,6 +56,7 @@ export default function ExpensesIndex({
     currencies,
     filters,
 }: Props) {
+    const { t } = useTranslation();
     const [search, setSearch] = useState(filters.search || '');
     const [categoryId, setCategoryId] = useState(filters.category_id || '');
     const [currencyId, setCurrencyId] = useState(filters.currency_id || '');
@@ -113,19 +115,19 @@ export default function ExpensesIndex({
 
     return (
         <>
-            <Head title="المصروفات" />
+            <Head title={t('expenses.title')} />
             <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-bold">المصروفات</h1>
+                    <h1 className="text-2xl font-bold">{t('expenses.title')}</h1>
                     <div className="flex gap-2">
                         <Button variant="outline" onClick={handleExport}>
                             <Download className="ml-2 h-4 w-4" />
-                            تصدير Excel
+                            {t('common.exportExcel')}
                         </Button>
                         <Button asChild>
                             <Link href="/expenses/create">
                                 <Plus className="ml-2 h-4 w-4" />
-                                إضافة مصروف
+                                {t('expenses.add')}
                             </Link>
                         </Button>
                     </div>
@@ -136,7 +138,7 @@ export default function ExpensesIndex({
                     className="flex flex-wrap items-end gap-2"
                 >
                     <Input
-                        placeholder="بحث بالوصف..."
+                        placeholder={t('expenses.searchPlaceholder')}
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         className="max-w-xs"
@@ -148,10 +150,10 @@ export default function ExpensesIndex({
                         }
                     >
                         <SelectTrigger className="w-40">
-                            <SelectValue placeholder="الفئة" />
+                            <SelectValue placeholder={t('common.category')} />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">الكل</SelectItem>
+                            <SelectItem value="all">{t('common.all')}</SelectItem>
                             {categories.map((c) => (
                                 <SelectItem key={c.id} value={String(c.id)}>
                                     {c.name}
@@ -166,10 +168,10 @@ export default function ExpensesIndex({
                         }
                     >
                         <SelectTrigger className="w-40">
-                            <SelectValue placeholder="العملة" />
+                            <SelectValue placeholder={t('common.currency')} />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">الكل</SelectItem>
+                            <SelectItem value="all">{t('common.all')}</SelectItem>
                             {(currencies || []).map((c) => (
                                 <SelectItem key={c.id} value={String(c.id)}>
                                     {c.name}
@@ -184,10 +186,10 @@ export default function ExpensesIndex({
                         }
                     >
                         <SelectTrigger className="w-40">
-                            <SelectValue placeholder="العميل" />
+                            <SelectValue placeholder={t('common.customer')} />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">الكل</SelectItem>
+                            <SelectItem value="all">{t('common.all')}</SelectItem>
                             {customers.map((c) => (
                                 <SelectItem key={c.id} value={String(c.id)}>
                                     {c.name}
@@ -212,7 +214,7 @@ export default function ExpensesIndex({
                             variant="outline"
                             onClick={clearFilters}
                         >
-                            مسح الفلاتر
+                            {t('common.clearFilters')}
                         </Button>
                     )}
                 </form>
@@ -220,16 +222,16 @@ export default function ExpensesIndex({
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>المعرف</TableHead>
-                            <TableHead>العميل</TableHead>
-                            <TableHead>الوصف</TableHead>
-                            <TableHead>الفئة</TableHead>
-                            <TableHead>العملة</TableHead>
-                            <TableHead>المبلغ</TableHead>
-                            <TableHead>التاريخ</TableHead>
-                            <TableHead>الصورة</TableHead>
-                            <TableHead>ملاحظة</TableHead>
-                            <TableHead>الإجراءات</TableHead>
+                            <TableHead>{t('expenses.id')}</TableHead>
+                            <TableHead>{t('common.customer')}</TableHead>
+                            <TableHead>{t('expenses.description')}</TableHead>
+                            <TableHead>{t('common.category')}</TableHead>
+                            <TableHead>{t('common.currency')}</TableHead>
+                            <TableHead>{t('common.amount')}</TableHead>
+                            <TableHead>{t('common.date')}</TableHead>
+                            <TableHead>{t('common.image')}</TableHead>
+                            <TableHead>{t('common.note')}</TableHead>
+                            <TableHead>{t('common.actions')}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -239,7 +241,7 @@ export default function ExpensesIndex({
                                     colSpan={10}
                                     className="text-center text-muted-foreground"
                                 >
-                                    لا توجد مصروفات
+                                    {t('expenses.noExpenses')}
                                 </TableCell>
                             </TableRow>
                         ) : (
@@ -275,7 +277,7 @@ export default function ExpensesIndex({
                                             >
                                                 <img
                                                     src={`/storage/${expense.photo}`}
-                                                    alt="صورة المصروف"
+                                                    alt={t('expenses.expensePhoto')}
                                                     className="h-10 w-10 rounded border object-cover"
                                                 />
                                             </a>
@@ -320,8 +322,8 @@ export default function ExpensesIndex({
                     open={deleteId !== null}
                     onConfirm={handleDelete}
                     onCancel={() => setDeleteId(null)}
-                    title="حذف المصروف"
-                    description="هل أنت متأكد من حذف هذا المصروف؟ لا يمكن التراجع عن هذا الإجراء."
+                    title={t('expenses.delete')}
+                    description={t('expenses.deleteConfirm')}
                 />
             </div>
         </>

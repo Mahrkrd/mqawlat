@@ -1,4 +1,5 @@
 import { useForm, Head } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,6 +13,7 @@ import {
 import InputError from '@/components/input-error';
 
 export default function CustomerLogin() {
+    const { t } = useTranslation();
     const { data, setData, post, processing, errors } = useForm({
         login_email: '',
         password: '',
@@ -24,19 +26,21 @@ export default function CustomerLogin() {
 
     return (
         <>
-            <Head title="بوابة العملاء - تسجيل الدخول" />
+            <Head title={`${t('customerPortal.title')} - ${t('auth.loginTitle')}`} />
             <Card className="w-full max-w-md">
                 <CardHeader className="text-center">
-                    <CardTitle className="text-2xl">بوابة العملاء</CardTitle>
+                    <CardTitle className="text-2xl">
+                        {t('customerPortal.title')}
+                    </CardTitle>
                     <CardDescription>
-                        سجل الدخول لعرض فواتيرك ومعاملاتك
+                        {t('customerPortal.loginDescription')}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="login_email">
-                                البريد الإلكتروني
+                                {t('auth.email')}
                             </Label>
                             <Input
                                 id="login_email"
@@ -50,7 +54,7 @@ export default function CustomerLogin() {
                             <InputError message={errors.login_email} />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="password">كلمة المرور</Label>
+                            <Label htmlFor="password">{t('auth.password')}</Label>
                             <Input
                                 id="password"
                                 type="password"
@@ -66,7 +70,7 @@ export default function CustomerLogin() {
                             className="w-full"
                             disabled={processing}
                         >
-                            تسجيل الدخول
+                            {t('auth.loginTitle')}
                         </Button>
                     </form>
                 </CardContent>

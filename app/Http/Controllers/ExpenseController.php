@@ -64,7 +64,7 @@ class ExpenseController extends Controller
 
         Expense::create($data);
 
-        return redirect()->route('expenses.index')->with('success', 'تم إضافة المصروف بنجاح');
+        return redirect()->route('expenses.index')->with('success', 'flash.expenseCreated');
     }
 
     public function edit(Expense $expense)
@@ -95,7 +95,7 @@ class ExpenseController extends Controller
         }
 
         $expense->update($data);
-        return redirect()->route('expenses.index')->with('success', 'تم تحديث المصروف بنجاح');
+        return redirect()->route('expenses.index')->with('success', 'flash.expenseUpdated');
     }
 
     public function destroy(Expense $expense)
@@ -105,7 +105,7 @@ class ExpenseController extends Controller
             Storage::disk('public')->delete($expense->photo);
         }
         $expense->delete();
-        return redirect()->route('expenses.index')->with('success', 'تم حذف المصروف بنجاح');
+        return redirect()->route('expenses.index')->with('success', 'flash.expenseDeleted');
     }
 
     public function export(Request $request)

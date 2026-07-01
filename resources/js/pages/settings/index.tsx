@@ -1,4 +1,5 @@
-import { Head, useForm, usePage } from '@inertiajs/react';
+import { Head, useForm } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,8 +15,7 @@ import {
 } from '@/components/ui/select';
 import InputError from '@/components/input-error';
 import { Toaster } from '@/components/ui/sonner';
-import { toast } from 'sonner';
-import { useEffect } from 'react';
+import { useFlashToast } from '@/hooks/use-flash-toast';
 import { useAppearance, type Appearance } from '@/hooks/use-appearance';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import type { Client } from '@/types/auth';
@@ -25,15 +25,15 @@ interface Props {
     isSuperAdmin: boolean;
 }
 
-const themes: { value: Appearance; label: string; icon: typeof Sun }[] = [
-    { value: 'light', label: 'فاتح', icon: Sun },
-    { value: 'dark', label: 'داكن', icon: Moon },
-    { value: 'system', label: 'تلقائي', icon: Monitor },
+const themes = (t: (key: string) => string): { value: Appearance; label: string; icon: typeof Sun }[] => [
+    { value: 'light', label: t('settings.themeLight'), icon: Sun },
+    { value: 'dark', label: t('settings.themeDark'), icon: Moon },
+    { value: 'system', label: t('settings.themeSystem'), icon: Monitor },
 ];
 
 export default function SettingsIndex({ client, isSuperAdmin }: Props) {
-    const { flash } = usePage<{ flash: { success?: string; error?: string } }>()
-        .props;
+    const { t } = useTranslation();
+    useFlashToast();
 
     const { appearance, updateAppearance } = useAppearance();
 
@@ -52,11 +52,6 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
         email_report_frequency: client.email_report_frequency || 'weekly',
     });
 
-    useEffect(() => {
-        if (flash?.success) toast.success(flash.success);
-        if (flash?.error) toast.error(flash.error);
-    }, [flash]);
-
     function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
         post('/settings', { forceFormData: true });
@@ -64,9 +59,9 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
 
     return (
         <>
-            <Head title="الإعدادات" />
+            <Head title={t('settings.title')} />
             <div className="mx-auto max-w-2xl space-y-6">
-                <h1 className="text-2xl font-bold">الإعدادات</h1>
+                <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
 
                 {/* System Branding - Super Admin Only */}
                 {isSuperAdmin && (
@@ -320,7 +315,7 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
                     </CardHeader>
                     <CardContent>
                         <div className="flex gap-3">
-                            {themes.map(({ value, label, icon: Icon }) => (
+                            {themes(t).map(({ value, label, icon: Icon }) => (
                                 <button
                                     key={value}
                                     type="button"

@@ -41,7 +41,7 @@ class UserController extends Controller
         $user = User::create($data);
         $user->assignRole($data['permission']);
 
-        return redirect()->route('users.index')->with('success', 'تم إضافة المستخدم بنجاح');
+        return redirect()->route('users.index')->with('success', 'flash.userCreated');
     }
 
     public function edit(User $user)
@@ -73,13 +73,13 @@ class UserController extends Controller
         $user->update($data);
         $user->syncRoles([$data['permission']]);
 
-        return redirect()->route('users.index')->with('success', 'تم تحديث المستخدم بنجاح');
+        return redirect()->route('users.index')->with('success', 'flash.userUpdated');
     }
 
     public function destroy(User $user)
     {
         abort_unless($user->client_id === Auth::user()->client_id, 403);
         $user->delete();
-        return redirect()->route('users.index')->with('success', 'تم حذف المستخدم بنجاح');
+        return redirect()->route('users.index')->with('success', 'flash.userDeleted');
     }
 }

@@ -1,4 +1,5 @@
 import { Head, useForm, router } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -21,6 +22,7 @@ interface Props {
 }
 
 export default function ExpenseCategoriesIndex({ categories }: Props) {
+    const { t } = useTranslation();
     const [deleteId, setDeleteId] = useState<number | null>(null);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [editName, setEditName] = useState('');
@@ -70,13 +72,13 @@ export default function ExpenseCategoriesIndex({ categories }: Props) {
 
     return (
         <>
-            <Head title="فئات المصروفات" />
+            <Head title={t('expenseCategories.title')} />
             <div className="space-y-4">
-                <h1 className="text-2xl font-bold">فئات المصروفات</h1>
+                <h1 className="text-2xl font-bold">{t('expenseCategories.title')}</h1>
 
                 <form onSubmit={handleCreate} className="flex max-w-md gap-2">
                     <Input
-                        placeholder="اسم الفئة الجديدة..."
+                        placeholder={t('expenseCategories.placeholder')}
                         value={createForm.data.name}
                         onChange={(e) =>
                             createForm.setData('name', e.target.value)
@@ -84,7 +86,7 @@ export default function ExpenseCategoriesIndex({ categories }: Props) {
                     />
                     <Button type="submit" disabled={createForm.processing}>
                         <Plus className="ml-2 h-4 w-4" />
-                        إضافة
+                        {t('common.add')}
                     </Button>
                 </form>
                 <InputError message={createForm.errors.name} />
@@ -92,9 +94,9 @@ export default function ExpenseCategoriesIndex({ categories }: Props) {
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>المعرف</TableHead>
-                            <TableHead>الاسم</TableHead>
-                            <TableHead>الإجراءات</TableHead>
+                            <TableHead>{t('common.id')}</TableHead>
+                            <TableHead>{t('common.name')}</TableHead>
+                            <TableHead>{t('common.actions')}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -104,7 +106,7 @@ export default function ExpenseCategoriesIndex({ categories }: Props) {
                                     colSpan={3}
                                     className="text-center text-muted-foreground"
                                 >
-                                    لا توجد فئات
+                                    {t('expenseCategories.noCategories')}
                                 </TableCell>
                             </TableRow>
                         ) : (
@@ -202,8 +204,8 @@ export default function ExpenseCategoriesIndex({ categories }: Props) {
                     open={deleteId !== null}
                     onConfirm={handleDelete}
                     onCancel={() => setDeleteId(null)}
-                    title="حذف الفئة"
-                    description="هل أنت متأكد من حذف هذه الفئة؟ لا يمكن التراجع عن هذا الإجراء."
+                    title={t('expenseCategories.delete')}
+                    description={t('expenseCategories.deleteConfirm')}
                 />
             </div>
         </>

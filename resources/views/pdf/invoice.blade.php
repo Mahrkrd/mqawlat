@@ -1,5 +1,5 @@
 @php
-    $lang = in_array($lang ?? 'ar', ['ar', 'ckb'], true) ? $lang : 'ar';
+    $lang = in_array($lang ?? 'ar', ['ar', 'ckb', 'en'], true) ? $lang : 'ar';
     app()->setLocale($lang);
 
     $T = [
@@ -87,6 +87,48 @@
             'page' => 'لاپەڕە',
             'of' => 'لە',
         ],
+        'en' => [
+            'invoice' => 'Invoice',
+            'invoice_no' => 'Invoice No.',
+            'date' => 'Date',
+            'issue_date' => 'Issue date',
+            'bill_to' => 'Customer details',
+            'phone' => 'Phone',
+            'address' => 'Address',
+            'currency' => 'Currency',
+            'status' => 'Status',
+            'paid' => 'Paid',
+            'unpaid' => 'Unpaid',
+            'shipment' => 'Shipment details',
+            'shipment_summary' => 'Shipment information linked to this invoice',
+            'company_rep' => 'Company representative',
+            'driver' => 'Driver name',
+            'plate' => 'Car plate',
+            'manifest' => 'Manifest number',
+            'product' => 'Product type',
+            'fees' => 'Fee details',
+            'fees_summary' => 'Fee breakdown for this invoice',
+            'item_no' => '#',
+            'description' => 'Description',
+            'qty' => 'Qty',
+            'unit_price' => 'Unit price',
+            'amount' => 'Amount',
+            'line_items' => 'Line items',
+            'subtotal' => 'Subtotal',
+            'discount' => 'Discount',
+            'tax' => 'Tax',
+            'total_due' => 'Total due',
+            'no_fees' => 'No fees recorded',
+            'summary' => 'Invoice summary',
+            'summary_text' => 'This invoice was prepared from approved system data. Total fees due are shown below.',
+            'signature' => 'Recipient signature',
+            'auth_sig' => 'Company authorization',
+            'thank_you' => 'Thank you for your business',
+            'notes' => 'Notes',
+            'notes_text' => 'Please review the data and amounts before final approval, and keep this invoice as an official reference.',
+            'page' => 'Page',
+            'of' => 'of',
+        ],
     ][$lang];
 
     $feeLabels = [
@@ -116,6 +158,19 @@
             'fee_customs_penalty' => 'سزای گومرگ',
             'fee_dp' => 'کرێی DP',
         ],
+        'en' => [
+            'fee_customs' => 'Customs fee',
+            'fee_export_price' => 'Export price',
+            'fee_declaration' => 'Declaration fee',
+            'fee_worker' => 'Worker cost',
+            'fee_sgs' => 'SGS inspection',
+            'fee_discovery' => 'Discovery cost',
+            'fee_name_change' => 'Name change',
+            'fee_discovery_tasreha' => 'Discovery tasreha',
+            'fee_other' => 'Other expenses',
+            'fee_customs_penalty' => 'Customs penalty',
+            'fee_dp' => 'DP fee',
+        ],
     ][$lang];
 
     $generatedAt = now()->translatedFormat('j F Y');
@@ -137,7 +192,7 @@
     $discount = max(0, $subtotal - $total);
 @endphp
 <!DOCTYPE html>
-<html dir="rtl" lang="{{ $lang === 'ckb' ? 'ckb' : 'ar' }}">
+<html dir="{{ $lang === 'en' ? 'ltr' : 'rtl' }}" lang="{{ $lang }}">
 <head>
     <meta charset="UTF-8">
     <title>{{ $T['invoice'] }} {{ $invoice->ref }}</title>

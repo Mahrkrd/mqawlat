@@ -1,4 +1,5 @@
 import { Head, router } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { StatCard } from '@/components/stat-card';
 import { DateRangePicker } from '@/components/date-range-picker';
 import {
@@ -23,6 +24,7 @@ interface ReportProps {
 }
 
 export default function Reports({ report, filters }: ReportProps) {
+    const { t } = useTranslation();
     const [from, setFrom] = useState(filters.from || '');
     const [to, setTo] = useState(filters.to || '');
     const hasActiveFilters = useHasActiveFilterParams(['from', 'to']);
@@ -43,23 +45,23 @@ export default function Reports({ report, filters }: ReportProps) {
 
     return (
         <>
-            <Head title="التقارير" />
+            <Head title={t('reports.title')} />
             <div className="space-y-6">
                 <div className="flex items-end justify-between gap-4">
-                    <h1 className="text-2xl font-bold">التقارير</h1>
+                    <h1 className="text-2xl font-bold">{t('reports.title')}</h1>
                     <div className="flex items-end gap-2">
                         <DateRangePicker
                             from={from}
                             to={to}
-                            onChange={(f, t) => {
+                            onChange={(f, toDate) => {
                                 setFrom(f);
-                                setTo(t);
+                                setTo(toDate);
                             }}
                         />
-                        <Button onClick={applyFilter}>تطبيق</Button>
+                        <Button onClick={applyFilter}>{t('common.apply')}</Button>
                         {hasActiveFilters && (
                             <Button variant="outline" onClick={clearFilters}>
-                                مسح الفلاتر
+                                {t('common.clearFilters')}
                             </Button>
                         )}
                     </div>
@@ -68,28 +70,30 @@ export default function Reports({ report, filters }: ReportProps) {
                 {Object.entries(report).map(([currency, data]) => (
                     <Card key={currency}>
                         <CardHeader>
-                            <CardTitle>الملخص المالي - {currency}</CardTitle>
+                            <CardTitle>
+                                {t('reports.financialSummary')} - {currency}
+                            </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-5">
                                 <StatCard
-                                    title="عدد الفواتير"
+                                    title={t('reports.invoiceCount')}
                                     value={data.totalInvoices}
                                 />
                                 <StatCard
-                                    title="قيمة الفواتير"
+                                    title={t('reports.invoiceValue')}
                                     value={data.totalInvoiceValue.toLocaleString()}
                                 />
                                 <StatCard
-                                    title="المصاريف"
+                                    title={t('reports.totalExpenses')}
                                     value={data.totalExpenses.toLocaleString()}
                                 />
                                 <StatCard
-                                    title="الإيداعات"
+                                    title={t('reports.totalDeposits')}
                                     value={data.totalDeposits.toLocaleString()}
                                 />
                                 <StatCard
-                                    title="السحوبات"
+                                    title={t('reports.totalWithdrawals')}
                                     value={data.totalWithdrawals.toLocaleString()}
                                 />
                             </div>

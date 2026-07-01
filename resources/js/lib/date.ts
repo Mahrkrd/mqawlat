@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 import 'dayjs/locale/ar';
+import 'dayjs/locale/en';
 import i18n from '@/lib/i18n';
 
 const KURDISH_MONTHS = [
@@ -30,9 +31,12 @@ export function formatDate(
     if (!value) return '-';
     const d = dayjs(value);
     if (!d.isValid()) return '-';
-    const lang = i18n.language || 'ar';
+    const lang = (i18n.language || 'ar').split('-')[0];
     if (lang === 'ckb') return formatKurdish(d, withTime);
-    return d.locale('ar').format(withTime ? 'D MMMM YYYY HH:mm' : 'D MMMM YYYY');
+    const locale = lang === 'en' ? 'en' : 'ar';
+    return d
+        .locale(locale)
+        .format(withTime ? 'D MMMM YYYY HH:mm' : 'D MMMM YYYY');
 }
 
 export function formatDateShort(value?: string | Date | null): string {

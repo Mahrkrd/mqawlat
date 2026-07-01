@@ -63,7 +63,7 @@ class InvoiceController extends Controller
 
         Invoice::create($data);
 
-        return redirect()->route('invoices.index')->with('success', 'تم إنشاء الفاتورة بنجاح');
+        return redirect()->route('invoices.index')->with('success', 'flash.invoiceCreated');
     }
 
     public function show(Invoice $invoice)
@@ -95,14 +95,14 @@ class InvoiceController extends Controller
         $data = $request->validated();
         $invoice->update($data);
 
-        return redirect()->route('invoices.index')->with('success', 'تم تحديث الفاتورة بنجاح');
+        return redirect()->route('invoices.index')->with('success', 'flash.invoiceUpdated');
     }
 
     public function destroy(Invoice $invoice)
     {
         abort_unless($invoice->client_id === Auth::user()->client_id, 403);
         $invoice->delete();
-        return redirect()->route('invoices.index')->with('success', 'تم حذف الفاتورة بنجاح');
+        return redirect()->route('invoices.index')->with('success', 'flash.invoiceDeleted');
     }
 
     private function buildMpdf(): Mpdf
@@ -138,7 +138,9 @@ class InvoiceController extends Controller
         abort_unless($invoice->client_id === Auth::user()->client_id, 403);
         $invoice->load('customer', 'currency');
         $client = Client::find(Auth::user()->client_id);
-        $lang = in_array($request->query('lang'), ['ar', 'ckb']) ? $request->query('lang') : 'ar';
+        $lang = in_array($request->query('lang'), ['ar', 'ckb', 'en'], true)
+            ? $request->query('lang')
+            : 'ar';
 
         $html = view('pdf.invoice', compact('invoice', 'client', 'lang'))->render();
         $mpdf = $this->buildMpdf();
@@ -154,7 +156,9 @@ class InvoiceController extends Controller
         abort_unless($invoice->client_id === Auth::user()->client_id, 403);
         $invoice->load(['customer', 'currency', 'transactions.transactionType', 'transactions.currency']);
         $client = Client::find(Auth::user()->client_id);
-        $lang = in_array($request->query('lang'), ['ar', 'ckb']) ? $request->query('lang') : 'ar';
+        $lang = in_array($request->query('lang'), ['ar', 'ckb', 'en'], true)
+            ? $request->query('lang')
+            : 'ar';
 
         $html = view('pdf.transaction', compact('invoice', 'client', 'lang'))->render();
         $mpdf = $this->buildMpdf();

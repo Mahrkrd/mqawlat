@@ -1,4 +1,5 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
     Table,
@@ -12,8 +13,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Pagination } from '@/components/pagination';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Toaster } from '@/components/ui/sonner';
-import { toast } from 'sonner';
-import { useState, useEffect } from 'react';
+import { useFlashToast } from '@/hooks/use-flash-toast';
+import { useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import type { PaginatedData } from '@/types/models';
 import type { User } from '@/types/auth';
@@ -23,14 +24,10 @@ interface Props {
 }
 
 export default function UsersIndex({ users }: Props) {
-    const { flash } = usePage<{ flash: { success?: string; error?: string } }>()
-        .props;
+    const { t, i18n } = useTranslation();
     const [deleteId, setDeleteId] = useState<number | null>(null);
 
-    useEffect(() => {
-        if (flash?.success) toast.success(flash.success);
-        if (flash?.error) toast.error(flash.error);
-    }, [flash]);
+    useFlashToast();
 
     function handleDelete() {
         if (deleteId) {
@@ -39,16 +36,18 @@ export default function UsersIndex({ users }: Props) {
         }
     }
 
+    const dateLocale = i18n.language?.startsWith('en') ? 'en' : 'ar';
+
     return (
         <>
-            <Head title="المستخدمين" />
+            <Head title={t('users.title')} />
             <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-bold">المستخدمين</h1>
+                    <h1 className="text-2xl font-bold">{t('users.title')}</h1>
                     <Button asChild>
                         <Link href="/users/create">
                             <Plus className="ml-2 h-4 w-4" />
-                            إضافة مستخدم
+                            {t('users.add')}
                         </Link>
                     </Button>
                 </div>
@@ -56,11 +55,11 @@ export default function UsersIndex({ users }: Props) {
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>الاسم</TableHead>
-                            <TableHead>البريد الإلكتروني</TableHead>
-                            <TableHead>الدور</TableHead>
-                            <TableHead>تاريخ الإنشاء</TableHead>
-                            <TableHead>الإجراءات</TableHead>
+                            <TableHead>{t('common.name')}</TableHead>
+                            <TableHead>{t('common.email')}</TableHead>
+                            <TableHead>{t('common.role')}</TableHead>
+                            <TableHead>{t('common.createdAt')}</TableHead>
+                            <TableHead>{t('common.actions')}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -70,7 +69,7 @@ export default function UsersIndex({ users }: Props) {
                                     colSpan={5}
                                     className="text-center text-muted-foreground"
                                 >
-                                    لا يوجد مستخدمين
+                                    {t('users.noUsers')}
                                 </TableCell>
                             </TableRow>
                         ) : (
@@ -97,13 +96,13 @@ export default function UsersIndex({ users }: Props) {
                                     <TableCell>{user.email}</TableCell>
                                     <TableCell>
                                         {user.permission === 'admin'
-                                            ? 'مدير'
-                                            : 'مستخدم'}
+                                            ? t('users.admin')
+                                            : t('users.user')}
                                     </TableCell>
                                     <TableCell>
                                         {new Date(
                                             user.created_at,
-                                        ).toLocaleDateString('ar')}
+                                        ).toLocaleDateString(dateLocale)}
                                     </TableCell>
                                     <TableCell>
                                         <div className="flex gap-1">
@@ -141,8 +140,8 @@ export default function UsersIndex({ users }: Props) {
                     open={deleteId !== null}
                     onConfirm={handleDelete}
                     onCancel={() => setDeleteId(null)}
-                    title="حذف المستخدم"
-                    description="هل أنت متأكد من حذف هذا المستخدم؟ لا يمكن التراجع عن هذا الإجراء."
+                    title={t('users.delete')}
+                    description={t('users.deleteConfirm')}
                 />
             </div>
             <Toaster position="top-left" />
@@ -151,5 +150,5 @@ export default function UsersIndex({ users }: Props) {
 }
 
 UsersIndex.layout = {
-    breadcrumbs: [{ title: 'المستخدمين', href: '/users' }],
+    breadcrumbs: [{ title: 'Users', href: '/users' }],
 };

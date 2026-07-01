@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
     Dialog,
     DialogContent,
@@ -22,24 +23,28 @@ export function ConfirmDialog({
     open,
     onConfirm,
     onCancel,
-    title = 'هل أنت متأكد؟',
-    description = 'لا يمكن التراجع عن هذا الإجراء.',
-    confirmLabel = 'تأكيد',
+    title,
+    description,
+    confirmLabel,
     variant = 'destructive',
 }: ConfirmDialogProps) {
+    const { t } = useTranslation();
+
     return (
         <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onCancel()}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>{title}</DialogTitle>
-                    <DialogDescription>{description}</DialogDescription>
+                    <DialogTitle>{title ?? t('common.areYouSure')}</DialogTitle>
+                    <DialogDescription>
+                        {description ?? t('common.irreversible')}
+                    </DialogDescription>
                 </DialogHeader>
                 <DialogFooter className="gap-2">
                     <Button variant="outline" onClick={onCancel}>
-                        إلغاء
+                        {t('common.cancel')}
                     </Button>
                     <Button variant={variant} onClick={onConfirm}>
-                        {confirmLabel}
+                        {confirmLabel ?? t('common.confirm')}
                     </Button>
                 </DialogFooter>
             </DialogContent>

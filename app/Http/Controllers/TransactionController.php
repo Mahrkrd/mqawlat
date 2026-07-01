@@ -75,7 +75,7 @@ class TransactionController extends Controller
 
         Transaction::create($data);
 
-        return redirect()->route('transactions.index')->with('success', 'تم إضافة المعاملة بنجاح');
+        return redirect()->route('transactions.index')->with('success', 'flash.transactionCreated');
     }
 
     public function edit(Transaction $transaction)
@@ -96,14 +96,14 @@ class TransactionController extends Controller
     {
         abort_unless($transaction->client_id === Auth::user()->client_id, 403);
         $transaction->update($request->validated());
-        return redirect()->route('transactions.index')->with('success', 'تم تحديث المعاملة بنجاح');
+        return redirect()->route('transactions.index')->with('success', 'flash.transactionUpdated');
     }
 
     public function destroy(Transaction $transaction)
     {
         abort_unless($transaction->client_id === Auth::user()->client_id, 403);
         $transaction->delete();
-        return redirect()->route('transactions.index')->with('success', 'تم حذف المعاملة بنجاح');
+        return redirect()->route('transactions.index')->with('success', 'flash.transactionDeleted');
     }
 
     public function export(Request $request)

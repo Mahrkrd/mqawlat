@@ -1,4 +1,5 @@
 import { useForm, Head } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,6 +13,7 @@ import {
 import InputError from '@/components/input-error';
 
 export default function Login({ status }: { status?: string }) {
+    const { t } = useTranslation();
     const { data, setData, post, processing, errors } = useForm({
         email: '',
         password: '',
@@ -25,11 +27,13 @@ export default function Login({ status }: { status?: string }) {
 
     return (
         <>
-            <Head title="تسجيل الدخول" />
+            <Head title={t('auth.loginTitle')} />
             <Card className="w-full max-w-md">
                 <CardHeader className="text-center">
-                    <CardTitle className="text-2xl">مرحباً بعودتك</CardTitle>
-                    <CardDescription>سجل الدخول إلى حسابك</CardDescription>
+                    <CardTitle className="text-2xl">
+                        {t('auth.welcomeBack')}
+                    </CardTitle>
+                    <CardDescription>{t('auth.signIn')}</CardDescription>
                 </CardHeader>
                 <CardContent>
                     {status && (
@@ -39,7 +43,7 @@ export default function Login({ status }: { status?: string }) {
                     )}
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="space-y-2">
-                            <Label htmlFor="email">البريد الإلكتروني</Label>
+                            <Label htmlFor="email">{t('auth.email')}</Label>
                             <Input
                                 id="email"
                                 type="email"
@@ -53,7 +57,7 @@ export default function Login({ status }: { status?: string }) {
                             <InputError message={errors.email} />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="password">كلمة المرور</Label>
+                            <Label htmlFor="password">{t('auth.password')}</Label>
                             <Input
                                 id="password"
                                 type="password"
@@ -70,7 +74,7 @@ export default function Login({ status }: { status?: string }) {
                             className="w-full"
                             disabled={processing}
                         >
-                            تسجيل الدخول
+                            {t('auth.loginTitle')}
                         </Button>
                     </form>
                 </CardContent>

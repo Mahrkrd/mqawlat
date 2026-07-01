@@ -33,7 +33,7 @@ class ExpenseCategoryController extends Controller
             'client_id' => Auth::user()->client_id,
         ]);
 
-        return redirect()->route('expense-categories.index')->with('success', 'تم إضافة الفئة بنجاح');
+        return redirect()->route('expense-categories.index')->with('success', 'flash.categoryCreated');
     }
 
     public function edit(ExpenseCategory $expenseCategory)
@@ -47,13 +47,13 @@ class ExpenseCategoryController extends Controller
         abort_unless($expenseCategory->client_id === Auth::user()->client_id, 403);
         $request->validate(['name' => 'required|string|max:200']);
         $expenseCategory->update(['name' => $request->name]);
-        return redirect()->route('expense-categories.index')->with('success', 'تم تحديث الفئة بنجاح');
+        return redirect()->route('expense-categories.index')->with('success', 'flash.categoryUpdated');
     }
 
     public function destroy(ExpenseCategory $expenseCategory)
     {
         abort_unless($expenseCategory->client_id === Auth::user()->client_id, 403);
         $expenseCategory->delete();
-        return redirect()->route('expense-categories.index')->with('success', 'تم حذف الفئة بنجاح');
+        return redirect()->route('expense-categories.index')->with('success', 'flash.categoryDeleted');
     }
 }

@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '@/lib/date';
+import { isRtlLanguage } from '@/lib/i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
@@ -48,7 +49,7 @@ export default function CustomerShow({
     transactions,
     balances,
 }: Props) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     return (
         <>
             <Head title={customer.name} />
@@ -125,7 +126,7 @@ export default function CustomerShow({
                     ))}
                 </div>
 
-                <Tabs defaultValue="invoices" dir="rtl">
+                <Tabs defaultValue="invoices" dir={isRtlLanguage(i18n.language) ? 'rtl' : 'ltr'}>
                     <TabsList>
                         <TabsTrigger value="invoices">
                             {t('customers.tabs.invoices')} ({invoices.total})
@@ -143,12 +144,12 @@ export default function CustomerShow({
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>المرجع</TableHead>
-                                    <TableHead>التاريخ</TableHead>
-                                    <TableHead>الإجمالي</TableHead>
-                                    <TableHead>العملة</TableHead>
-                                    <TableHead>الحالة</TableHead>
-                                    <TableHead>الإجراءات</TableHead>
+                                    <TableHead>{t('common.reference')}</TableHead>
+                                    <TableHead>{t('common.date')}</TableHead>
+                                    <TableHead>{t('common.total')}</TableHead>
+                                    <TableHead>{t('common.currency')}</TableHead>
+                                    <TableHead>{t('common.status')}</TableHead>
+                                    <TableHead>{t('common.actions')}</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -178,7 +179,7 @@ export default function CustomerShow({
                                                 <Link
                                                     href={`/invoices/${inv.id}`}
                                                 >
-                                                    عرض
+                                                    {t('common.view')}
                                                 </Link>
                                             </Button>
                                         </TableCell>
@@ -193,11 +194,11 @@ export default function CustomerShow({
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>الوصف</TableHead>
-                                    <TableHead>الفئة</TableHead>
-                                    <TableHead>المبلغ</TableHead>
-                                    <TableHead>العملة</TableHead>
-                                    <TableHead>التاريخ</TableHead>
+                                    <TableHead>{t('expenses.description')}</TableHead>
+                                    <TableHead>{t('common.category')}</TableHead>
+                                    <TableHead>{t('common.amount')}</TableHead>
+                                    <TableHead>{t('common.currency')}</TableHead>
+                                    <TableHead>{t('common.date')}</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -229,11 +230,11 @@ export default function CustomerShow({
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>المرجع</TableHead>
-                                    <TableHead>النوع</TableHead>
-                                    <TableHead>المبلغ</TableHead>
-                                    <TableHead>العملة</TableHead>
-                                    <TableHead>التاريخ</TableHead>
+                                    <TableHead>{t('common.reference')}</TableHead>
+                                    <TableHead>{t('common.type')}</TableHead>
+                                    <TableHead>{t('common.amount')}</TableHead>
+                                    <TableHead>{t('common.currency')}</TableHead>
+                                    <TableHead>{t('common.date')}</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>

@@ -1,4 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -24,6 +25,7 @@ import {
     useHasActiveFilterParams,
 } from '@/hooks/use-auto-apply-filters';
 import { formatDate } from '@/lib/date';
+import { getTransactionTypeLabel } from '@/lib/transaction-types';
 import { useState } from 'react';
 import { Plus, Pencil, Trash2, Search, Download } from 'lucide-react';
 import type {
@@ -48,32 +50,6 @@ interface Props {
     };
 }
 
-function getTransactionTypeLabel(type?: TransactionType) {
-    if (!type) {
-        return '-';
-    }
-
-    if (type.operation === '+') {
-        return 'إيداع';
-    }
-
-    if (type.operation === '-') {
-        return 'سحب';
-    }
-
-    const normalizedName = type.name.trim().toLowerCase();
-
-    if (['deposit', 'deposits'].includes(normalizedName)) {
-        return 'إيداع';
-    }
-
-    if (['withdraw', 'withdrawal', 'withdrawals'].includes(normalizedName)) {
-        return 'سحب';
-    }
-
-    return type.name;
-}
-
 export default function TransactionsIndex({
     transactions,
     customers,
@@ -81,6 +57,7 @@ export default function TransactionsIndex({
     currencies,
     filters,
 }: Props) {
+    const { t } = useTranslation();
     const [search, setSearch] = useState(filters.search || '');
     const [typeId, setTypeId] = useState(filters.type_id || '');
     const [currencyId, setCurrencyId] = useState(filters.currency_id || '');
@@ -144,19 +121,19 @@ export default function TransactionsIndex({
 
     return (
         <>
-            <Head title="المعاملات" />
+            <Head title={t('transactions.title')} />
             <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-bold">المعاملات</h1>
+                    <h1 className="text-2xl font-bold">{t('transactions.title')}</h1>
                     <div className="flex gap-2">
                         <Button variant="outline" onClick={handleExport}>
                             <Download className="ml-2 h-4 w-4" />
-                            تصدير Excel
+                            {t('common.exportExcel')}
                         </Button>
                         <Button asChild>
                             <Link href="/transactions/create">
                                 <Plus className="ml-2 h-4 w-4" />
-                                إضافة معاملة
+                                {t('transactions.add')}
                             </Link>
                         </Button>
                     </div>
@@ -167,7 +144,7 @@ export default function TransactionsIndex({
                     className="flex flex-wrap items-end gap-2"
                 >
                     <Input
-                        placeholder="بحث بالمرجع أو اسم العميل..."
+                        placeholder={t('transactions.searchPlaceholder')}
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         className="max-w-xs"
@@ -177,13 +154,13 @@ export default function TransactionsIndex({
                         onValueChange={(v) => setTypeId(v === 'all' ? '' : v)}
                     >
                         <SelectTrigger className="w-40">
-                            <SelectValue placeholder="النوع" />
+                            <SelectValue placeholder={t('common.type')} />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">الكل</SelectItem>
-                            {transactionTypes.map((t) => (
-                                <SelectItem key={t.id} value={String(t.id)}>
-                                    {getTransactionTypeLabel(t)}
+                            <SelectItem value="all">{t('common.all')}</SelectItem>
+                            {transactionTypes.map((type) => (
+                                <SelectItem key={type.id} value={String(type.id)}>
+                                    {getTransactionTypeLabel(type, t)}
                                 </SelectItem>
                             ))}
                         </SelectContent>
@@ -195,10 +172,10 @@ export default function TransactionsIndex({
                         }
                     >
                         <SelectTrigger className="w-40">
-                            <SelectValue placeholder="العملة" />
+                            <SelectValue placeholder={t('common.currency')} />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">الكل</SelectItem>
+                            <SelectItem value="all">{t('common.all')}</SelectItem>
                             {(currencies || []).map((c) => (
                                 <SelectItem key={c.id} value={String(c.id)}>
                                     {c.name}
@@ -213,10 +190,10 @@ export default function TransactionsIndex({
                         }
                     >
                         <SelectTrigger className="w-40">
-                            <SelectValue placeholder="العميل" />
+                            <SelectValue placeholder={t('common.customer')} />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">الكل</SelectItem>
+                            <SelectItem value="all">{t('common.all')}</SelectItem>
                             {customers.map((c) => (
                                 <SelectItem key={c.id} value={String(c.id)}>
                                     {c.name}
@@ -241,7 +218,7 @@ export default function TransactionsIndex({
                             variant="outline"
                             onClick={clearFilters}
                         >
-                            مسح الفلاتر
+                            {t('common.clearFilters')}
                         </Button>
                     )}
                 </form>
@@ -249,13 +226,13 @@ export default function TransactionsIndex({
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>المرجع</TableHead>
-                            <TableHead>العميل</TableHead>
-                            <TableHead>المبلغ</TableHead>
-                            <TableHead>العملة</TableHead>
-                            <TableHead>النوع</TableHead>
-                            <TableHead>التاريخ</TableHead>
-                            <TableHead>الإجراءات</TableHead>
+                            <TableHead>{t('common.reference')}</TableHead>
+                            <TableHead>{t('common.customer')}</TableHead>
+                            <TableHead>{t('common.amount')}</TableHead>
+                            <TableHead>{t('common.currency')}</TableHead>
+                            <TableHead>{t('common.type')}</TableHead>
+                            <TableHead>{t('common.date')}</TableHead>
+                            <TableHead>{t('common.actions')}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -265,7 +242,7 @@ export default function TransactionsIndex({
                                     colSpan={7}
                                     className="text-center text-muted-foreground"
                                 >
-                                    لا توجد معاملات
+                                    {t('transactions.noTransactions')}
                                 </TableCell>
                             </TableRow>
                         ) : (
@@ -289,6 +266,7 @@ export default function TransactionsIndex({
                                                 transactionTypeMap.get(
                                                     txn.transaction_type_id,
                                                 ),
+                                            t,
                                         )}
                                     </TableCell>
                                     <TableCell>
@@ -330,8 +308,8 @@ export default function TransactionsIndex({
                     open={deleteId !== null}
                     onConfirm={handleDelete}
                     onCancel={() => setDeleteId(null)}
-                    title="حذف المعاملة"
-                    description="هل أنت متأكد من حذف هذه المعاملة؟ لا يمكن التراجع عن هذا الإجراء."
+                    title={t('transactions.delete')}
+                    description={t('transactions.deleteConfirm')}
                 />
             </div>
         </>

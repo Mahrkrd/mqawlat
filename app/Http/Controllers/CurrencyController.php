@@ -27,7 +27,7 @@ class CurrencyController extends Controller
         ]);
 
         Currency::create($data);
-        return redirect()->route('currencies.index')->with('success', 'تم إضافة العملة بنجاح');
+        return redirect()->route('currencies.index')->with('success', 'flash.currencyCreated');
     }
 
     public function edit(Currency $currency)
@@ -43,12 +43,12 @@ class CurrencyController extends Controller
         ]);
 
         $currency->update($data);
-        return redirect()->route('currencies.index')->with('success', 'تم تحديث العملة بنجاح');
+        return redirect()->route('currencies.index')->with('success', 'flash.currencyUpdated');
     }
 
     public function destroy(Currency $currency)
     {
         $currency->delete();
-        return redirect()->route('currencies.index')->with('success', 'تم حذف العملة بنجاح');
+        return redirect()->route('currencies.index')->with('success', 'flash.currencyDeleted');
     }
 }
