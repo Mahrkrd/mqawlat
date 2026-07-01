@@ -23,10 +23,12 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { isRtlLanguage } from '@/lib/i18n';
 import type { NavItem } from '@/types';
 
 export function AppSidebar() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const isRtl = isRtlLanguage((i18n.language || 'ar').split('-')[0]);
 
     const mainNavItems: NavItem[] = [
         { title: t('common.dashboard'), href: '/', icon: LayoutGrid },
@@ -54,7 +56,7 @@ export function AppSidebar() {
     ];
 
     return (
-        <Sidebar collapsible="icon" variant="inset" side="right">
+        <Sidebar collapsible="icon" variant="inset" side={isRtl ? 'right' : 'left'}>
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>

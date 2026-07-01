@@ -1,4 +1,5 @@
 import { Head, useForm, Link } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,6 +15,7 @@ import { FileUpload } from '@/components/file-upload';
 import InputError from '@/components/input-error';
 
 export default function UserCreate() {
+    const { t } = useTranslation();
     const { data, setData, post, processing, errors } = useForm({
         name: '',
         email: '',
@@ -30,26 +32,26 @@ export default function UserCreate() {
 
     return (
         <>
-            <Head title="إضافة مستخدم" />
+            <Head title={t('users.add')} />
             <div className="mx-auto max-w-2xl space-y-4">
-                <h1 className="text-2xl font-bold">إضافة مستخدم جديد</h1>
+                <h1 className="text-2xl font-bold">{t('users.addNew')}</h1>
                 <Card>
                     <CardContent className="pt-6">
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <div className="grid gap-4 md:grid-cols-2">
                                 <div className="space-y-2">
-                                    <Label>الاسم *</Label>
+                                    <Label>{t('common.name')} *</Label>
                                     <Input
                                         value={data.name}
                                         onChange={(e) =>
                                             setData('name', e.target.value)
                                         }
-                                        placeholder="اسم المستخدم"
+                                        placeholder={t('users.namePlaceholder')}
                                     />
                                     <InputError message={errors.name} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>البريد الإلكتروني *</Label>
+                                    <Label>{t('common.email')} *</Label>
                                     <Input
                                         type="email"
                                         value={data.email}
@@ -61,19 +63,19 @@ export default function UserCreate() {
                                     <InputError message={errors.email} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>كلمة المرور *</Label>
+                                    <Label>{t('common.password')} *</Label>
                                     <Input
                                         type="password"
                                         value={data.password}
                                         onChange={(e) =>
                                             setData('password', e.target.value)
                                         }
-                                        placeholder="كلمة المرور"
+                                        placeholder={t('common.password')}
                                     />
                                     <InputError message={errors.password} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>تأكيد كلمة المرور *</Label>
+                                    <Label>{t('common.confirmPassword')} *</Label>
                                     <Input
                                         type="password"
                                         value={data.password_confirmation}
@@ -83,14 +85,14 @@ export default function UserCreate() {
                                                 e.target.value,
                                             )
                                         }
-                                        placeholder="تأكيد كلمة المرور"
+                                        placeholder={t('common.confirmPassword')}
                                     />
                                     <InputError
                                         message={errors.password_confirmation}
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>الدور *</Label>
+                                    <Label>{t('common.role')} *</Label>
                                     <Select
                                         value={data.permission}
                                         onValueChange={(v) =>
@@ -98,14 +100,14 @@ export default function UserCreate() {
                                         }
                                     >
                                         <SelectTrigger>
-                                            <SelectValue placeholder="اختر الدور" />
+                                            <SelectValue placeholder={t('users.selectRole')} />
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value="admin">
-                                                مدير
+                                                {t('users.admin')}
                                             </SelectItem>
                                             <SelectItem value="user">
-                                                مستخدم
+                                                {t('users.user')}
                                             </SelectItem>
                                         </SelectContent>
                                     </Select>
@@ -115,17 +117,19 @@ export default function UserCreate() {
 
                             <FileUpload
                                 name="avatar"
-                                label="الصورة الشخصية"
+                                label={t('users.avatar')}
                                 onChange={(file) => setData('avatar', file)}
                             />
                             <InputError message={errors.avatar} />
 
                             <div className="flex gap-2">
                                 <Button type="submit" disabled={processing}>
-                                    حفظ
+                                    {t('common.save')}
                                 </Button>
                                 <Button variant="outline" asChild>
-                                    <Link href="/users">إلغاء</Link>
+                                    <Link href="/users">
+                                        {t('common.cancel')}
+                                    </Link>
                                 </Button>
                             </div>
                         </form>

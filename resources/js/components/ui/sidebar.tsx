@@ -525,11 +525,17 @@ function SidebarMenuButton({
     }
   }
 
+  // The tooltip should open toward the content area, i.e. opposite the side
+  // the sidebar sits on. In RTL the sidebar is on the right, so open to the left.
+  const isRtl =
+    typeof document !== "undefined" &&
+    document.documentElement.dir === "rtl"
+
   return (
     <Tooltip>
       <TooltipTrigger asChild>{button}</TooltipTrigger>
       <TooltipContent
-        side="right"
+        side={isRtl ? "left" : "right"}
         align="center"
         hidden={state !== "collapsed" || isMobile}
         {...tooltip}

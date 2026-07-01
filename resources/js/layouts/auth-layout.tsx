@@ -1,4 +1,5 @@
 import AuthLayoutTemplate from '@/layouts/auth/auth-simple-layout';
+import { useSyncLocale } from '@/hooks/use-sync-locale';
 
 export default function AuthLayout({
     title = '',
@@ -9,6 +10,8 @@ export default function AuthLayout({
     description?: string;
     children: React.ReactNode;
 }) {
+    useSyncLocale();
+
     return (
         <AuthLayoutTemplate title={title} description={description}>
             {children}

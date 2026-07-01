@@ -1,4 +1,5 @@
 import { Head, useForm, Link } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -29,6 +30,7 @@ export default function TransactionEdit({
     currencies,
     invoices,
 }: Props) {
+    const { t } = useTranslation();
     const { data, setData, put, processing, errors } = useForm({
         customer_id: String(transaction.customer_id || ''),
         transaction_type_id: String(transaction.transaction_type_id || ''),
@@ -46,20 +48,20 @@ export default function TransactionEdit({
 
     return (
         <>
-            <Head title={`تعديل المعاملة ${transaction.ref}`} />
+            <Head title={t('transactions.edit')} />
             <div className="mx-auto max-w-2xl space-y-4">
                 <h1 className="text-2xl font-bold">
-                    تعديل المعاملة: {transaction.ref}
+                    {t('transactions.edit')}: {transaction.ref}
                 </h1>
                 <Card>
                     <CardHeader>
-                        <CardTitle>بيانات المعاملة</CardTitle>
+                        <CardTitle>{t('transactions.transactionInfo')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <div className="grid gap-4 md:grid-cols-2">
                                 <div className="space-y-2">
-                                    <Label>العميل *</Label>
+                                    <Label>{t('common.customer')} *</Label>
                                     <Select
                                         value={data.customer_id}
                                         onValueChange={(v) =>
@@ -67,7 +69,7 @@ export default function TransactionEdit({
                                         }
                                     >
                                         <SelectTrigger>
-                                            <SelectValue placeholder="اختر العميل" />
+                                            <SelectValue placeholder={t('common.selectCustomer')} />
                                         </SelectTrigger>
                                         <SelectContent>
                                             {customers.map((c) => (
@@ -83,7 +85,9 @@ export default function TransactionEdit({
                                     <InputError message={errors.customer_id} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>نوع المعاملة *</Label>
+                                    <Label>
+                                        {t('transactions.transactionType')} *
+                                    </Label>
                                     <Select
                                         value={data.transaction_type_id}
                                         onValueChange={(v) =>
@@ -91,15 +95,15 @@ export default function TransactionEdit({
                                         }
                                     >
                                         <SelectTrigger>
-                                            <SelectValue placeholder="اختر النوع" />
+                                            <SelectValue placeholder={t('transactions.selectType')} />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            {transactionTypes.map((t) => (
+                                            {transactionTypes.map((type) => (
                                                 <SelectItem
-                                                    key={t.id}
-                                                    value={String(t.id)}
+                                                    key={type.id}
+                                                    value={String(type.id)}
                                                 >
-                                                    {t.name}
+                                                    {type.name}
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>
@@ -109,7 +113,7 @@ export default function TransactionEdit({
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>العملة *</Label>
+                                    <Label>{t('common.currency')} *</Label>
                                     <Select
                                         value={data.currency_id}
                                         onValueChange={(v) =>
@@ -117,7 +121,7 @@ export default function TransactionEdit({
                                         }
                                     >
                                         <SelectTrigger>
-                                            <SelectValue placeholder="اختر العملة" />
+                                            <SelectValue placeholder={t('common.selectCurrency')} />
                                         </SelectTrigger>
                                         <SelectContent>
                                             {currencies.map((c) => (
@@ -133,7 +137,7 @@ export default function TransactionEdit({
                                     <InputError message={errors.currency_id} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>المبلغ *</Label>
+                                    <Label>{t('common.amount')} *</Label>
                                     <Input
                                         type="number"
                                         step="0.01"
@@ -146,7 +150,7 @@ export default function TransactionEdit({
                                     <InputError message={errors.amount} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>التاريخ</Label>
+                                    <Label>{t('common.date')}</Label>
                                     <Input
                                         type="date"
                                         value={data.transaction_date}
@@ -162,7 +166,9 @@ export default function TransactionEdit({
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>الفاتورة (اختياري)</Label>
+                                    <Label>
+                                        {t('transactions.linkedInvoice')}
+                                    </Label>
                                     <Select
                                         value={data.invoice_id}
                                         onValueChange={(v) =>
@@ -173,11 +179,11 @@ export default function TransactionEdit({
                                         }
                                     >
                                         <SelectTrigger>
-                                            <SelectValue placeholder="ربط بفاتورة" />
+                                            <SelectValue placeholder={t('transactions.selectInvoice')} />
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value="none">
-                                                بدون فاتورة
+                                                {t('transactions.noInvoice')}
                                             </SelectItem>
                                             {invoices.map((inv) => (
                                                 <SelectItem
@@ -193,23 +199,25 @@ export default function TransactionEdit({
                                 </div>
                             </div>
                             <div className="space-y-2">
-                                <Label>ملاحظة</Label>
+                                <Label>{t('common.note')}</Label>
                                 <Textarea
                                     value={data.note}
                                     onChange={(e) =>
                                         setData('note', e.target.value)
                                     }
-                                    placeholder="ملاحظات إضافية..."
+                                    placeholder={t('common.notePlaceholder')}
                                     rows={3}
                                 />
                                 <InputError message={errors.note} />
                             </div>
                             <div className="flex gap-2">
                                 <Button type="submit" disabled={processing}>
-                                    تحديث المعاملة
+                                    {t('common.update')}
                                 </Button>
                                 <Button variant="outline" asChild>
-                                    <Link href="/transactions">إلغاء</Link>
+                                    <Link href="/transactions">
+                                        {t('common.cancel')}
+                                    </Link>
                                 </Button>
                             </div>
                         </form>

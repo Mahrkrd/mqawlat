@@ -67,13 +67,13 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
                 {isSuperAdmin && (
                     <Card>
                         <CardHeader>
-                            <CardTitle>هوية النظام</CardTitle>
+                            <CardTitle>{t('settings.systemBranding')}</CardTitle>
                         </CardHeader>
                         <CardContent>
                             <form onSubmit={handleSubmit} className="space-y-4">
                                 <div className="grid gap-4 md:grid-cols-2">
                                     <div className="space-y-2">
-                                        <Label>اسم النظام</Label>
+                                        <Label>{t('settings.systemName')}</Label>
                                         <Input
                                             value={data.system_name}
                                             onChange={(e) =>
@@ -82,7 +82,7 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
                                                     e.target.value,
                                                 )
                                             }
-                                            placeholder="مثال: نظام دلور"
+                                            placeholder={t('settings.systemNamePlaceholder')}
                                         />
                                         <InputError
                                             message={errors.system_name}
@@ -90,7 +90,7 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
                                     </div>
                                     <FileUpload
                                         name="system_icon"
-                                        label="أيقونة النظام"
+                                        label={t('settings.systemIcon')}
                                         currentUrl={client.system_icon}
                                         onChange={(file) =>
                                             setData('system_icon', file)
@@ -99,7 +99,7 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
                                     <InputError message={errors.system_icon} />
                                     <FileUpload
                                         name="favicon"
-                                        label="أيقونة المتصفح (Favicon)"
+                                        label={t('settings.favicon')}
                                         currentUrl={client.favicon}
                                         onChange={(file) =>
                                             setData('favicon', file)
@@ -110,7 +110,7 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
 
                                 <div className="flex gap-2 pt-2">
                                     <Button type="submit" disabled={processing}>
-                                        حفظ هوية النظام
+                                        {t('settings.saveBranding')}
                                     </Button>
                                 </div>
                             </form>
@@ -122,18 +122,17 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
                 {isSuperAdmin && (
                     <Card>
                         <CardHeader>
-                            <CardTitle>
-                                إرسال التقارير بالبريد الإلكتروني
-                            </CardTitle>
+                            <CardTitle>{t('settings.emailReports')}</CardTitle>
                         </CardHeader>
                         <CardContent>
                             <form onSubmit={handleSubmit} className="space-y-4">
                                 <div className="flex items-center justify-between rounded-lg border p-4">
                                     <div className="space-y-0.5">
-                                        <Label>تفعيل إرسال التقارير</Label>
+                                        <Label>
+                                            {t('settings.enableEmailReports')}
+                                        </Label>
                                         <p className="text-xs text-muted-foreground">
-                                            إرسال تقارير المصروفات والحركات
-                                            كملفات Excel
+                                            {t('settings.emailReportsHint')}
                                         </p>
                                     </div>
                                     <Switch
@@ -150,7 +149,7 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
                                     <div className="space-y-4">
                                         <div className="space-y-2">
                                             <Label>
-                                                البريد الإلكتروني للتقارير *
+                                                {t('settings.reportEmail')} *
                                             </Label>
                                             <Input
                                                 type="email"
@@ -172,7 +171,9 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
                                             />
                                         </div>
                                         <div className="space-y-2">
-                                            <Label>تكرار الإرسال</Label>
+                                            <Label>
+                                                {t('settings.reportFrequency')}
+                                            </Label>
                                             <Select
                                                 value={
                                                     data.email_report_frequency
@@ -188,17 +189,17 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
                                                 }
                                             >
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="اختر التكرار" />
+                                                    <SelectValue placeholder={t('settings.selectFrequency')} />
                                                 </SelectTrigger>
                                                 <SelectContent>
                                                     <SelectItem value="daily">
-                                                        يومياً
+                                                        {t('settings.daily')}
                                                     </SelectItem>
                                                     <SelectItem value="weekly">
-                                                        أسبوعياً
+                                                        {t('settings.weekly')}
                                                     </SelectItem>
                                                     <SelectItem value="monthly">
-                                                        شهرياً
+                                                        {t('settings.monthly')}
                                                     </SelectItem>
                                                 </SelectContent>
                                             </Select>
@@ -213,7 +214,7 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
 
                                 <div className="flex gap-2 pt-2">
                                     <Button type="submit" disabled={processing}>
-                                        حفظ إعدادات البريد
+                                        {t('settings.saveEmailSettings')}
                                     </Button>
                                 </div>
                             </form>
@@ -224,13 +225,13 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
                 {/* Client Info & Report Files - All Users */}
                 <Card>
                     <CardHeader>
-                        <CardTitle>معلومات العميل</CardTitle>
+                        <CardTitle>{t('settings.clientInfo')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <div className="grid gap-4 md:grid-cols-2">
                                 <div className="space-y-2">
-                                    <Label>الاسم *</Label>
+                                    <Label>{t('common.name')} *</Label>
                                     <Input
                                         value={data.name}
                                         onChange={(e) =>
@@ -240,7 +241,7 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
                                     <InputError message={errors.name} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>الهاتف</Label>
+                                    <Label>{t('common.phone')}</Label>
                                     <Input
                                         value={data.phone}
                                         onChange={(e) =>
@@ -250,7 +251,7 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
                                     <InputError message={errors.phone} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>البريد الإلكتروني</Label>
+                                    <Label>{t('common.email')}</Label>
                                     <Input
                                         type="email"
                                         value={data.email}
@@ -261,7 +262,7 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
                                     <InputError message={errors.email} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>العنوان</Label>
+                                    <Label>{t('common.address')}</Label>
                                     <Input
                                         value={data.address}
                                         onChange={(e) =>
@@ -275,12 +276,12 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
                             <hr className="my-2" />
 
                             <h3 className="text-sm font-medium text-muted-foreground">
-                                ملفات التقارير
+                                {t('settings.reportFiles')}
                             </h3>
                             <div className="grid gap-4 md:grid-cols-2">
                                 <FileUpload
                                     name="report_header_bg"
-                                    label="خلفية رأس التقرير"
+                                    label={t('settings.reportHeaderBg')}
                                     currentUrl={client.report_header_bg}
                                     onChange={(file) =>
                                         setData('report_header_bg', file)
@@ -290,7 +291,7 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
 
                                 <FileUpload
                                     name="report_stamp"
-                                    label="ختم التقرير"
+                                    label={t('settings.reportStamp')}
                                     currentUrl={client.report_stamp}
                                     onChange={(file) =>
                                         setData('report_stamp', file)
@@ -301,7 +302,7 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
 
                             <div className="flex gap-2 pt-2">
                                 <Button type="submit" disabled={processing}>
-                                    حفظ الإعدادات
+                                    {t('settings.saveSettings')}
                                 </Button>
                             </div>
                         </form>
@@ -311,7 +312,7 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
                 {/* Theme Toggle */}
                 <Card>
                     <CardHeader>
-                        <CardTitle>المظهر</CardTitle>
+                        <CardTitle>{t('settings.appearance')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="flex gap-3">

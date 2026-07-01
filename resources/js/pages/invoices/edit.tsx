@@ -1,4 +1,5 @@
 import { Head, useForm, Link } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,20 +13,7 @@ import {
 } from '@/components/ui/select';
 import InputError from '@/components/input-error';
 import type { Currency, Invoice } from '@/types/models';
-
-const feeFields = [
-    { key: 'fee_customs', label: 'رسوم الجمارك' },
-    { key: 'fee_export_price', label: 'سعر التصدير' },
-    { key: 'fee_declaration', label: 'رسوم البيان' },
-    { key: 'fee_worker', label: 'أجور العمال' },
-    { key: 'fee_sgs', label: 'SGS' },
-    { key: 'fee_discovery', label: 'كلفة الكشف' },
-    { key: 'fee_name_change', label: 'تغيير الاسم' },
-    { key: 'fee_discovery_tasreha', label: 'كشف تصريح' },
-    { key: 'fee_other', label: 'مصاريف أخرى' },
-    { key: 'fee_customs_penalty', label: 'غرامة جمركية' },
-    { key: 'fee_dp', label: 'DP' },
-] as const;
+import { FEE_KEYS } from '@/lib/fee-keys';
 
 interface Props {
     invoice: Invoice;
@@ -34,6 +22,7 @@ interface Props {
 }
 
 export default function InvoiceEdit({ invoice, customers, currencies }: Props) {
+    const { t } = useTranslation();
     const { data, setData, put, processing, errors } = useForm<
         Record<string, any>
     >({
@@ -59,8 +48,8 @@ export default function InvoiceEdit({ invoice, customers, currencies }: Props) {
         payment_status: invoice.payment_status || 'unpaid',
     });
 
-    const totalPrice = feeFields.reduce(
-        (sum, f) => sum + (Number(data[f.key]) || 0),
+    const totalPrice = FEE_KEYS.reduce(
+        (sum, key) => sum + (Number(data[key]) || 0),
         0,
     );
 
@@ -71,20 +60,20 @@ export default function InvoiceEdit({ invoice, customers, currencies }: Props) {
 
     return (
         <>
-            <Head title={`تعديل فاتورة ${invoice.ref}`} />
+            <Head title={t('invoices.edit')} />
             <div className="mx-auto max-w-4xl space-y-4">
                 <h1 className="text-2xl font-bold">
-                    تعديل الفاتورة: {invoice.ref}
+                    {t('invoices.edit')}: {invoice.ref}
                 </h1>
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <Card>
                         <CardHeader>
-                            <CardTitle>معلومات الفاتورة</CardTitle>
+                            <CardTitle>{t('invoices.invoiceInfo')}</CardTitle>
                         </CardHeader>
                         <CardContent>
                             <div className="grid gap-4 md:grid-cols-3">
                                 <div className="space-y-2">
-                                    <Label>العميل *</Label>
+                                    <Label>{t('common.customer')} *</Label>
                                     <Select
                                         value={data.customer_id}
                                         onValueChange={(v) =>
@@ -92,7 +81,7 @@ export default function InvoiceEdit({ invoice, customers, currencies }: Props) {
                                         }
                                     >
                                         <SelectTrigger>
-                                            <SelectValue placeholder="اختر العميل" />
+                                            <SelectValue placeholder={t('invoices.selectCustomer')} />
                                         </SelectTrigger>
                                         <SelectContent>
                                             {customers.map((c) => (
@@ -108,7 +97,7 @@ export default function InvoiceEdit({ invoice, customers, currencies }: Props) {
                                     <InputError message={errors.customer_id} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>التاريخ</Label>
+                                    <Label>{t('common.date')}</Label>
                                     <Input
                                         type="date"
                                         value={data.date}
@@ -118,7 +107,7 @@ export default function InvoiceEdit({ invoice, customers, currencies }: Props) {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>العملة</Label>
+                                    <Label>{t('common.currency')}</Label>
                                     <Select
                                         value={data.currency_id}
                                         onValueChange={(v) =>
@@ -126,7 +115,7 @@ export default function InvoiceEdit({ invoice, customers, currencies }: Props) {
                                         }
                                     >
                                         <SelectTrigger>
-                                            <SelectValue placeholder="اختر العملة" />
+                                            <SelectValue placeholder={t('invoices.selectCurrency')} />
                                         </SelectTrigger>
                                         <SelectContent>
                                             {currencies.map((c) => (
@@ -141,7 +130,7 @@ export default function InvoiceEdit({ invoice, customers, currencies }: Props) {
                                     </Select>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>مندوب الشركة</Label>
+                                    <Label>{t('invoice.companyRep')}</Label>
                                     <Input
                                         value={data.company_rep}
                                         onChange={(e) =>
@@ -153,7 +142,7 @@ export default function InvoiceEdit({ invoice, customers, currencies }: Props) {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>اسم السائق</Label>
+                                    <Label>{t('invoice.driverName')}</Label>
                                     <Input
                                         value={data.driver_name}
                                         onChange={(e) =>
@@ -165,7 +154,7 @@ export default function InvoiceEdit({ invoice, customers, currencies }: Props) {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>رقم السيارة</Label>
+                                    <Label>{t('invoice.carPlate')}</Label>
                                     <Input
                                         value={data.car_plate}
                                         onChange={(e) =>
@@ -174,7 +163,7 @@ export default function InvoiceEdit({ invoice, customers, currencies }: Props) {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>رقم المانيفست</Label>
+                                    <Label>{t('invoice.manifestNumber')}</Label>
                                     <Input
                                         value={data.manifest_number}
                                         onChange={(e) =>
@@ -186,7 +175,7 @@ export default function InvoiceEdit({ invoice, customers, currencies }: Props) {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>نوع المنتج</Label>
+                                    <Label>{t('invoice.productType')}</Label>
                                     <Input
                                         value={data.product_type}
                                         onChange={(e) =>
@@ -198,7 +187,7 @@ export default function InvoiceEdit({ invoice, customers, currencies }: Props) {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>حالة الدفع</Label>
+                                    <Label>{t('invoice.paymentStatus')}</Label>
                                     <Select
                                         value={data.payment_status}
                                         onValueChange={(v) =>
@@ -210,10 +199,10 @@ export default function InvoiceEdit({ invoice, customers, currencies }: Props) {
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value="paid">
-                                                مدفوع
+                                                {t('invoice.paid')}
                                             </SelectItem>
                                             <SelectItem value="unpaid">
-                                                غير مدفوع
+                                                {t('invoice.unpaid')}
                                             </SelectItem>
                                         </SelectContent>
                                     </Select>
@@ -224,21 +213,21 @@ export default function InvoiceEdit({ invoice, customers, currencies }: Props) {
 
                     <Card>
                         <CardHeader>
-                            <CardTitle>تفاصيل الرسوم</CardTitle>
+                            <CardTitle>{t('invoice.feeDetails')}</CardTitle>
                         </CardHeader>
                         <CardContent>
                             <div className="grid gap-4 md:grid-cols-3">
-                                {feeFields.map((f) => (
-                                    <div key={f.key} className="space-y-2">
-                                        <Label>{f.label}</Label>
+                                {FEE_KEYS.map((key) => (
+                                    <div key={key} className="space-y-2">
+                                        <Label>{t(`invoice.fees.${key}`)}</Label>
                                         <Input
                                             type="number"
                                             step="0.01"
                                             min="0"
-                                            value={data[f.key]}
+                                            value={data[key]}
                                             onChange={(e) =>
                                                 setData(
-                                                    f.key as any,
+                                                    key as any,
                                                     parseFloat(
                                                         e.target.value,
                                                     ) || 0,
@@ -250,7 +239,8 @@ export default function InvoiceEdit({ invoice, customers, currencies }: Props) {
                             </div>
                             <div className="mt-4 rounded-lg bg-muted p-4 text-center">
                                 <span className="text-lg font-bold">
-                                    الإجمالي: {totalPrice.toLocaleString()}
+                                    {t('common.total')}:{' '}
+                                    {totalPrice.toLocaleString()}
                                 </span>
                             </div>
                         </CardContent>
@@ -258,10 +248,10 @@ export default function InvoiceEdit({ invoice, customers, currencies }: Props) {
 
                     <div className="flex gap-2">
                         <Button type="submit" disabled={processing}>
-                            تحديث الفاتورة
+                            {t('common.update')}
                         </Button>
                         <Button variant="outline" asChild>
-                            <Link href="/invoices">إلغاء</Link>
+                            <Link href="/invoices">{t('common.cancel')}</Link>
                         </Button>
                     </div>
                 </form>

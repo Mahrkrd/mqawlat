@@ -21,8 +21,12 @@ import { Plus, Eye, Pencil, Trash2, Search } from 'lucide-react';
 import type { PaginatedData } from '@/types/models';
 import type { Customer } from '@/types/auth';
 
+type CustomerWithBalances = Customer & {
+    balances?: Record<string, number>;
+};
+
 interface Props {
-    customers: PaginatedData<Customer>;
+    customers: PaginatedData<CustomerWithBalances>;
     filters: { search?: string };
 }
 
@@ -120,9 +124,35 @@ export default function CustomersIndex({ customers, filters }: Props) {
                                     </TableCell>
                                     <TableCell>{customer.rep || '-'}</TableCell>
                                     <TableCell>
-                                        {Number(
-                                            customer.balance,
-                                        ).toLocaleString()}
+                                        {customer.balances &&
+                                        Object.keys(customer.balances).length >
+                                            0 ? (
+                                            <div className="space-y-0.5">
+                                                {Object.entries(
+                                                    customer.balances,
+                                                ).map(([currency, value]) => (
+                                                    <div
+                                                        key={currency}
+                                                        className="flex gap-2 whitespace-nowrap tabular-nums"
+                                                    >
+                                                        <span className="text-muted-foreground">
+                                                            {currency}
+                                                        </span>
+                                                        <span
+                                                            className={
+                                                                value < 0
+                                                                    ? 'text-red-600'
+                                                                    : 'text-green-600'
+                                                            }
+                                                        >
+                                                            {value.toLocaleString()}
+                                                        </span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            '-'
+                                        )}
                                     </TableCell>
                                     <TableCell>
                                         <div className="flex gap-1">

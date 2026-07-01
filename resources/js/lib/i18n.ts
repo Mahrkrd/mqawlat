@@ -14,6 +14,8 @@ export function isRtlLanguage(lang: string): boolean {
     return (RTL_LANGUAGES as readonly string[]).includes(lang);
 }
 
+export const LANGUAGE_STORAGE_KEY = 'app_language';
+
 i18n.use(LanguageDetector)
     .use(initReactI18next)
     .init({
@@ -26,13 +28,20 @@ i18n.use(LanguageDetector)
         supportedLngs: SUPPORTED_LANGUAGES as unknown as string[],
         interpolation: { escapeValue: false },
         detection: {
-            order: ['localStorage', 'htmlTag', 'navigator'],
-            caches: ['localStorage'],
-            lookupLocalStorage: 'app_language',
+            // `cookie` is listed first so the value the server used to render
+            // the initial HTML (and SSR markup) is the same one the client
+            // picks up on hydration — this prevents RTL/LTR mismatches.
+            order: ['cookie', 'localStorage', 'htmlTag', 'navigator'],
+            caches: ['localStorage', 'cookie'],
+            lookupLocalStorage: LANGUAGE_STORAGE_KEY,
+            lookupCookie: LANGUAGE_STORAGE_KEY,
+            // Persist for a year and make the cookie readable on every path.
+            cookieMinutes: 60 * 24 * 365,
+            cookieOptions: { path: '/', sameSite: 'lax' },
         },
     });
 
-function applyDirection(lang: string) {
+export function applyDirection(lang: string) {
     if (typeof document === 'undefined') return;
     const normalized = lang.split('-')[0];
     document.documentElement.setAttribute(

@@ -1,11 +1,13 @@
 import { Head, useForm, Link } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import InputError from '@/components/input-error';
 
 export default function CustomerCreate() {
+    const { t } = useTranslation();
     const { data, setData, post, processing, errors } = useForm({
         name: '',
         phone: '',
@@ -22,15 +24,15 @@ export default function CustomerCreate() {
 
     return (
         <>
-            <Head title="إضافة عميل" />
+            <Head title={t('customers.add')} />
             <div className="mx-auto max-w-2xl space-y-4">
-                <h1 className="text-2xl font-bold">إضافة عميل جديد</h1>
+                <h1 className="text-2xl font-bold">{t('customers.addNew')}</h1>
                 <Card>
                     <CardContent className="pt-6">
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <div className="grid gap-4 md:grid-cols-2">
                                 <div className="space-y-2">
-                                    <Label>الاسم *</Label>
+                                    <Label>{t('common.name')} *</Label>
                                     <Input
                                         value={data.name}
                                         onChange={(e) =>
@@ -40,7 +42,7 @@ export default function CustomerCreate() {
                                     <InputError message={errors.name} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>الهاتف</Label>
+                                    <Label>{t('common.phone')}</Label>
                                     <Input
                                         value={data.phone}
                                         onChange={(e) =>
@@ -50,7 +52,7 @@ export default function CustomerCreate() {
                                     <InputError message={errors.phone} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>العنوان</Label>
+                                    <Label>{t('common.address')}</Label>
                                     <Input
                                         value={data.address}
                                         onChange={(e) =>
@@ -60,7 +62,7 @@ export default function CustomerCreate() {
                                     <InputError message={errors.address} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>المندوب</Label>
+                                    <Label>{t('common.representative')}</Label>
                                     <Input
                                         value={data.rep}
                                         onChange={(e) =>
@@ -70,7 +72,7 @@ export default function CustomerCreate() {
                                     <InputError message={errors.rep} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>بريد الدخول (للبوابة)</Label>
+                                    <Label>{t('customers.loginEmail')}</Label>
                                     <Input
                                         type="email"
                                         value={data.login_email}
@@ -84,7 +86,7 @@ export default function CustomerCreate() {
                                     <InputError message={errors.login_email} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>كلمة مرور البوابة</Label>
+                                    <Label>{t('customers.loginPassword')}</Label>
                                     <Input
                                         type="password"
                                         value={data.login_password}
@@ -102,10 +104,12 @@ export default function CustomerCreate() {
                             </div>
                             <div className="flex gap-2">
                                 <Button type="submit" disabled={processing}>
-                                    حفظ
+                                    {t('common.save')}
                                 </Button>
                                 <Button variant="outline" asChild>
-                                    <Link href="/customers">إلغاء</Link>
+                                    <Link href="/customers">
+                                        {t('common.cancel')}
+                                    </Link>
                                 </Button>
                             </div>
                         </form>

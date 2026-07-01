@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\Currency;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class CustomerController extends Controller
@@ -21,10 +22,85 @@ class CustomerController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        $balances = $this->balancesFor(
+            $customers->getCollection()->pluck('id')->all()
+        );
+
+        $customers->getCollection()->transform(function (Customer $customer) use ($balances) {
+            $customer->setAttribute('balances', $balances[$customer->id] ?? []);
+            return $customer;
+        });
+
         return Inertia::render('customers/index', [
             'customers' => $customers,
             'filters' => $request->only('search'),
         ]);
+    }
+
+    /**
+     * Compute per-currency balances for the given customers in a fixed number
+     * of queries. Balance = deposits - withdrawals - expenses - invoices.
+     *
+     * @param  array<int>  $customerIds
+     * @return array<int, array<string, float>>  [customerId => [currencyName => balance]]
+     */
+    private function balancesFor(array $customerIds): array
+    {
+        if (empty($customerIds)) {
+            return [];
+        }
+
+        $currencyNames = Currency::pluck('name', 'id');
+        $result = [];
+
+        $add = function (int $cid, ?int $currencyId, float $delta) use (&$result, $currencyNames) {
+            $name = $currencyNames[$currencyId] ?? null;
+            if ($name === null) {
+                return;
+            }
+            $result[$cid][$name] = ($result[$cid][$name] ?? 0) + $delta;
+        };
+
+        // Deposits (+) and withdrawals (-) grouped by customer, currency, operation.
+        $transactions = DB::table('transactions')
+            ->join('transaction_types', 'transactions.transaction_type_id', '=', 'transaction_types.id')
+            ->whereIn('transactions.customer_id', $customerIds)
+            ->whereNull('transactions.deleted_at')
+            ->whereNull('transaction_types.deleted_at')
+            ->groupBy('transactions.customer_id', 'transactions.currency_id', 'transaction_types.operation')
+            ->selectRaw('transactions.customer_id as cid, transactions.currency_id as currency_id, transaction_types.operation as operation, SUM(transactions.amount) as total')
+            ->get();
+
+        foreach ($transactions as $row) {
+            $sign = $row->operation === '+' ? 1 : -1;
+            $add((int) $row->cid, $row->currency_id, $sign * (float) $row->total);
+        }
+
+        // Expenses reduce the balance.
+        $expenses = DB::table('expenses')
+            ->whereIn('customer_id', $customerIds)
+            ->whereNull('deleted_at')
+            ->groupBy('customer_id', 'currency_id')
+            ->selectRaw('customer_id as cid, currency_id, SUM(amount) as total')
+            ->get();
+
+        foreach ($expenses as $row) {
+            $add((int) $row->cid, $row->currency_id, -(float) $row->total);
+        }
+
+        // Invoices reduce the balance.
+        $invoices = DB::table('invoices')
+            ->whereIn('customer_id', $customerIds)
+            ->whereNull('deleted_at')
+            ->groupBy('customer_id', 'currency_id')
+            ->selectRaw('customer_id as cid, currency_id, SUM(total_price) as total')
+            ->get();
+
+        foreach ($invoices as $row) {
+            $add((int) $row->cid, $row->currency_id, -(float) $row->total);
+        }
+
+        return $result;
     }
 
     public function create()
@@ -64,7 +140,7 @@ class CustomerController extends Controller
                 'withdrawals' => $withdrawals,
                 'expenses' => $totalExpenses,
                 'invoices' => $totalInvoices,
-                'balance' => $deposits - $withdrawals,
+                'balance' => $deposits - $withdrawals - $totalExpenses - $totalInvoices,
             ];
         }
 

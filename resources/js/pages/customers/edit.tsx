@@ -1,4 +1,5 @@
 import { Head, useForm, Link } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -7,6 +8,7 @@ import InputError from '@/components/input-error';
 import type { Customer } from '@/types/auth';
 
 export default function CustomerEdit({ customer }: { customer: Customer }) {
+    const { t } = useTranslation();
     const { data, setData, put, processing, errors } = useForm({
         name: customer.name,
         phone: customer.phone || '',
@@ -23,17 +25,17 @@ export default function CustomerEdit({ customer }: { customer: Customer }) {
 
     return (
         <>
-            <Head title="تعديل عميل" />
+            <Head title={t('customers.edit')} />
             <div className="mx-auto max-w-2xl space-y-4">
                 <h1 className="text-2xl font-bold">
-                    تعديل العميل: {customer.name}
+                    {t('customers.edit')}: {customer.name}
                 </h1>
                 <Card>
                     <CardContent className="pt-6">
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <div className="grid gap-4 md:grid-cols-2">
                                 <div className="space-y-2">
-                                    <Label>الاسم *</Label>
+                                    <Label>{t('common.name')} *</Label>
                                     <Input
                                         value={data.name}
                                         onChange={(e) =>
@@ -43,7 +45,7 @@ export default function CustomerEdit({ customer }: { customer: Customer }) {
                                     <InputError message={errors.name} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>الهاتف</Label>
+                                    <Label>{t('common.phone')}</Label>
                                     <Input
                                         value={data.phone}
                                         onChange={(e) =>
@@ -52,7 +54,7 @@ export default function CustomerEdit({ customer }: { customer: Customer }) {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>العنوان</Label>
+                                    <Label>{t('common.address')}</Label>
                                     <Input
                                         value={data.address}
                                         onChange={(e) =>
@@ -61,7 +63,7 @@ export default function CustomerEdit({ customer }: { customer: Customer }) {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>المندوب</Label>
+                                    <Label>{t('common.representative')}</Label>
                                     <Input
                                         value={data.rep}
                                         onChange={(e) =>
@@ -70,7 +72,7 @@ export default function CustomerEdit({ customer }: { customer: Customer }) {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>بريد الدخول (للبوابة)</Label>
+                                    <Label>{t('customers.loginEmail')}</Label>
                                     <Input
                                         type="email"
                                         value={data.login_email}
@@ -84,7 +86,7 @@ export default function CustomerEdit({ customer }: { customer: Customer }) {
                                 </div>
                                 <div className="space-y-2">
                                     <Label>
-                                        كلمة مرور جديدة (اتركه فارغاً للإبقاء)
+                                        {t('customers.newPasswordKeep')}
                                     </Label>
                                     <Input
                                         type="password"
@@ -100,10 +102,12 @@ export default function CustomerEdit({ customer }: { customer: Customer }) {
                             </div>
                             <div className="flex gap-2">
                                 <Button type="submit" disabled={processing}>
-                                    تحديث
+                                    {t('common.update')}
                                 </Button>
                                 <Button variant="outline" asChild>
-                                    <Link href="/customers">إلغاء</Link>
+                                    <Link href="/customers">
+                                        {t('common.cancel')}
+                                    </Link>
                                 </Button>
                             </div>
                         </form>

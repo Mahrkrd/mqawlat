@@ -4,6 +4,7 @@ import { LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/sonner';
 import { useFlashToast } from '@/hooks/use-flash-toast';
+import { useSyncLocale } from '@/hooks/use-sync-locale';
 
 export default function CustomerPortalLayout({
     children,
@@ -15,6 +16,7 @@ export default function CustomerPortalLayout({
         auth: { customer: { name: string } };
     }>().props;
 
+    useSyncLocale();
     useFlashToast();
 
     return (

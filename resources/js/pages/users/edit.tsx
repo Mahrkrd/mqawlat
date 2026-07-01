@@ -1,4 +1,5 @@
 import { Head, useForm, Link, router } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,6 +20,7 @@ interface Props {
 }
 
 export default function UserEdit({ user }: Props) {
+    const { t } = useTranslation();
     const { data, setData, processing, errors } = useForm({
         name: user.name,
         email: user.email,
@@ -42,28 +44,28 @@ export default function UserEdit({ user }: Props) {
 
     return (
         <>
-            <Head title="تعديل مستخدم" />
+            <Head title={t('users.edit')} />
             <div className="mx-auto max-w-2xl space-y-4">
                 <h1 className="text-2xl font-bold">
-                    تعديل المستخدم: {user.name}
+                    {t('users.edit')}: {user.name}
                 </h1>
                 <Card>
                     <CardContent className="pt-6">
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <div className="grid gap-4 md:grid-cols-2">
                                 <div className="space-y-2">
-                                    <Label>الاسم *</Label>
+                                    <Label>{t('common.name')} *</Label>
                                     <Input
                                         value={data.name}
                                         onChange={(e) =>
                                             setData('name', e.target.value)
                                         }
-                                        placeholder="اسم المستخدم"
+                                        placeholder={t('users.namePlaceholder')}
                                     />
                                     <InputError message={errors.name} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>البريد الإلكتروني *</Label>
+                                    <Label>{t('common.email')} *</Label>
                                     <Input
                                         type="email"
                                         value={data.email}
@@ -76,8 +78,7 @@ export default function UserEdit({ user }: Props) {
                                 </div>
                                 <div className="space-y-2">
                                     <Label>
-                                        كلمة المرور الجديدة (اتركه فارغاً
-                                        للإبقاء)
+                                        {t('users.newPasswordKeep')}
                                     </Label>
                                     <Input
                                         type="password"
@@ -85,12 +86,12 @@ export default function UserEdit({ user }: Props) {
                                         onChange={(e) =>
                                             setData('password', e.target.value)
                                         }
-                                        placeholder="كلمة المرور الجديدة"
+                                        placeholder={t('users.newPassword')}
                                     />
                                     <InputError message={errors.password} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>تأكيد كلمة المرور</Label>
+                                    <Label>{t('common.confirmPassword')}</Label>
                                     <Input
                                         type="password"
                                         value={data.password_confirmation}
@@ -100,14 +101,14 @@ export default function UserEdit({ user }: Props) {
                                                 e.target.value,
                                             )
                                         }
-                                        placeholder="تأكيد كلمة المرور"
+                                        placeholder={t('common.confirmPassword')}
                                     />
                                     <InputError
                                         message={errors.password_confirmation}
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>الدور *</Label>
+                                    <Label>{t('common.role')} *</Label>
                                     <Select
                                         value={data.permission}
                                         onValueChange={(v) =>
@@ -115,14 +116,14 @@ export default function UserEdit({ user }: Props) {
                                         }
                                     >
                                         <SelectTrigger>
-                                            <SelectValue placeholder="اختر الدور" />
+                                            <SelectValue placeholder={t('users.selectRole')} />
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value="admin">
-                                                مدير
+                                                {t('users.admin')}
                                             </SelectItem>
                                             <SelectItem value="user">
-                                                مستخدم
+                                                {t('users.user')}
                                             </SelectItem>
                                         </SelectContent>
                                     </Select>
@@ -132,7 +133,7 @@ export default function UserEdit({ user }: Props) {
 
                             <FileUpload
                                 name="avatar"
-                                label="الصورة الشخصية"
+                                label={t('users.avatar')}
                                 currentUrl={user.avatar}
                                 onChange={(file) => setData('avatar', file)}
                             />
@@ -140,10 +141,12 @@ export default function UserEdit({ user }: Props) {
 
                             <div className="flex gap-2">
                                 <Button type="submit" disabled={processing}>
-                                    تحديث
+                                    {t('common.update')}
                                 </Button>
                                 <Button variant="outline" asChild>
-                                    <Link href="/users">إلغاء</Link>
+                                    <Link href="/users">
+                                        {t('common.cancel')}
+                                    </Link>
                                 </Button>
                             </div>
                         </form>

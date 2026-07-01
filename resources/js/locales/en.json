@@ -67,7 +67,14 @@
         "id": "ID",
         "required": "Required",
         "select": "Select",
-        "clientInfo": "Client information"
+        "clientInfo": "Client information",
+        "update": "Update",
+        "selectCustomer": "Select customer",
+        "selectCurrency": "Select currency",
+        "selectType": "Select type",
+        "selectCategory": "Select category",
+        "confirmPassword": "Confirm password",
+        "notePlaceholder": "Additional notes..."
     },
     "languages": {
         "ar": "Arabic",
@@ -105,6 +112,7 @@
         "searchPlaceholder": "Search by name...",
         "loginEmail": "Portal login email",
         "loginPassword": "Portal login password",
+        "newPasswordKeep": "New password (leave empty to keep)",
         "deposits": "Deposits",
         "withdrawals": "Withdrawals",
         "totalExpenses": "Expenses",
@@ -180,7 +188,9 @@
         "description": "Description",
         "expensePhoto": "Expense photo",
         "selectCategory": "Select category",
-        "selectCustomer": "Select customer"
+        "selectCustomer": "Select customer",
+        "expenseInfo": "Expense details",
+        "titlePlaceholder": "Expense description"
     },
     "transactions": {
         "title": "Transactions",
@@ -194,7 +204,12 @@
         "deposit": "Deposit",
         "withdrawal": "Withdrawal",
         "transactionDate": "Transaction date",
-        "selectType": "Select type"
+        "selectType": "Select type",
+        "transactionInfo": "Transaction details",
+        "transactionType": "Transaction type",
+        "linkedInvoice": "Invoice (optional)",
+        "selectInvoice": "Link to invoice",
+        "noInvoice": "No invoice"
     },
     "reports": {
         "title": "Reports",
@@ -244,7 +259,11 @@
         "admin": "Admin",
         "user": "User",
         "avatar": "Avatar",
-        "permission": "Permission"
+        "permission": "Permission",
+        "namePlaceholder": "User name",
+        "newPassword": "New password",
+        "newPasswordKeep": "New password (leave empty to keep)",
+        "selectRole": "Select role"
     },
     "currencies": {
         "title": "Currencies",
@@ -271,7 +290,9 @@
         "myExpenses": "My expenses",
         "myTransactions": "My transactions",
         "balances": "Balances",
-        "loginDescription": "Sign in to view your invoices and transactions"
+        "loginDescription": "Sign in to view your invoices and transactions",
+        "exportExpenses": "Export expenses",
+        "exportTransactions": "Export transactions"
     },
     "flash": {
         "customerCreated": "Customer added successfully",

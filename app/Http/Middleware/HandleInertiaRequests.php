@@ -21,9 +21,16 @@ class HandleInertiaRequests extends Middleware
         $user = Auth::guard('web')->user();
         $customer = Auth::guard('customer')->user();
 
+        $locale = $request->cookie('app_language');
+
+        if (! in_array($locale, HandleLanguage::SUPPORTED, true)) {
+            $locale = HandleLanguage::DEFAULT;
+        }
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'locale' => $locale,
             'auth' => [
                 'user' => $user ? [
                     ...$user->toArray(),

@@ -67,7 +67,14 @@
         "id": "المعرف",
         "required": "مطلوب",
         "select": "اختر",
-        "clientInfo": "معلومات العميل"
+        "clientInfo": "معلومات العميل",
+        "update": "تحديث",
+        "selectCustomer": "اختر العميل",
+        "selectCurrency": "اختر العملة",
+        "selectType": "اختر النوع",
+        "selectCategory": "اختر الفئة",
+        "confirmPassword": "تأكيد كلمة المرور",
+        "notePlaceholder": "ملاحظات إضافية..."
     },
     "languages": {
         "ar": "العربية",
@@ -105,6 +112,7 @@
         "searchPlaceholder": "بحث بالاسم...",
         "loginEmail": "بريد الدخول (للبوابة)",
         "loginPassword": "كلمة مرور الدخول",
+        "newPasswordKeep": "كلمة مرور جديدة (اتركه فارغاً للإبقاء)",
         "deposits": "الإيداعات",
         "withdrawals": "السحوبات",
         "totalExpenses": "المصاريف",
@@ -180,7 +188,9 @@
         "description": "الوصف",
         "expensePhoto": "صورة المصروف",
         "selectCategory": "اختر الفئة",
-        "selectCustomer": "اختر العميل"
+        "selectCustomer": "اختر العميل",
+        "expenseInfo": "بيانات المصروف",
+        "titlePlaceholder": "وصف المصروف"
     },
     "transactions": {
         "title": "المعاملات",
@@ -194,7 +204,12 @@
         "deposit": "إيداع",
         "withdrawal": "سحب",
         "transactionDate": "تاريخ المعاملة",
-        "selectType": "اختر النوع"
+        "selectType": "اختر النوع",
+        "transactionInfo": "بيانات المعاملة",
+        "transactionType": "نوع المعاملة",
+        "linkedInvoice": "الفاتورة (اختياري)",
+        "selectInvoice": "ربط بفاتورة",
+        "noInvoice": "بدون فاتورة"
     },
     "reports": {
         "title": "التقارير",
@@ -244,7 +259,11 @@
         "admin": "مدير",
         "user": "مستخدم",
         "avatar": "الصورة الشخصية",
-        "permission": "الصلاحية"
+        "permission": "الصلاحية",
+        "namePlaceholder": "اسم المستخدم",
+        "newPassword": "كلمة المرور الجديدة",
+        "newPasswordKeep": "كلمة المرور الجديدة (اتركه فارغاً للإبقاء)",
+        "selectRole": "اختر الدور"
     },
     "currencies": {
         "title": "العملات",
@@ -271,7 +290,9 @@
         "myExpenses": "مصروفاتي",
         "myTransactions": "معاملاتي",
         "balances": "الأرصدة",
-        "loginDescription": "سجل الدخول لعرض فواتيرك ومعاملاتك"
+        "loginDescription": "سجل الدخول لعرض فواتيرك ومعاملاتك",
+        "exportExpenses": "تصدير المصاريف",
+        "exportTransactions": "تصدير المعاملات"
     },
     "flash": {
         "customerCreated": "تم إضافة العميل بنجاح",
