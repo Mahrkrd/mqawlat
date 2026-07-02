@@ -1,8 +1,15 @@
 import { Head, useForm, router } from '@inertiajs/react';
+import { Plus, Pencil, Trash2, Check, X } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import InputError from '@/components/input-error';
+import { PageHeader } from '@/components/page-header';
+import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Toaster } from '@/components/ui/sonner';
 import {
     Table,
     TableBody,
@@ -11,15 +18,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Toaster } from '@/components/ui/sonner';
-import { ConfirmDialog } from '@/components/confirm-dialog';
-import { Pagination } from '@/components/pagination';
-import { PageHeader } from '@/components/page-header';
-import InputError from '@/components/input-error';
 import { useFlashToast } from '@/hooks/use-flash-toast';
-import { translateFlashMessage } from '@/lib/i18n';
-import { useState } from 'react';
-import { Plus, Pencil, Trash2, Check, X } from 'lucide-react';
 import type { PaginatedData, ExpenseCategory } from '@/types/models';
 
 interface Props {
@@ -31,6 +30,8 @@ export default function ExpenseCategoriesIndex({ categories }: Props) {
     const [deleteId, setDeleteId] = useState<number | null>(null);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [editName, setEditName] = useState('');
+
+    useFlashToast();
 
     const createForm = useForm({ name: '' });
 
@@ -61,6 +62,11 @@ export default function ExpenseCategoriesIndex({ categories }: Props) {
                 onSuccess: () => {
                     setEditingId(null);
                     setEditName('');
+                },
+                onError: (errors) => {
+                    if (errors.name) {
+                        toast.error(errors.name);
+                    }
                 },
             },
         );
@@ -93,7 +99,7 @@ export default function ExpenseCategoriesIndex({ categories }: Props) {
                         }
                     />
                     <Button type="submit" disabled={createForm.processing}>
-                        <Plus className="ml-2 h-4 w-4" />
+                        <Plus className="me-2 h-4 w-4" />
                         {t('common.add')}
                     </Button>
                 </form>
@@ -138,8 +144,10 @@ export default function ExpenseCategoriesIndex({ categories }: Props) {
                                                             category.id,
                                                         );
                                                     }
-                                                    if (e.key === 'Escape')
+
+                                                    if (e.key === 'Escape') {
                                                         handleCancelEdit();
+                                                    }
                                                 }}
                                                 autoFocus
                                             />
@@ -216,6 +224,7 @@ export default function ExpenseCategoriesIndex({ categories }: Props) {
                     description={t('expenseCategories.deleteConfirm')}
                 />
             </div>
+            <Toaster position="top-left" />
         </>
     );
 }
