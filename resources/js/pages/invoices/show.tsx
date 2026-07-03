@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/table';
 import { useNumerals } from '@/hooks/use-numerals';
 import { formatDate } from '@/lib/date';
+import { getCurrencyLabel } from '@/lib/currency';
 import { FEE_KEYS } from '@/lib/fee-keys';
 import type { Invoice } from '@/types/models';
 
@@ -32,7 +33,7 @@ export default function InvoiceShow({ invoice }: { invoice: Invoice }) {
     }));
     const visibleRows = showAll ? rows : rows.filter((r) => r.amount > 0);
     const subtotal = rows.reduce((s, r) => s + r.amount, 0);
-    const currencyName = invoice.currency?.name ?? '';
+    const currencyName = getCurrencyLabel(invoice.currency, t);
 
     return (
         <>

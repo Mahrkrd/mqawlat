@@ -100,6 +100,7 @@
         "totalAmount": "المبلغ الإجمالي",
         "totalPaid": "إجمالي المبلغ المدفوع",
         "totalUnpaid": "إجمالي المبلغ غير المدفوع",
+        "debt": "إجمالي الديون",
         "quickExpenses": "مصروفات"
     },
     "customers": {
@@ -274,7 +275,9 @@
         "deleteConfirm": "هل أنت متأكد من حذف هذه العملة؟ لا يمكن التراجع عن هذا الإجراء.",
         "noCurrencies": "لا توجد عملات",
         "currencyName": "اسم العملة",
-        "exchangeRate": "سعر الصرف"
+        "exchangeRate": "سعر الصرف",
+        "usd": "دولار أمريكي",
+        "iqd": "دينار عراقي"
     },
     "expenseCategories": {
         "title": "فئات المصروفات",

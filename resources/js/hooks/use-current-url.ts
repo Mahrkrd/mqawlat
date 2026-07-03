@@ -43,8 +43,19 @@ export function useCurrentUrl(): UseCurrentUrlReturn {
         const urlToCompare = currentUrl ?? currentUrlPath;
         const urlString = toUrl(urlToCheck);
 
-        const comparePath = (path: string): boolean =>
-            startsWith ? urlToCompare.startsWith(path) : path === urlToCompare;
+        const comparePath = (path: string): boolean => {
+            if (!startsWith) {
+                return path === urlToCompare;
+            }
+
+            // Parent match: active when the current URL is the item's path
+            // itself or a nested route under it. The trailing "/" enforces a
+            // segment boundary, so "/users" doesn't match "/users-archive",
+            // and "/" (dashboard) only matches "/" exactly.
+            return (
+                path === urlToCompare || urlToCompare.startsWith(`${path}/`)
+            );
+        };
 
         if (!urlString.startsWith('http')) {
             return comparePath(urlString);

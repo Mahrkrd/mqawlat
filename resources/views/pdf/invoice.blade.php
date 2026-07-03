@@ -44,6 +44,8 @@
             'notes_text' => 'يرجى مراجعة البيانات والمبالغ قبل الاعتماد النهائي، والاحتفاظ بهذه الفاتورة كمرجع رسمي.',
             'page' => 'صفحة',
             'of' => 'من',
+            'currency_usd' => 'دولار أمريكي',
+            'currency_iqd' => 'دينار عراقي',
         ],
         'ckb' => [
             'invoice' => 'پسوڵە',
@@ -86,6 +88,8 @@
             'notes_text' => 'تکایە داتاو بڕەکان پێش پەسەندکردنی کۆتایی بپشکنە و ئەم پسوڵەیە وەک سەرچاوەی فەرمی بپارێزە.',
             'page' => 'لاپەڕە',
             'of' => 'لە',
+            'currency_usd' => 'دۆلارێ ئەمریکی',
+            'currency_iqd' => 'دیناری عێراقی',
         ],
         'en' => [
             'invoice' => 'Invoice',
@@ -128,8 +132,24 @@
             'notes_text' => 'Please review the data and amounts before final approval, and keep this invoice as an official reference.',
             'page' => 'Page',
             'of' => 'of',
+            'currency_usd' => 'US Dollar',
+            'currency_iqd' => 'Iraqi Dinar',
         ],
     ][$lang];
+
+    $resolveCurrency = function ($currency) use ($T) {
+        if (! $currency) {
+            return '-';
+        }
+        $normalized = strtolower(trim($currency->name));
+        if (in_array($normalized, ['dollar', 'dollars', 'usd', '$'], true)) {
+            return $T['currency_usd'];
+        }
+        if (in_array($normalized, ['dinar', 'dinars', 'iqd'], true)) {
+            return $T['currency_iqd'];
+        }
+        return $currency->name;
+    };
 
     $feeLabels = [
         'ar' => [
@@ -176,7 +196,7 @@
     $generatedAt = now()->translatedFormat('j F Y');
     $invoiceDate = $invoice->date?->translatedFormat('j F Y') ?? '-';
     $isPaid = $invoice->payment_status === 'paid';
-    $currencyName = $invoice->currency?->name ?? '-';
+    $currencyName = $resolveCurrency($invoice->currency);
 
     $items = [];
     $subtotal = 0;

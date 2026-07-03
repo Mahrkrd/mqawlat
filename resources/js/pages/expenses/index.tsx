@@ -29,6 +29,7 @@ import {
 } from '@/hooks/use-auto-apply-filters';
 import { useNumerals } from '@/hooks/use-numerals';
 import { formatDate } from '@/lib/date';
+import { getCurrencyLabel } from '@/lib/currency';
 import type {
     PaginatedData,
     Expense,
@@ -179,7 +180,7 @@ export default function ExpensesIndex({
                             <SelectItem value="all">{t('common.all')}</SelectItem>
                             {(currencies || []).map((c) => (
                                 <SelectItem key={c.id} value={String(c.id)}>
-                                    {c.name}
+                                    {getCurrencyLabel(c, t)}
                                 </SelectItem>
                             ))}
                         </SelectContent>
@@ -264,7 +265,7 @@ export default function ExpensesIndex({
                                         {expense.category?.name || '-'}
                                     </TableCell>
                                     <TableCell>
-                                        {expense.currency?.name || '-'}
+                                        {getCurrencyLabel(expense.currency, t)}
                                     </TableCell>
                                     <TableCell>
                                         {fmt(expense.amount)}

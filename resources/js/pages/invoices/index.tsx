@@ -29,6 +29,7 @@ import {
 } from '@/hooks/use-auto-apply-filters';
 import { useNumerals } from '@/hooks/use-numerals';
 import { formatDate } from '@/lib/date';
+import { getCurrencyLabel } from '@/lib/currency';
 import type { PaginatedData, Invoice } from '@/types/models';
 
 interface Props {
@@ -156,7 +157,7 @@ export default function InvoicesIndex({ invoices, filters }: Props) {
                                         {fmt(inv.total_price)}
                                     </TableCell>
                                     <TableCell>
-                                        {inv.currency?.name || '-'}
+                                        {getCurrencyLabel(inv.currency, t)}
                                     </TableCell>
                                     <TableCell>
                                         <StatusBadge

@@ -16,6 +16,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { getCurrencyLabel } from '@/lib/currency';
 import type { Expense, ExpenseCategory, Currency } from '@/types/models';
 
 interface Props {
@@ -126,7 +127,7 @@ export default function ExpenseEdit({
                                                     key={c.id}
                                                     value={String(c.id)}
                                                 >
-                                                    {c.name}
+                                                    {getCurrencyLabel(c, t)}
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>

@@ -30,6 +30,10 @@
             'thank_you' => 'شكراً لتعاملكم معنا',
             'page' => 'صفحة',
             'of' => 'من',
+            'deposit' => 'إيداع',
+            'withdrawal' => 'سحب',
+            'currency_usd' => 'دولار أمريكي',
+            'currency_iqd' => 'دينار عراقي',
         ],
         'ckb' => [
             'title' => 'ڕاپۆرتی مامەڵەکانی پسوڵە',
@@ -58,6 +62,10 @@
             'thank_you' => 'سوپاس بۆ مامەڵەکانتان',
             'page' => 'لاپەڕە',
             'of' => 'لە',
+            'deposit' => 'سپاردن (ئیداع)',
+            'withdrawal' => 'کێشان (سەحب)',
+            'currency_usd' => 'دۆلارێ ئەمریکی',
+            'currency_iqd' => 'دیناری عێراقی',
         ],
         'en' => [
             'title' => 'Invoice transaction report',
@@ -86,15 +94,46 @@
             'thank_you' => 'Thank you for your business',
             'page' => 'Page',
             'of' => 'of',
+            'deposit' => 'Deposit',
+            'withdrawal' => 'Withdrawal',
+            'currency_usd' => 'US Dollar',
+            'currency_iqd' => 'Iraqi Dinar',
         ],
     ][$lang];
+
+    $resolveTransactionType = function ($type) use ($T) {
+        if (! $type) {
+            return '-';
+        }
+        if ($type->operation === '+') {
+            return $T['deposit'];
+        }
+        if ($type->operation === '-') {
+            return $T['withdrawal'];
+        }
+        return $type->name;
+    };
+
+    $resolveCurrency = function ($currency) use ($T) {
+        if (! $currency) {
+            return '-';
+        }
+        $normalized = strtolower(trim($currency->name));
+        if (in_array($normalized, ['dollar', 'dollars', 'usd', '$'], true)) {
+            return $T['currency_usd'];
+        }
+        if (in_array($normalized, ['dinar', 'dinars', 'iqd'], true)) {
+            return $T['currency_iqd'];
+        }
+        return $currency->name;
+    };
 
     $generatedAt = now()->translatedFormat('j F Y');
     $invoiceDate = $invoice->date?->translatedFormat('j F Y') ?? '-';
     $txCount = $invoice->transactions->count();
     $txSum = (float) $invoice->transactions->sum('amount');
     $isPaid = $invoice->payment_status === 'paid';
-    $currencyName = $invoice->currency?->name ?? '-';
+    $currencyName = $resolveCurrency($invoice->currency);
 @endphp
 <!DOCTYPE html>
 <html dir="{{ $lang === 'en' ? 'ltr' : 'rtl' }}" lang="{{ $lang }}">
@@ -617,8 +656,8 @@
                     @foreach($invoice->transactions as $transaction)
                         <tr>
                             <td class="ref">{{ $transaction->ref }}</td>
-                            <td>{{ $transaction->transactionType?->name ?? '-' }}</td>
-                            <td>{{ $transaction->currency?->name ?? '-' }}</td>
+                            <td>{{ $resolveTransactionType($transaction->transactionType) }}</td>
+                            <td>{{ $resolveCurrency($transaction->currency) }}</td>
                             <td>{{ $transaction->transaction_date?->translatedFormat('j F Y') ?? '-' }}</td>
                             <td class="amount">{{ number_format($transaction->amount, 2) }}</td>
                         </tr>

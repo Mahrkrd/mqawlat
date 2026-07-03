@@ -15,6 +15,8 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { getCurrencyLabel } from '@/lib/currency';
+import { getTransactionTypeLabel } from '@/lib/transaction-types';
 import type { TransactionType, Currency } from '@/types/models';
 
 interface Props {
@@ -101,7 +103,10 @@ export default function TransactionCreate({
                                                     key={type.id}
                                                     value={String(type.id)}
                                                 >
-                                                    {type.name}
+                                                    {getTransactionTypeLabel(
+                                                        type,
+                                                        t,
+                                                    )}
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>
@@ -127,7 +132,7 @@ export default function TransactionCreate({
                                                     key={c.id}
                                                     value={String(c.id)}
                                                 >
-                                                    {c.name}
+                                                    {getCurrencyLabel(c, t)}
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>

@@ -100,6 +100,7 @@
         "totalAmount": "Total amount",
         "totalPaid": "Total paid",
         "totalUnpaid": "Total unpaid",
+        "debt": "Total debt",
         "quickExpenses": "Expenses"
     },
     "customers": {
@@ -274,7 +275,9 @@
         "deleteConfirm": "Are you sure you want to delete this currency? This action cannot be undone.",
         "noCurrencies": "No currencies",
         "currencyName": "Currency name",
-        "exchangeRate": "Exchange rate"
+        "exchangeRate": "Exchange rate",
+        "usd": "US Dollar",
+        "iqd": "Iraqi Dinar"
     },
     "expenseCategories": {
         "title": "Expense categories",

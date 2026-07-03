@@ -15,6 +15,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useNumerals } from '@/hooks/use-numerals';
+import { getCurrencyLabel } from '@/lib/currency';
 import { FEE_KEYS } from '@/lib/fee-keys';
 import type { Currency, Invoice } from '@/types/models';
 
@@ -133,7 +134,7 @@ export default function InvoiceEdit({ invoice, customers, currencies }: Props) {
                                                     key={c.id}
                                                     value={String(c.id)}
                                                 >
-                                                    {c.name}
+                                                    {getCurrencyLabel(c, t)}
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>

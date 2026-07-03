@@ -1,7 +1,7 @@
 import { Head, router, Link } from '@inertiajs/react';
 import {
     CheckCircle,
-    XCircle,
+    Wallet,
     DollarSign,
     Settings,
     Camera,
@@ -24,7 +24,7 @@ interface CurrencyStat {
     currency: string;
     total: number;
     paid: number;
-    unpaid: number;
+    debt: number;
 }
 
 interface DashboardProps {
@@ -146,14 +146,14 @@ export default function Dashboard({ currencyStats, filters }: DashboardProps) {
                                 <div className="flex items-center justify-between rounded-xl border border-border/60 border-s-4 border-s-red-500 bg-card p-5 shadow-sm transition-shadow hover:shadow-md">
                                     <div className="min-w-0">
                                         <p className="text-sm text-muted-foreground">
-                                            {t('dashboard.totalUnpaid')}
+                                            {t('dashboard.debt')}
                                         </p>
                                         <p className="mt-1 text-2xl font-bold tabular-nums text-red-600 dark:text-red-400">
-                                            {fmt(stat.unpaid)}
+                                            {fmt(stat.debt)}
                                         </p>
                                     </div>
                                     <div className="flex size-12 items-center justify-center rounded-xl bg-red-500/12 text-red-600 dark:text-red-400">
-                                        <XCircle className="size-6" />
+                                        <Wallet className="size-6" />
                                     </div>
                                 </div>
                             </div>

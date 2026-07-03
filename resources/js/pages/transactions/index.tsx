@@ -29,6 +29,7 @@ import {
 } from '@/hooks/use-auto-apply-filters';
 import { useNumerals } from '@/hooks/use-numerals';
 import { formatDate } from '@/lib/date';
+import { getCurrencyLabel } from '@/lib/currency';
 import { getTransactionTypeLabel } from '@/lib/transaction-types';
 import type {
     PaginatedData,
@@ -183,7 +184,7 @@ export default function TransactionsIndex({
                             <SelectItem value="all">{t('common.all')}</SelectItem>
                             {(currencies || []).map((c) => (
                                 <SelectItem key={c.id} value={String(c.id)}>
-                                    {c.name}
+                                    {getCurrencyLabel(c, t)}
                                 </SelectItem>
                             ))}
                         </SelectContent>
@@ -262,7 +263,7 @@ export default function TransactionsIndex({
                                         {fmt(txn.amount)}
                                     </TableCell>
                                     <TableCell>
-                                        {txn.currency?.name || '-'}
+                                        {getCurrencyLabel(txn.currency, t)}
                                     </TableCell>
                                     <TableCell>
                                         {getTransactionTypeLabel(

@@ -24,13 +24,13 @@ const iconColors: Record<string, string> = {
 };
 
 export function NavMain({ items = [] }: { items: NavItem[] }) {
-    const { isCurrentUrl } = useCurrentUrl();
+    const { isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
         <SidebarGroup className="px-2 py-0">
             <SidebarMenu className="gap-1.5">
                 {items.map((item) => {
-                    const active = isCurrentUrl(item.href);
+                    const active = isCurrentOrParentUrl(item.href);
                     const hrefKey =
                         typeof item.href === 'string' ? item.href : '';
                     return (

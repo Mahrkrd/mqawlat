@@ -16,6 +16,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useNumerals } from '@/hooks/use-numerals';
 import { formatDate } from '@/lib/date';
+import { getCurrencyLabel } from '@/lib/currency';
 import { isRtlLanguage } from '@/lib/i18n';
 import { getTransactionTypeLabel } from '@/lib/transaction-types';
 import type { Customer } from '@/types/auth';
@@ -174,7 +175,10 @@ export default function CustomerShow({
                                             {fmt(inv.total_price)}
                                         </TableCell>
                                         <TableCell>
-                                            {inv.currency?.name}
+                                            {getCurrencyLabel(
+                                                inv.currency,
+                                                t,
+                                            )}
                                         </TableCell>
                                         <TableCell>
                                             <StatusBadge
@@ -225,7 +229,10 @@ export default function CustomerShow({
                                             {fmt(exp.amount)}
                                         </TableCell>
                                         <TableCell>
-                                            {exp.currency?.name}
+                                            {getCurrencyLabel(
+                                                exp.currency,
+                                                t,
+                                            )}
                                         </TableCell>
                                         <TableCell>{formatDate(exp.date)}</TableCell>
                                     </TableRow>
@@ -260,7 +267,10 @@ export default function CustomerShow({
                                             {fmt(trx.amount)}
                                         </TableCell>
                                         <TableCell>
-                                            {trx.currency?.name}
+                                            {getCurrencyLabel(
+                                                trx.currency,
+                                                t,
+                                            )}
                                         </TableCell>
                                         <TableCell>
                                             {formatDate(trx.transaction_date)}
