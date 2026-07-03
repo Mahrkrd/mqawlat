@@ -1,15 +1,4 @@
 import { Head, router, Link } from '@inertiajs/react';
-import { useTranslation } from 'react-i18next';
-import { PageHeader } from '@/components/page-header';
-import { DateRangePicker } from '@/components/date-range-picker';
-import {
-    useAutoApplyFilters,
-    useHasActiveFilterParams,
-} from '@/hooks/use-auto-apply-filters';
-import { useFlashToast } from '@/hooks/use-flash-toast';
-import { Button } from '@/components/ui/button';
-import { Toaster } from '@/components/ui/sonner';
-import { useState } from 'react';
 import {
     CheckCircle,
     XCircle,
@@ -18,6 +7,18 @@ import {
     Camera,
     Users,
 } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { DateRangePicker } from '@/components/date-range-picker';
+import { PageHeader } from '@/components/page-header';
+import { Button } from '@/components/ui/button';
+import { Toaster } from '@/components/ui/sonner';
+import {
+    useAutoApplyFilters,
+    useHasActiveFilterParams,
+} from '@/hooks/use-auto-apply-filters';
+import { useFlashToast } from '@/hooks/use-flash-toast';
+import { useNumerals } from '@/hooks/use-numerals';
 
 interface CurrencyStat {
     currency: string;
@@ -29,12 +30,6 @@ interface CurrencyStat {
 interface DashboardProps {
     currencyStats: CurrencyStat[];
     filters: { from: string | null; to: string | null };
-}
-
-function formatNumber(value: number): string {
-    return Math.abs(value).toLocaleString('en-US', {
-        maximumFractionDigits: 0,
-    });
 }
 
 function CurrencyIcon({ currency }: { currency: string }) {
@@ -56,6 +51,9 @@ function CurrencyIcon({ currency }: { currency: string }) {
 
 export default function Dashboard({ currencyStats, filters }: DashboardProps) {
     const { t } = useTranslation();
+    const { fmt: formatNum } = useNumerals();
+    const formatNumber = (value: number) =>
+        formatNum(Math.abs(value), { maximumFractionDigits: 0 });
     const [from, setFrom] = useState(filters.from || '');
     const [to, setTo] = useState(filters.to || '');
     const hasActiveFilters = useHasActiveFilterParams(['from', 'to']);
@@ -113,6 +111,7 @@ export default function Dashboard({ currencyStats, filters }: DashboardProps) {
                             isUsd
                                 ? `${n < 0 ? '-' : ''}${formatNumber(n)} $`
                                 : `${stat.currency} ${n < 0 ? '-' : ''}${formatNumber(n)}`;
+
                         return (
                             <div
                                 key={stat.currency}

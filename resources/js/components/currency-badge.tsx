@@ -1,4 +1,5 @@
 import { Badge } from '@/components/ui/badge';
+import { useNumerals } from '@/hooks/use-numerals';
 
 export function CurrencyBadge({
     amount,
@@ -7,9 +8,11 @@ export function CurrencyBadge({
     amount: number;
     currency?: string;
 }) {
+    const { fmt } = useNumerals();
+
     return (
         <Badge variant="outline">
-            {amount.toLocaleString()} {currency || ''}
+            {fmt(amount)} {currency || ''}
         </Badge>
     );
 }

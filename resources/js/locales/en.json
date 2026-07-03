@@ -118,6 +118,7 @@
         "totalExpenses": "Expenses",
         "totalInvoices": "Invoices",
         "balance": "Balance",
+        "debt": "Debt",
         "tabs": {
             "invoices": "Invoices",
             "expenses": "Expenses",

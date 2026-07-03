@@ -1,6 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
+import { ArrowRight, Pencil, Printer, Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
@@ -12,14 +14,14 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { StatusBadge } from '@/components/status-badge';
+import { useNumerals } from '@/hooks/use-numerals';
 import { formatDate } from '@/lib/date';
-import { ArrowRight, Pencil, Printer, Eye, EyeOff } from 'lucide-react';
+import { FEE_KEYS } from '@/lib/fee-keys';
 import type { Invoice } from '@/types/models';
 
-import { FEE_KEYS } from '@/lib/fee-keys';
 export default function InvoiceShow({ invoice }: { invoice: Invoice }) {
     const { t, i18n } = useTranslation();
+    const { fmt } = useNumerals();
     const [showAll, setShowAll] = useState(false);
     const printUrl = `/invoices/${invoice.id}/print?lang=${i18n.language || 'ar'}`;
 
@@ -188,7 +190,7 @@ export default function InvoiceShow({ invoice }: { invoice: Invoice }) {
                                         <TableCell>{i + 1}</TableCell>
                                         <TableCell>{row.label}</TableCell>
                                         <TableCell className="text-end font-mono">
-                                            {row.amount.toLocaleString()}
+                                            {fmt(row.amount)}
                                         </TableCell>
                                     </TableRow>
                                 ))}
@@ -209,7 +211,7 @@ export default function InvoiceShow({ invoice }: { invoice: Invoice }) {
                             <div className="flex justify-between text-muted-foreground">
                                 <span>{t('common.subtotal')}</span>
                                 <span className="font-mono">
-                                    {subtotal.toLocaleString()} {currencyName}
+                                    {fmt(subtotal)} {currencyName}
                                 </span>
                             </div>
                             <div className="flex items-end justify-between border-t pt-3">
@@ -217,9 +219,7 @@ export default function InvoiceShow({ invoice }: { invoice: Invoice }) {
                                     {t('invoice.totalAmount')}
                                 </span>
                                 <span className="font-mono text-2xl font-bold">
-                                    {Number(
-                                        invoice.total_price,
-                                    ).toLocaleString()}{' '}
+                                    {fmt(invoice.total_price)}{' '}
                                     <span className="text-sm font-normal text-muted-foreground">
                                         {currencyName}
                                     </span>

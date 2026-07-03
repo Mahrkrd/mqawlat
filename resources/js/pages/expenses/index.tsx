@@ -1,5 +1,11 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { Plus, Pencil, Trash2, Search, Download } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { DateRangePicker } from '@/components/date-range-picker';
+import { PageHeader } from '@/components/page-header';
+import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -17,17 +23,12 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Pagination } from '@/components/pagination';
-import { PageHeader } from '@/components/page-header';
-import { ConfirmDialog } from '@/components/confirm-dialog';
-import { DateRangePicker } from '@/components/date-range-picker';
 import {
     useAutoApplyFilters,
     useHasActiveFilterParams,
 } from '@/hooks/use-auto-apply-filters';
+import { useNumerals } from '@/hooks/use-numerals';
 import { formatDate } from '@/lib/date';
-import { useState } from 'react';
-import { Plus, Pencil, Trash2, Search, Download } from 'lucide-react';
 import type {
     PaginatedData,
     Expense,
@@ -58,6 +59,7 @@ export default function ExpensesIndex({
     filters,
 }: Props) {
     const { t } = useTranslation();
+    const { fmt } = useNumerals();
     const [search, setSearch] = useState(filters.search || '');
     const [categoryId, setCategoryId] = useState(filters.category_id || '');
     const [currencyId, setCurrencyId] = useState(filters.currency_id || '');
@@ -265,9 +267,7 @@ export default function ExpensesIndex({
                                         {expense.currency?.name || '-'}
                                     </TableCell>
                                     <TableCell>
-                                        {Number(
-                                            expense.amount,
-                                        ).toLocaleString()}
+                                        {fmt(expense.amount)}
                                     </TableCell>
                                     <TableCell>{formatDate(expense.date)}</TableCell>
                                     <TableCell>

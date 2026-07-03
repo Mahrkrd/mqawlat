@@ -1,5 +1,10 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { Plus, Eye, Pencil, Trash2, Search } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { PageHeader } from '@/components/page-header';
+import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -10,17 +15,13 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Pagination } from '@/components/pagination';
-import { PageHeader } from '@/components/page-header';
-import { ConfirmDialog } from '@/components/confirm-dialog';
 import {
     useAutoApplyFilters,
     useHasActiveFilterParams,
 } from '@/hooks/use-auto-apply-filters';
-import { useState } from 'react';
-import { Plus, Eye, Pencil, Trash2, Search } from 'lucide-react';
-import type { PaginatedData } from '@/types/models';
+import { useNumerals } from '@/hooks/use-numerals';
 import type { Customer } from '@/types/auth';
+import type { PaginatedData } from '@/types/models';
 
 type CustomerWithBalances = Customer & {
     balances?: Record<string, number>;
@@ -33,6 +34,7 @@ interface Props {
 
 export default function CustomersIndex({ customers, filters }: Props) {
     const { t } = useTranslation();
+    const { fmt } = useNumerals();
     const [search, setSearch] = useState(filters.search || '');
     const [deleteId, setDeleteId] = useState<number | null>(null);
     const hasActiveFilters = useHasActiveFilterParams(['search']);
@@ -150,7 +152,10 @@ export default function CustomersIndex({ customers, filters }: Props) {
                                                                     : 'text-green-600'
                                                             }
                                                         >
-                                                            {value.toLocaleString()}
+                                                            {fmt(Math.abs(value))}
+                                                            {value < 0
+                                                                ? ` (${t('customers.debt')})`
+                                                                : ''}
                                                         </span>
                                                     </div>
                                                 ))}

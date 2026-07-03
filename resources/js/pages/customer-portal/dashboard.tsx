@@ -1,7 +1,11 @@
+import { Fragment } from 'react';
 import { Head } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
+import { Pagination } from '@/components/pagination';
+import { StatCard } from '@/components/stat-card';
+import { StatusBadge } from '@/components/status-badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
     Table,
     TableBody,
@@ -10,19 +14,18 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { StatusBadge } from '@/components/status-badge';
-import { Pagination } from '@/components/pagination';
-import { StatCard } from '@/components/stat-card';
-import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useNumerals } from '@/hooks/use-numerals';
 import { formatDate } from '@/lib/date';
 import { isRtlLanguage } from '@/lib/i18n';
+import { getTransactionTypeLabel } from '@/lib/transaction-types';
+import type { Customer } from '@/types/auth';
 import type {
     PaginatedData,
     Invoice,
     Expense,
     Transaction,
 } from '@/types/models';
-import type { Customer } from '@/types/auth';
 
 interface PortalDashboardProps {
     customer: Customer;
@@ -43,6 +46,7 @@ export default function PortalDashboard({
     balances,
 }: PortalDashboardProps) {
     const { t, i18n } = useTranslation();
+    const { fmt } = useNumerals();
     const dir = isRtlLanguage(i18n.language) ? 'rtl' : 'ltr';
 
     return (
@@ -55,11 +59,20 @@ export default function PortalDashboard({
 
                 <div className="grid gap-4 md:grid-cols-3">
                     {Object.entries(balances).map(([currency, data]) => (
-                        <StatCard
-                            key={currency}
-                            title={`${t('common.balance')} (${currency})`}
-                            value={data.balance.toLocaleString()}
-                        />
+                        <Fragment key={currency}>
+                            <StatCard
+                                title={`${t('common.balance')} (${currency})`}
+                                value={Math.max(0, data.balance)}
+                                tone={data.balance < 0 ? 'muted' : 'green'}
+                            />
+                            {data.balance < 0 && (
+                                <StatCard
+                                    title={`${t('customers.debt')} (${currency})`}
+                                    value={-data.balance}
+                                    tone="red"
+                                />
+                            )}
+                        </Fragment>
                     ))}
                 </div>
 
@@ -123,9 +136,7 @@ export default function PortalDashboard({
                                                     {formatDate(inv.date)}
                                                 </TableCell>
                                                 <TableCell>
-                                                    {Number(
-                                                        inv.total_price,
-                                                    ).toLocaleString()}
+                                                    {fmt(inv.total_price)}
                                                 </TableCell>
                                                 <TableCell>
                                                     {inv.currency?.name || '-'}
@@ -182,9 +193,7 @@ export default function PortalDashboard({
                                                     {exp.category?.name || '-'}
                                                 </TableCell>
                                                 <TableCell>
-                                                    {Number(
-                                                        exp.amount,
-                                                    ).toLocaleString()}
+                                                    {fmt(exp.amount)}
                                                 </TableCell>
                                                 <TableCell>
                                                     {exp.currency?.name || '-'}
@@ -232,13 +241,13 @@ export default function PortalDashboard({
                                             <TableRow key={trx.id}>
                                                 <TableCell>{trx.ref}</TableCell>
                                                 <TableCell>
-                                                    {trx.transactionType
-                                                        ?.name || '-'}
+                                                    {getTransactionTypeLabel(
+                                                        trx.transactionType,
+                                                        t,
+                                                    )}
                                                 </TableCell>
                                                 <TableCell>
-                                                    {Number(
-                                                        trx.amount,
-                                                    ).toLocaleString()}
+                                                    {fmt(trx.amount)}
                                                 </TableCell>
                                                 <TableCell>
                                                     {trx.currency?.name || '-'}

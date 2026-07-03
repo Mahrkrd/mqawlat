@@ -1,9 +1,12 @@
 import { Head, useForm, Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
+import InputError from '@/components/input-error';
+import { NumericInput } from '@/components/numeric-input';
+import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Select,
     SelectContent,
@@ -11,11 +14,9 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import InputError from '@/components/input-error';
-import type { Currency } from '@/types/models';
-import type { Customer } from '@/types/auth';
-import { PageHeader } from '@/components/page-header';
+import { useNumerals } from '@/hooks/use-numerals';
 import { FEE_KEYS } from '@/lib/fee-keys';
+import type { Currency } from '@/types/models';
 
 interface Props {
     customers: { id: number; name: string }[];
@@ -24,7 +25,8 @@ interface Props {
 
 export default function InvoiceCreate({ customers, currencies }: Props) {
     const { t } = useTranslation();
-    const { data, setData, post, processing, errors } = useForm<
+    const { fmt } = useNumerals();
+    const { data, setData, post, processing, errors, transform } = useForm<
         Record<string, any>
     >({
         customer_id: '',
@@ -56,6 +58,12 @@ export default function InvoiceCreate({ customers, currencies }: Props) {
 
     function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
+        transform((form) => ({
+            ...form,
+            ...Object.fromEntries(
+                FEE_KEYS.map((key) => [key, Number(form[key]) || 0]),
+            ),
+        }));
         post('/invoices');
     }
 
@@ -219,18 +227,10 @@ export default function InvoiceCreate({ customers, currencies }: Props) {
                                 {FEE_KEYS.map((key) => (
                                     <div key={key} className="space-y-2">
                                         <Label>{t(`invoice.fees.${key}`)}</Label>
-                                        <Input
-                                            type="number"
-                                            step="0.01"
-                                            min="0"
+                                        <NumericInput
                                             value={data[key]}
-                                            onChange={(e) =>
-                                                setData(
-                                                    key as any,
-                                                    parseFloat(
-                                                        e.target.value,
-                                                    ) || 0,
-                                                )
+                                            onValueChange={(v) =>
+                                                setData(key as any, v)
                                             }
                                         />
                                     </div>
@@ -238,7 +238,7 @@ export default function InvoiceCreate({ customers, currencies }: Props) {
                             </div>
                             <div className="mt-4 rounded-lg bg-muted p-4 text-center">
                                 <span className="text-lg font-bold">
-                                    {t('common.total')}: {totalPrice.toLocaleString()}
+                                    {t('common.total')}: {fmt(totalPrice)}
                                 </span>
                             </div>
                         </CardContent>

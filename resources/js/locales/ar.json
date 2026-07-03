@@ -118,6 +118,7 @@
         "totalExpenses": "المصاريف",
         "totalInvoices": "الفواتير",
         "balance": "الرصيد",
+        "debt": "الدين",
         "tabs": {
             "invoices": "الفواتير",
             "expenses": "المصاريف",

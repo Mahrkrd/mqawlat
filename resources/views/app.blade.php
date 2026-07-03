@@ -1,24 +1,23 @@
 <!DOCTYPE html>
-<html lang="{{ $locale ?? 'ar' }}" dir="{{ $dir ?? 'rtl' }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+<html lang="{{ $locale ?? 'ar' }}" dir="{{ $dir ?? 'rtl' }}" @class(['dark' => ($appearance ?? 'dark') != 'light'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#050505">
 
         <script>
             (function() {
-                const appearance = '{{ $appearance ?? "system" }}';
+                const appearance = '{{ $appearance ?? "dark" }}';
                 if (appearance === 'system') {
                     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                    if (prefersDark) {
-                        document.documentElement.classList.add('dark');
-                    }
+                    document.documentElement.classList.toggle('dark', prefersDark);
                 }
             })();
         </script>
 
         <style>
-            html { background-color: oklch(0.986 0.008 200); }
-            html.dark { background-color: oklch(0.17 0.02 220); }
+            html { background-color: #050505; }
+            html:not(.dark) { background-color: #faf8f3; }
         </style>
 
         @php
@@ -36,7 +35,7 @@
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=tajawal:400,500,700" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=vazirmatn:400,500,600,700,800|ibm-plex-sans-arabic:400,500,600,700" rel="stylesheet" />
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])

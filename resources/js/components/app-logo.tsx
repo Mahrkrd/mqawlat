@@ -13,19 +13,19 @@ export default function AppLogo() {
 
     return (
         <>
-            <div className="flex aspect-square size-8 items-center justify-center overflow-hidden rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
+            <div className="flex aspect-square size-9 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-sidebar-primary to-[color-mix(in_oklch,var(--sidebar-primary)_60%,var(--primary))] text-sidebar-primary-foreground shadow-lg shadow-sidebar-primary/30 ring-1 ring-white/15">
                 {clientSettings?.system_icon ? (
                     <img
                         src={`/storage/${clientSettings.system_icon}`}
                         alt="Logo"
-                        className="size-8 object-cover"
+                        className="size-9 object-cover"
                     />
                 ) : (
                     <AppLogoIcon className="size-5 fill-current text-sidebar-primary-foreground" />
                 )}
             </div>
             <div className="mr-1 grid flex-1 text-right text-sm">
-                <span className="mb-0.5 truncate leading-tight font-semibold">
+                <span className="mb-0.5 truncate text-base leading-tight font-bold tracking-tight">
                     {clientSettings?.system_name || auth?.user?.name || 'System'}
                 </span>
             </div>

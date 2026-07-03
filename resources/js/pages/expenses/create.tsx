@@ -1,10 +1,13 @@
 import { Head, useForm, Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
+import { FileUpload } from '@/components/file-upload';
+import InputError from '@/components/input-error';
+import { NumericInput } from '@/components/numeric-input';
+import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Select,
     SelectContent,
@@ -12,9 +15,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import InputError from '@/components/input-error';
-import { FileUpload } from '@/components/file-upload';
-import { PageHeader } from '@/components/page-header';
+import { Textarea } from '@/components/ui/textarea';
 import type { ExpenseCategory, Currency } from '@/types/models';
 
 interface Props {
@@ -131,13 +132,10 @@ export default function ExpenseCreate({
                                 </div>
                                 <div className="space-y-2">
                                     <Label>{t('common.amount')} *</Label>
-                                    <Input
-                                        type="number"
-                                        step="0.01"
-                                        min="0"
+                                    <NumericInput
                                         value={data.amount}
-                                        onChange={(e) =>
-                                            setData('amount', e.target.value)
+                                        onValueChange={(v) =>
+                                            setData('amount', v)
                                         }
                                     />
                                     <InputError message={errors.amount} />

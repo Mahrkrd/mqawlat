@@ -1,8 +1,16 @@
 import { Head, router, useForm } from '@inertiajs/react';
+import { Plus, Pencil, Trash2, Check, X } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import InputError from '@/components/input-error';
+import { NumericInput } from '@/components/numeric-input';
+import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Toaster } from '@/components/ui/sonner';
 import {
     Table,
     TableBody,
@@ -11,14 +19,8 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ConfirmDialog } from '@/components/confirm-dialog';
-import { PageHeader } from '@/components/page-header';
-import InputError from '@/components/input-error';
-import { Toaster } from '@/components/ui/sonner';
 import { useFlashToast } from '@/hooks/use-flash-toast';
-import { useState } from 'react';
-import { Plus, Pencil, Trash2, Check, X } from 'lucide-react';
+import { useNumerals } from '@/hooks/use-numerals';
 import type { PaginatedData, Currency } from '@/types/models';
 
 interface Props {
@@ -27,6 +29,7 @@ interface Props {
 
 export default function CurrenciesIndex({ currencies }: Props) {
     const { t } = useTranslation();
+    const { fmt } = useNumerals();
     const [deleteId, setDeleteId] = useState<number | null>(null);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [editName, setEditName] = useState('');
@@ -109,13 +112,9 @@ export default function CurrenciesIndex({ currencies }: Props) {
                             </div>
                             <div className="space-y-2">
                                 <Label>{t('currencies.exchangeRate')} *</Label>
-                                <Input
-                                    type="number"
-                                    step="any"
+                                <NumericInput
                                     value={data.rate}
-                                    onChange={(e) =>
-                                        setData('rate', e.target.value)
-                                    }
+                                    onValueChange={(v) => setData('rate', v)}
                                     placeholder="0.00"
                                     className="w-full sm:w-40"
                                 />
@@ -164,15 +163,9 @@ export default function CurrenciesIndex({ currencies }: Props) {
                                                 />
                                             </TableCell>
                                             <TableCell>
-                                                <Input
-                                                    type="number"
-                                                    step="any"
+                                                <NumericInput
                                                     value={editRate}
-                                                    onChange={(e) =>
-                                                        setEditRate(
-                                                            e.target.value,
-                                                        )
-                                                    }
+                                                    onValueChange={setEditRate}
                                                     className="w-32"
                                                 />
                                             </TableCell>
@@ -205,9 +198,7 @@ export default function CurrenciesIndex({ currencies }: Props) {
                                                 {currency.name}
                                             </TableCell>
                                             <TableCell>
-                                                {Number(
-                                                    currency.rate,
-                                                ).toLocaleString()}
+                                                {fmt(currency.rate)}
                                             </TableCell>
                                             <TableCell>
                                                 <div className="flex gap-1">

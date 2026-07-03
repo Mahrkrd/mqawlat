@@ -9,8 +9,9 @@
 
 @theme {
     --font-sans:
-        'Tajawal', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+        'Vazirmatn', 'IBM Plex Sans Arabic', 'Cairo', ui-sans-serif,
+        system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -62,87 +63,96 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+
+    /* Premium soft shadows tinted with the warm brand color. */
+    --shadow-soft: 0 1px 2px oklch(0.2 0.02 68 / 0.08),
+        0 4px 16px oklch(0.2 0.02 68 / 0.08);
+    --shadow-elevated: 0 4px 12px oklch(0.2 0.02 68 / 0.12),
+        0 12px 32px oklch(0.2 0.02 68 / 0.14);
+    --shadow-glow: 0 0 0 1px color-mix(in oklch, var(--primary) 30%, transparent),
+        0 8px 32px color-mix(in oklch, var(--primary) 28%, transparent);
 }
 
 /*
- * Royal Blue + Gold theme.
- * Primary = royal blue (actions, links, active states, focus rings).
- * Gold = premium accent for totals / highlights (var --gold, utility text-gold / bg-gold).
- * Neutrals carry a faint cool-blue tint so the whole UI feels cohesive.
+ * "4MB" — Black + Gold brand theme, matched to the company site (4mbsoft.com).
+ * Brand gold  = #efae1d (primary: buttons, links, active states, focus rings).
+ * Light gold  = #ffd371 (--gold accent for premium totals / highlights).
+ * Background   = near-black #0b0b0b so the gold reads like real metal on black.
  */
 :root {
-    --background: oklch(0.986 0.008 200);
-    --foreground: oklch(0.22 0.03 220);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.22 0.03 220);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.22 0.03 220);
-    --primary: oklch(0.56 0.115 192);
-    --primary-foreground: oklch(0.99 0.01 190);
-    --secondary: oklch(0.96 0.016 200);
-    --secondary-foreground: oklch(0.32 0.05 210);
-    --muted: oklch(0.965 0.012 200);
-    --muted-foreground: oklch(0.52 0.03 213);
-    --accent: oklch(0.94 0.03 190);
-    --accent-foreground: oklch(0.35 0.08 200);
-    --destructive: oklch(0.58 0.22 27);
-    --destructive-foreground: oklch(0.985 0.01 20);
-    --gold: oklch(0.7 0.16 32);
-    --gold-foreground: oklch(0.32 0.09 30);
-    --border: oklch(0.9 0.016 205);
-    --input: oklch(0.9 0.016 205);
-    --ring: oklch(0.56 0.115 192);
-    --chart-1: oklch(0.56 0.115 192);
-    --chart-2: oklch(0.7 0.16 32);
-    --chart-3: oklch(0.66 0.13 250);
-    --chart-4: oklch(0.72 0.15 130);
-    --chart-5: oklch(0.62 0.17 300);
-    --radius: 0.75rem;
-    --sidebar: oklch(0.28 0.045 215);
-    --sidebar-foreground: oklch(0.9 0.02 200);
-    --sidebar-primary: oklch(0.7 0.16 32);
-    --sidebar-primary-foreground: oklch(0.99 0.02 30);
-    --sidebar-accent: oklch(0.35 0.05 215);
-    --sidebar-accent-foreground: oklch(0.98 0.015 190);
-    --sidebar-border: oklch(0.35 0.045 215);
-    --sidebar-ring: oklch(0.62 0.12 192);
+    --background: #faf8f3;
+    --foreground: #211c12;
+    --card: #ffffff;
+    --card-foreground: #211c12;
+    --popover: #ffffff;
+    --popover-foreground: #211c12;
+    --primary: #a8780f;
+    --primary-foreground: #fffdf7;
+    --secondary: #f2ede2;
+    --secondary-foreground: #4a3d1e;
+    --muted: #f1ece1;
+    --muted-foreground: #6f6449;
+    --accent: #f7edd4;
+    --accent-foreground: #6b4e0c;
+    --destructive: #c62a1c;
+    --destructive-foreground: #fff7f5;
+    --gold: #c8901a;
+    --gold-foreground: #3a2a00;
+    --border: #e7ddc9;
+    --input: #e7ddc9;
+    --ring: #a8780f;
+    --chart-1: #c8901a;
+    --chart-2: #e19302;
+    --chart-3: #a8780f;
+    --chart-4: #92301d;
+    --chart-5: #b8a300;
+    --radius: 0.8rem;
+    /* Sidebar stays near-black in both themes for the company's black+gold look. */
+    --sidebar: #0a0a0a;
+    --sidebar-foreground: #d9cfbb;
+    --sidebar-primary: #efae1d;
+    --sidebar-primary-foreground: #241800;
+    --sidebar-accent: #241f16;
+    --sidebar-accent-foreground: #ffd371;
+    --sidebar-border: #221d15;
+    --sidebar-ring: #efae1d;
 }
 
 .dark {
-    --background: oklch(0.17 0.02 220);
-    --foreground: oklch(0.96 0.01 200);
-    --card: oklch(0.215 0.025 220);
-    --card-foreground: oklch(0.96 0.01 200);
-    --popover: oklch(0.215 0.025 220);
-    --popover-foreground: oklch(0.96 0.01 200);
-    --primary: oklch(0.7 0.115 190);
-    --primary-foreground: oklch(0.16 0.02 210);
-    --secondary: oklch(0.28 0.03 218);
-    --secondary-foreground: oklch(0.96 0.01 200);
-    --muted: oklch(0.27 0.025 218);
-    --muted-foreground: oklch(0.72 0.02 205);
-    --accent: oklch(0.31 0.04 210);
-    --accent-foreground: oklch(0.96 0.01 200);
-    --destructive: oklch(0.62 0.2 25);
-    --destructive-foreground: oklch(0.98 0.01 20);
-    --gold: oklch(0.72 0.16 32);
-    --gold-foreground: oklch(0.25 0.07 30);
-    --border: oklch(0.31 0.02 218);
-    --input: oklch(0.33 0.025 218);
-    --ring: oklch(0.7 0.115 190);
-    --chart-1: oklch(0.7 0.115 190);
-    --chart-2: oklch(0.72 0.16 32);
-    --chart-3: oklch(0.7 0.13 250);
-    --chart-4: oklch(0.74 0.15 130);
-    --chart-5: oklch(0.68 0.17 300);
-    --sidebar: oklch(0.2 0.025 218);
-    --sidebar-foreground: oklch(0.9 0.02 200);
-    --sidebar-primary: oklch(0.72 0.16 32);
-    --sidebar-primary-foreground: oklch(0.99 0.02 30);
-    --sidebar-accent: oklch(0.31 0.04 215);
-    --sidebar-accent-foreground: oklch(0.98 0.015 190);
-    --sidebar-border: oklch(0.31 0.03 218);
-    --sidebar-ring: oklch(0.7 0.115 190);
+    --background: #050505;
+    --foreground: #f4f1ea;
+    --card: #121010;
+    --card-foreground: #f4f1ea;
+    --popover: #121010;
+    --popover-foreground: #f4f1ea;
+    --primary: #efae1d;
+    --primary-foreground: #241800;
+    --secondary: #221d15;
+    --secondary-foreground: #efe7d6;
+    --muted: #1b1811;
+    --muted-foreground: #b3a88f;
+    --accent: #2a2317;
+    --accent-foreground: #ffd371;
+    --destructive: #e04b2f;
+    --destructive-foreground: #fff5f2;
+    --gold: #ffd371;
+    --gold-foreground: #241800;
+    --border: #2a2418;
+    --input: #2e2820;
+    --ring: #efae1d;
+    --chart-1: #efae1d;
+    --chart-2: #ffd371;
+    --chart-3: #e19302;
+    --chart-4: #92301d;
+    --chart-5: #cfba04;
+    --sidebar: #000000;
+    --sidebar-foreground: #d9cfbb;
+    --sidebar-primary: #efae1d;
+    --sidebar-primary-foreground: #241800;
+    --sidebar-accent: #241f16;
+    --sidebar-accent-foreground: #ffd371;
+    --sidebar-border: #221d15;
+    --sidebar-ring: #efae1d;
 }
 
 @layer base {
@@ -152,19 +162,35 @@
 
     body {
         @apply bg-background text-foreground;
+        /*
+         * Subtle aurora glow layered over the base color, so any gaps around
+         * the inset shell (and full-bleed pages) feel alive rather than flat.
+         */
+        background-image:
+            radial-gradient(
+                42rem 32rem at 100% 0%,
+                color-mix(in oklch, var(--primary) 14%, transparent),
+                transparent 70%
+            ),
+            radial-gradient(
+                38rem 30rem at 0% 100%,
+                color-mix(in oklch, var(--gold) 10%, transparent),
+                transparent 70%
+            );
+        background-attachment: fixed;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
     }
 
     /* Selection uses the brand color. */
     ::selection {
-        background-color: color-mix(in oklch, var(--primary) 22%, transparent);
+        background-color: color-mix(in oklch, var(--primary) 26%, transparent);
     }
 
     /* Slim, themed scrollbars. */
     * {
         scrollbar-width: thin;
-        scrollbar-color: color-mix(in oklch, var(--foreground) 22%, transparent)
+        scrollbar-color: color-mix(in oklch, var(--primary) 40%, transparent)
             transparent;
     }
 
@@ -174,14 +200,14 @@
     }
 
     *::-webkit-scrollbar-thumb {
-        background-color: color-mix(in oklch, var(--foreground) 20%, transparent);
+        background-color: color-mix(in oklch, var(--primary) 38%, transparent);
         border-radius: 9999px;
         border: 2px solid transparent;
         background-clip: content-box;
     }
 
     *::-webkit-scrollbar-thumb:hover {
-        background-color: color-mix(in oklch, var(--foreground) 32%, transparent);
+        background-color: color-mix(in oklch, var(--primary) 55%, transparent);
         background-clip: content-box;
     }
 
@@ -204,5 +230,30 @@
     .bg-gold {
         background-color: var(--gold);
         color: var(--gold-foreground);
+    }
+
+    /* Brand gradient text for hero titles / logos — a metallic gold sheen. */
+    .text-gradient {
+        background-image: linear-gradient(
+            120deg,
+            var(--primary),
+            color-mix(in oklch, var(--gold) 65%, white) 55%,
+            var(--primary)
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    /* Soft brand glow — great on primary CTAs and active panels. */
+    .glow-primary {
+        box-shadow: var(--shadow-glow);
+    }
+
+    /* Frosted glass surface for auth cards / overlays. */
+    .glass {
+        background-color: color-mix(in oklch, var(--card) 78%, transparent);
+        backdrop-filter: blur(14px) saturate(1.4);
+        -webkit-backdrop-filter: blur(14px) saturate(1.4);
     }
 }

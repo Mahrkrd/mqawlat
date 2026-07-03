@@ -1,14 +1,4 @@
 import { Head, router } from '@inertiajs/react';
-import { useTranslation } from 'react-i18next';
-import { StatCard } from '@/components/stat-card';
-import { PageHeader } from '@/components/page-header';
-import { DateRangePicker } from '@/components/date-range-picker';
-import {
-    useAutoApplyFilters,
-    useHasActiveFilterParams,
-} from '@/hooks/use-auto-apply-filters';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     FileText,
     Wallet,
@@ -17,6 +7,16 @@ import {
     ArrowUpCircle,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { DateRangePicker } from '@/components/date-range-picker';
+import { PageHeader } from '@/components/page-header';
+import { StatCard } from '@/components/stat-card';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    useAutoApplyFilters,
+    useHasActiveFilterParams,
+} from '@/hooks/use-auto-apply-filters';
 
 interface ReportData {
     totalInvoices: number;
@@ -98,25 +98,25 @@ export default function Reports({ report, filters }: ReportProps) {
                                 />
                                 <StatCard
                                     title={t('reports.invoiceValue')}
-                                    value={data.totalInvoiceValue.toLocaleString()}
+                                    value={data.totalInvoiceValue}
                                     icon={Wallet}
                                     tone="gold"
                                 />
                                 <StatCard
                                     title={t('reports.totalExpenses')}
-                                    value={data.totalExpenses.toLocaleString()}
+                                    value={data.totalExpenses}
                                     icon={Receipt}
                                     tone="red"
                                 />
                                 <StatCard
                                     title={t('reports.totalDeposits')}
-                                    value={data.totalDeposits.toLocaleString()}
+                                    value={data.totalDeposits}
                                     icon={ArrowDownCircle}
                                     tone="green"
                                 />
                                 <StatCard
                                     title={t('reports.totalWithdrawals')}
-                                    value={data.totalWithdrawals.toLocaleString()}
+                                    value={data.totalWithdrawals}
                                     icon={ArrowUpCircle}
                                     tone="red"
                                 />

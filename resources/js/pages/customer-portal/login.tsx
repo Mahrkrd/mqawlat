@@ -1,4 +1,5 @@
 import { useForm, Head } from '@inertiajs/react';
+import { LogIn } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,9 +28,9 @@ export default function CustomerLogin() {
     return (
         <>
             <Head title={`${t('customerPortal.title')} - ${t('auth.loginTitle')}`} />
-            <Card className="w-full max-w-md">
-                <CardHeader className="text-center">
-                    <CardTitle className="text-2xl">
+            <Card className="glass w-full max-w-md border-border/60 shadow-[var(--shadow-elevated)]">
+                <CardHeader className="space-y-1 text-center">
+                    <CardTitle className="text-2xl font-bold tracking-tight">
                         {t('customerPortal.title')}
                     </CardTitle>
                     <CardDescription>
@@ -37,7 +38,7 @@ export default function CustomerLogin() {
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <form onSubmit={handleSubmit} className="space-y-4">
+                    <form onSubmit={handleSubmit} className="space-y-5">
                         <div className="space-y-2">
                             <Label htmlFor="login_email">
                                 {t('auth.email')}
@@ -67,9 +68,11 @@ export default function CustomerLogin() {
                         </div>
                         <Button
                             type="submit"
+                            size="lg"
                             className="w-full"
                             disabled={processing}
                         >
+                            <LogIn className="size-4" />
                             {t('auth.loginTitle')}
                         </Button>
                     </form>

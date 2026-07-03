@@ -1,5 +1,11 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { Plus, Pencil, Trash2, Search, Download } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { DateRangePicker } from '@/components/date-range-picker';
+import { PageHeader } from '@/components/page-header';
+import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -17,18 +23,13 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Pagination } from '@/components/pagination';
-import { PageHeader } from '@/components/page-header';
-import { ConfirmDialog } from '@/components/confirm-dialog';
-import { DateRangePicker } from '@/components/date-range-picker';
 import {
     useAutoApplyFilters,
     useHasActiveFilterParams,
 } from '@/hooks/use-auto-apply-filters';
+import { useNumerals } from '@/hooks/use-numerals';
 import { formatDate } from '@/lib/date';
 import { getTransactionTypeLabel } from '@/lib/transaction-types';
-import { useState } from 'react';
-import { Plus, Pencil, Trash2, Search, Download } from 'lucide-react';
 import type {
     PaginatedData,
     Transaction,
@@ -59,6 +60,7 @@ export default function TransactionsIndex({
     filters,
 }: Props) {
     const { t } = useTranslation();
+    const { fmt } = useNumerals();
     const [search, setSearch] = useState(filters.search || '');
     const [typeId, setTypeId] = useState(filters.type_id || '');
     const [currencyId, setCurrencyId] = useState(filters.currency_id || '');
@@ -257,7 +259,7 @@ export default function TransactionsIndex({
                                         {txn.customer?.name || '-'}
                                     </TableCell>
                                     <TableCell>
-                                        {Number(txn.amount).toLocaleString()}
+                                        {fmt(txn.amount)}
                                     </TableCell>
                                     <TableCell>
                                         {txn.currency?.name || '-'}

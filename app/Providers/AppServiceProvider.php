@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -32,6 +33,12 @@ class AppServiceProvider extends ServiceProvider
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);
+
+        // Keep relation keys (e.g. "transactionType") camelCase in
+        // toArray()/toJson() output, matching the camelCase relation method
+        // names the frontend TypeScript types expect — Eloquent otherwise
+        // snake_cases them ("transaction_type"), silently breaking lookups.
+        Model::$snakeAttributes = false;
 
         DB::prohibitDestructiveCommands(
             app()->isProduction(),

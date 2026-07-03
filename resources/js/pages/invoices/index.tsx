@@ -1,5 +1,11 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { Plus, Eye, Pencil, Trash2, Printer, Search } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { PageHeader } from '@/components/page-header';
+import { Pagination } from '@/components/pagination';
+import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -17,17 +23,12 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Pagination } from '@/components/pagination';
-import { PageHeader } from '@/components/page-header';
-import { StatusBadge } from '@/components/status-badge';
-import { ConfirmDialog } from '@/components/confirm-dialog';
 import {
     useAutoApplyFilters,
     useHasActiveFilterParams,
 } from '@/hooks/use-auto-apply-filters';
+import { useNumerals } from '@/hooks/use-numerals';
 import { formatDate } from '@/lib/date';
-import { useState } from 'react';
-import { Plus, Eye, Pencil, Trash2, Printer, Search } from 'lucide-react';
 import type { PaginatedData, Invoice } from '@/types/models';
 
 interface Props {
@@ -37,6 +38,7 @@ interface Props {
 
 export default function InvoicesIndex({ invoices, filters }: Props) {
     const { t } = useTranslation();
+    const { fmt } = useNumerals();
     const [search, setSearch] = useState(filters.search || '');
     const [status, setStatus] = useState(filters.status || '');
     const [deleteId, setDeleteId] = useState<number | null>(null);
@@ -151,9 +153,7 @@ export default function InvoicesIndex({ invoices, filters }: Props) {
                                         {inv.customer?.name || '-'}
                                     </TableCell>
                                     <TableCell>
-                                        {Number(
-                                            inv.total_price,
-                                        ).toLocaleString()}
+                                        {fmt(inv.total_price)}
                                     </TableCell>
                                     <TableCell>
                                         {inv.currency?.name || '-'}

@@ -1,9 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
+import { ArrowRight, Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { formatDate } from '@/lib/date';
-import { isRtlLanguage } from '@/lib/i18n';
+import { Pagination } from '@/components/pagination';
+import { StatusBadge } from '@/components/status-badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
     Table,
     TableBody,
@@ -12,18 +13,18 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Button } from '@/components/ui/button';
-import { StatusBadge } from '@/components/status-badge';
-import { Pagination } from '@/components/pagination';
-import { StatCard } from '@/components/stat-card';
-import { ArrowRight, Pencil } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useNumerals } from '@/hooks/use-numerals';
+import { formatDate } from '@/lib/date';
+import { isRtlLanguage } from '@/lib/i18n';
+import { getTransactionTypeLabel } from '@/lib/transaction-types';
+import type { Customer } from '@/types/auth';
 import type {
     PaginatedData,
     Invoice,
     Expense,
     Transaction,
 } from '@/types/models';
-import type { Customer } from '@/types/auth';
 
 interface Props {
     customer: Customer;
@@ -50,6 +51,8 @@ export default function CustomerShow({
     balances,
 }: Props) {
     const { t, i18n } = useTranslation();
+    const { fmt } = useNumerals();
+
     return (
         <>
             <Head title={customer.name} />
@@ -90,13 +93,13 @@ export default function CustomerShow({
                                 <div className="flex justify-between">
                                     <span>{t('customers.deposits')}:</span>
                                     <span className="text-green-600">
-                                        {data.deposits.toLocaleString()}
+                                        {fmt(data.deposits)}
                                     </span>
                                 </div>
                                 <div className="flex justify-between">
                                     <span>{t('customers.withdrawals')}:</span>
                                     <span className="text-red-600">
-                                        {data.withdrawals.toLocaleString()}
+                                        {fmt(data.withdrawals)}
                                     </span>
                                 </div>
                                 <div className="flex justify-between">
@@ -104,22 +107,32 @@ export default function CustomerShow({
                                         {t('customers.totalExpenses')}:
                                     </span>
                                     <span className="text-orange-600">
-                                        {Number(
-                                            data.expenses,
-                                        ).toLocaleString()}
+                                        {fmt(data.expenses)}
                                     </span>
                                 </div>
                                 <div className="flex justify-between">
                                     <span>
                                         {t('customers.totalInvoices')}:
                                     </span>
-                                    <span>
-                                        {data.invoices.toLocaleString()}
-                                    </span>
+                                    <span>{fmt(data.invoices)}</span>
                                 </div>
                                 <div className="flex justify-between border-t pt-1 font-bold">
                                     <span>{t('customers.balance')}:</span>
-                                    <span>{data.balance.toLocaleString()}</span>
+                                    <span>
+                                        {fmt(Math.max(0, data.balance))}
+                                    </span>
+                                </div>
+                                <div
+                                    className={`flex justify-between font-bold ${data.balance < 0 ? 'text-destructive' : 'text-muted-foreground'}`}
+                                >
+                                    <span>{t('customers.debt')}:</span>
+                                    <span>
+                                        {fmt(
+                                            data.balance < 0
+                                                ? -data.balance
+                                                : 0,
+                                        )}
+                                    </span>
                                 </div>
                             </CardContent>
                         </Card>
@@ -158,9 +171,7 @@ export default function CustomerShow({
                                         <TableCell>{inv.ref}</TableCell>
                                         <TableCell>{formatDate(inv.date)}</TableCell>
                                         <TableCell>
-                                            {Number(
-                                                inv.total_price,
-                                            ).toLocaleString()}
+                                            {fmt(inv.total_price)}
                                         </TableCell>
                                         <TableCell>
                                             {inv.currency?.name}
@@ -211,9 +222,7 @@ export default function CustomerShow({
                                             {exp.category?.name}
                                         </TableCell>
                                         <TableCell>
-                                            {Number(
-                                                exp.amount,
-                                            ).toLocaleString()}
+                                            {fmt(exp.amount)}
                                         </TableCell>
                                         <TableCell>
                                             {exp.currency?.name}
@@ -242,12 +251,13 @@ export default function CustomerShow({
                                     <TableRow key={trx.id}>
                                         <TableCell>{trx.ref}</TableCell>
                                         <TableCell>
-                                            {trx.transactionType?.name}
+                                            {getTransactionTypeLabel(
+                                                trx.transactionType,
+                                                t,
+                                            )}
                                         </TableCell>
                                         <TableCell>
-                                            {Number(
-                                                trx.amount,
-                                            ).toLocaleString()}
+                                            {fmt(trx.amount)}
                                         </TableCell>
                                         <TableCell>
                                             {trx.currency?.name}
