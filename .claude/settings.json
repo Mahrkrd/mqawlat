@@ -13,7 +13,12 @@
       "Bash(node /tmp/pw-debug/repro.js)",
       "Bash(cp /tmp/pw-debug/repro.js ./__pw_repro.cjs)",
       "Bash(node ./__pw_repro.cjs)",
-      "Bash(node -e ' *)"
+      "Bash(node -e ' *)",
+      "PowerShell(cd \"c:\\\\Users\\\\4MB\\\\Herd\\\\gomerksystem\"; php -r \"require 'vendor/autoload.php'; \\\\$app=require 'bootstrap/app.php'; \\\\$app->make\\(Illuminate\\\\Contracts\\\\Console\\\\Kernel::class\\)->bootstrap\\(\\); \\\\$u=App\\\\Models\\\\User::first\\(\\); echo 'name='.\\\\$u->name.' email='.\\\\$u->email;\" 2>&1)",
+      "Read(//c/Users/4MB/Herd/gomerksystem/database/seeders/**)",
+      "Bash(ls tests *)",
+      "Bash(ls phpunit.xml*)",
+      "Bash(ls tests/Feature/*.php)"
     ]
   }
 }

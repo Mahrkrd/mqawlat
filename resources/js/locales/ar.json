@@ -278,6 +278,7 @@
     "expenseCategories": {
         "title": "فئات المصروفات",
         "placeholder": "اسم الفئة الجديدة...",
+        "nameRequired": "الرجاء إدخال اسم الفئة",
         "delete": "حذف الفئة",
         "deleteConfirm": "هل أنت متأكد من حذف هذه الفئة؟ لا يمكن التراجع عن هذا الإجراء.",
         "noCategories": "لا توجد فئات"
@@ -316,6 +317,7 @@
         "userCreated": "تم إضافة المستخدم بنجاح",
         "userUpdated": "تم تحديث المستخدم بنجاح",
         "userDeleted": "تم حذف المستخدم بنجاح",
+        "cannotDeleteSelf": "لا يمكنك حذف حسابك الخاص",
         "settingsUpdated": "تم تحديث الإعدادات بنجاح"
     }
 }

@@ -1,8 +1,10 @@
 import { usePage } from '@inertiajs/react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import type { Auth } from '@/types/auth';
 
 export default function AppLogo() {
-    const { clientSettings } = usePage<{
+    const { clientSettings, auth } = usePage<{
+        auth: Auth;
         clientSettings?: {
             system_name: string | null;
             system_icon: string | null;
@@ -24,7 +26,7 @@ export default function AppLogo() {
             </div>
             <div className="mr-1 grid flex-1 text-right text-sm">
                 <span className="mb-0.5 truncate leading-tight font-semibold">
-                    {clientSettings?.system_name || 'Dilwar'}
+                    {clientSettings?.system_name || auth?.user?.name || 'System'}
                 </span>
             </div>
         </>

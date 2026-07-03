@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,6 +26,8 @@ interface Props {
 
 export default function UsersIndex({ users }: Props) {
     const { t, i18n } = useTranslation();
+    const { auth } = usePage().props;
+    const currentUserId = auth.user?.id;
     const [deleteId, setDeleteId] = useState<number | null>(null);
 
     useFlashToast();
@@ -120,15 +122,17 @@ export default function UsersIndex({ users }: Props) {
                                                     <Pencil className="h-4 w-4" />
                                                 </Link>
                                             </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                onClick={() =>
-                                                    setDeleteId(user.id)
-                                                }
-                                            >
-                                                <Trash2 className="h-4 w-4 text-destructive" />
-                                            </Button>
+                                            {user.id !== currentUserId && (
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    onClick={() =>
+                                                        setDeleteId(user.id)
+                                                    }
+                                                >
+                                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                                </Button>
+                                            )}
                                         </div>
                                     </TableCell>
                                 </TableRow>

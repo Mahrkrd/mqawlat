@@ -79,6 +79,11 @@ class UserController extends Controller
     public function destroy(User $user)
     {
         abort_unless($user->client_id === Auth::user()->client_id, 403);
+
+        if ($user->id === Auth::id()) {
+            return redirect()->route('users.index')->with('error', 'flash.cannotDeleteSelf');
+        }
+
         $user->delete();
         return redirect()->route('users.index')->with('success', 'flash.userDeleted');
     }

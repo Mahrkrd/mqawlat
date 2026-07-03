@@ -1,4 +1,4 @@
-import { Head, useForm, router } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { Plus, Pencil, Trash2, Check, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -30,17 +30,35 @@ export default function ExpenseCategoriesIndex({ categories }: Props) {
     const [deleteId, setDeleteId] = useState<number | null>(null);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [editName, setEditName] = useState('');
+    const [createError, setCreateError] = useState<string | undefined>();
+    const [creating, setCreating] = useState(false);
 
     useFlashToast();
 
-    const createForm = useForm({ name: '' });
-
-    function handleCreate(e: React.FormEvent) {
+    function handleCreate(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        createForm.post('/expense-categories', {
-            preserveScroll: true,
-            onSuccess: () => createForm.reset(),
-        });
+        // Read straight from the DOM so the typed value is always captured,
+        // independent of any React state binding.
+        const form = e.currentTarget;
+        const name = String(new FormData(form).get('name') ?? '').trim();
+
+        if (!name) {
+            setCreateError(t('expenseCategories.nameRequired'));
+            return;
+        }
+
+        setCreateError(undefined);
+        router.post(
+            '/expense-categories',
+            { name },
+            {
+                preserveScroll: true,
+                onStart: () => setCreating(true),
+                onFinish: () => setCreating(false),
+                onSuccess: () => form.reset(),
+                onError: (errors) => setCreateError(errors.name),
+            },
+        );
     }
 
     function handleStartEdit(category: ExpenseCategory) {
@@ -92,18 +110,16 @@ export default function ExpenseCategoriesIndex({ categories }: Props) {
                     className="flex max-w-md flex-col gap-2 sm:flex-row"
                 >
                     <Input
+                        name="name"
                         placeholder={t('expenseCategories.placeholder')}
-                        value={createForm.data.name}
-                        onChange={(e) =>
-                            createForm.setData('name', e.target.value)
-                        }
+                        autoFocus
                     />
-                    <Button type="submit" disabled={createForm.processing}>
+                    <Button type="submit" disabled={creating}>
                         <Plus className="me-2 h-4 w-4" />
                         {t('common.add')}
                     </Button>
                 </form>
-                <InputError message={createForm.errors.name} />
+                <InputError message={createError} />
 
                 <Table>
                     <TableHeader>

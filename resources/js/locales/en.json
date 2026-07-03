@@ -278,6 +278,7 @@
     "expenseCategories": {
         "title": "Expense categories",
         "placeholder": "New category name...",
+        "nameRequired": "Please enter a category name",
         "delete": "Delete category",
         "deleteConfirm": "Are you sure you want to delete this category? This action cannot be undone.",
         "noCategories": "No categories"
@@ -316,6 +317,7 @@
         "userCreated": "User added successfully",
         "userUpdated": "User updated successfully",
         "userDeleted": "User deleted successfully",
+        "cannotDeleteSelf": "You cannot delete your own account",
         "settingsUpdated": "Settings updated successfully"
     }
 }
