@@ -1,4 +1,4 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,24 +10,20 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Pagination } from '@/components/pagination';
 import { PageHeader } from '@/components/page-header';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Toaster } from '@/components/ui/sonner';
 import { useFlashToast } from '@/hooks/use-flash-toast';
 import { useState } from 'react';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
-import type { PaginatedData } from '@/types/models';
+import { Plus, Trash2 } from 'lucide-react';
 import type { User } from '@/types/auth';
 
 interface Props {
-    users: PaginatedData<User>;
+    users: User[];
 }
 
 export default function UsersIndex({ users }: Props) {
     const { t, i18n } = useTranslation();
-    const { auth } = usePage().props;
-    const currentUserId = auth.user?.id;
     const [deleteId, setDeleteId] = useState<number | null>(null);
 
     useFlashToast();
@@ -68,7 +64,7 @@ export default function UsersIndex({ users }: Props) {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {users.data.length === 0 ? (
+                        {users.length === 0 ? (
                             <TableRow>
                                 <TableCell
                                     colSpan={5}
@@ -78,7 +74,7 @@ export default function UsersIndex({ users }: Props) {
                                 </TableCell>
                             </TableRow>
                         ) : (
-                            users.data.map((user) => (
+                            users.map((user) => (
                                 <TableRow key={user.id}>
                                     <TableCell>
                                         <div className="flex items-center gap-2">
@@ -110,38 +106,21 @@ export default function UsersIndex({ users }: Props) {
                                         ).toLocaleDateString(dateLocale)}
                                     </TableCell>
                                     <TableCell>
-                                        <div className="flex gap-1">
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                asChild
-                                            >
-                                                <Link
-                                                    href={`/users/${user.id}/edit`}
-                                                >
-                                                    <Pencil className="h-4 w-4" />
-                                                </Link>
-                                            </Button>
-                                            {user.id !== currentUserId && (
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    onClick={() =>
-                                                        setDeleteId(user.id)
-                                                    }
-                                                >
-                                                    <Trash2 className="h-4 w-4 text-destructive" />
-                                                </Button>
-                                            )}
-                                        </div>
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            onClick={() =>
+                                                setDeleteId(user.id)
+                                            }
+                                        >
+                                            <Trash2 className="h-4 w-4 text-destructive" />
+                                        </Button>
                                     </TableCell>
                                 </TableRow>
                             ))
                         )}
                     </TableBody>
                 </Table>
-
-                <Pagination links={users.links} />
 
                 <ConfirmDialog
                     open={deleteId !== null}

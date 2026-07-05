@@ -1,8 +1,9 @@
 import { Link, usePage } from '@inertiajs/react';
-import { useTranslation } from 'react-i18next';
 import { LogOut } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/sonner';
+import { useAutoRefresh } from '@/hooks/use-auto-refresh';
 import { useFlashToast } from '@/hooks/use-flash-toast';
 import { useSyncLocale } from '@/hooks/use-sync-locale';
 
@@ -18,6 +19,7 @@ export default function CustomerPortalLayout({
 
     useSyncLocale();
     useFlashToast();
+    useAutoRefresh();
 
     return (
         <div className="min-h-screen bg-background">

@@ -20,7 +20,7 @@ class CustomerPortalController extends Controller
         $expenses = $customer->expenses()->with(['category', 'currency'])->latest()->paginate(10, ['*'], 'expenses_page');
         $transactions = $customer->transactions()->with(['transactionType', 'currency'])->latest()->paginate(10, ['*'], 'transactions_page');
 
-        $currencies = Currency::all();
+        $currencies = Currency::where('client_id', $customer->client_id)->get();
         $balances = [];
         foreach ($currencies as $currency) {
             $deposits = $customer->transactions()->whereHas('transactionType', fn($q) => $q->where('operation', '+'))->where('currency_id', $currency->id)->sum('amount');

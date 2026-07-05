@@ -16,6 +16,12 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
     {
+        // Super Admin owns no workspace and sees no business data — send it
+        // straight to the account-management page.
+        if (Auth::user()->isSuperAdmin()) {
+            return redirect()->route('users.index');
+        }
+
         $clientId = Auth::user()->client_id;
 
         // Default date range: from first expense's created_at to today
@@ -32,7 +38,13 @@ class DashboardController extends Controller
         // window would report the wrong "owed" figure.
         $debtByCurrency = $this->outstandingDebtByCurrency($clientId);
 
-        $currencies = Currency::all();
+        $currencies = Currency::where('client_id', $clientId)->get();
+
+        // Transaction type ids are per-workspace, so resolve deposit/withdrawal
+        // types by their operation rather than assuming fixed ids.
+        $depositTypeIds = TransactionType::where('client_id', $clientId)->where('operation', '+')->pluck('id');
+        $withdrawalTypeIds = TransactionType::where('client_id', $clientId)->where('operation', '-')->pluck('id');
+
         $currencyStats = [];
 
         foreach ($currencies as $currency) {
@@ -44,7 +56,7 @@ class DashboardController extends Controller
 
             $withdrawalTotal = (float) Transaction::where('client_id', $clientId)
                 ->where('currency_id', $currency->id)
-                ->where('transaction_type_id', 2)
+                ->whereIn('transaction_type_id', $withdrawalTypeIds)
                 ->whereBetween('created_at', [$fromStart, $toEnd])
                 ->sum('amount');
 
@@ -53,7 +65,7 @@ class DashboardController extends Controller
             // Paid = Deposits (by created_at)
             $paid = (float) Transaction::where('client_id', $clientId)
                 ->where('currency_id', $currency->id)
-                ->where('transaction_type_id', 1)
+                ->whereIn('transaction_type_id', $depositTypeIds)
                 ->whereBetween('created_at', [$fromStart, $toEnd])
                 ->sum('amount');
 
@@ -95,7 +107,7 @@ class DashboardController extends Controller
         };
 
         // Map transaction type id => operation ('+' deposit / '-' withdrawal).
-        $operations = TransactionType::pluck('operation', 'id');
+        $operations = TransactionType::where('client_id', $clientId)->pluck('operation', 'id');
 
         Transaction::query()
             ->where('client_id', $clientId)

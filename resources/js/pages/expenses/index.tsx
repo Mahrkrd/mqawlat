@@ -28,8 +28,9 @@ import {
     useHasActiveFilterParams,
 } from '@/hooks/use-auto-apply-filters';
 import { useNumerals } from '@/hooks/use-numerals';
-import { formatDate } from '@/lib/date';
+import { usePermissions } from '@/hooks/use-permissions';
 import { getCurrencyLabel } from '@/lib/currency';
+import { formatDate } from '@/lib/date';
 import type {
     PaginatedData,
     Expense,
@@ -61,6 +62,7 @@ export default function ExpensesIndex({
 }: Props) {
     const { t } = useTranslation();
     const { fmt } = useNumerals();
+    const { canWrite } = usePermissions();
     const [search, setSearch] = useState(filters.search || '');
     const [categoryId, setCategoryId] = useState(filters.category_id || '');
     const [currencyId, setCurrencyId] = useState(filters.currency_id || '');
@@ -129,12 +131,14 @@ export default function ExpensesIndex({
                                 <Download className="me-2 h-4 w-4" />
                                 {t('common.exportExcel')}
                             </Button>
-                            <Button asChild>
-                                <Link href="/expenses/create">
-                                    <Plus className="me-2 h-4 w-4" />
-                                    {t('expenses.add')}
-                                </Link>
-                            </Button>
+                            {canWrite && (
+                                <Button asChild>
+                                    <Link href="/expenses/create">
+                                        <Plus className="me-2 h-4 w-4" />
+                                        {t('expenses.add')}
+                                    </Link>
+                                </Button>
+                            )}
                         </>
                     }
                 />
@@ -290,28 +294,30 @@ export default function ExpensesIndex({
                                     </TableCell>
                                     <TableCell>{expense.note || '-'}</TableCell>
                                     <TableCell>
-                                        <div className="flex gap-1">
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                asChild
-                                            >
-                                                <Link
-                                                    href={`/expenses/${expense.id}/edit`}
+                                        {canWrite && (
+                                            <div className="flex gap-1">
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    asChild
                                                 >
-                                                    <Pencil className="h-4 w-4" />
-                                                </Link>
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                onClick={() =>
-                                                    setDeleteId(expense.id)
-                                                }
-                                            >
-                                                <Trash2 className="h-4 w-4 text-destructive" />
-                                            </Button>
-                                        </div>
+                                                    <Link
+                                                        href={`/expenses/${expense.id}/edit`}
+                                                    >
+                                                        <Pencil className="h-4 w-4" />
+                                                    </Link>
+                                                </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    onClick={() =>
+                                                        setDeleteId(expense.id)
+                                                    }
+                                                >
+                                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                                </Button>
+                                            </div>
+                                        )}
                                     </TableCell>
                                 </TableRow>
                             ))

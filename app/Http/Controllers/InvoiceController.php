@@ -51,7 +51,7 @@ class InvoiceController extends Controller
         $clientId = Auth::user()->client_id;
         return Inertia::render('invoices/create', [
             'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
-            'currencies' => Currency::all(),
+            'currencies' => Currency::where('client_id', $clientId)->get(),
         ]);
     }
 
@@ -84,7 +84,7 @@ class InvoiceController extends Controller
         return Inertia::render('invoices/edit', [
             'invoice' => $invoice->load('customer', 'currency'),
             'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
-            'currencies' => Currency::all(),
+            'currencies' => Currency::where('client_id', $clientId)->get(),
         ]);
     }
 

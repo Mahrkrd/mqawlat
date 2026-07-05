@@ -20,6 +20,7 @@ import {
     useHasActiveFilterParams,
 } from '@/hooks/use-auto-apply-filters';
 import { useNumerals } from '@/hooks/use-numerals';
+import { usePermissions } from '@/hooks/use-permissions';
 import type { Customer } from '@/types/auth';
 import type { PaginatedData } from '@/types/models';
 
@@ -35,6 +36,7 @@ interface Props {
 export default function CustomersIndex({ customers, filters }: Props) {
     const { t } = useTranslation();
     const { fmt } = useNumerals();
+    const { canWrite } = usePermissions();
     const [search, setSearch] = useState(filters.search || '');
     const [deleteId, setDeleteId] = useState<number | null>(null);
     const hasActiveFilters = useHasActiveFilterParams(['search']);
@@ -68,12 +70,14 @@ export default function CustomersIndex({ customers, filters }: Props) {
                 <PageHeader
                     title={t('customers.title')}
                     actions={
-                        <Button asChild>
-                            <Link href="/customers/create">
-                                <Plus className="me-2 h-4 w-4" />
-                                {t('customers.add')}
-                            </Link>
-                        </Button>
+                        canWrite ? (
+                            <Button asChild>
+                                <Link href="/customers/create">
+                                    <Plus className="me-2 h-4 w-4" />
+                                    {t('customers.add')}
+                                </Link>
+                            </Button>
+                        ) : undefined
                     }
                 />
 
@@ -177,26 +181,32 @@ export default function CustomersIndex({ customers, filters }: Props) {
                                                     <Eye className="h-4 w-4" />
                                                 </Link>
                                             </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                asChild
-                                            >
-                                                <Link
-                                                    href={`/customers/${customer.id}/edit`}
-                                                >
-                                                    <Pencil className="h-4 w-4" />
-                                                </Link>
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                onClick={() =>
-                                                    setDeleteId(customer.id)
-                                                }
-                                            >
-                                                <Trash2 className="h-4 w-4 text-destructive" />
-                                            </Button>
+                                            {canWrite && (
+                                                <>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        asChild
+                                                    >
+                                                        <Link
+                                                            href={`/customers/${customer.id}/edit`}
+                                                        >
+                                                            <Pencil className="h-4 w-4" />
+                                                        </Link>
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        onClick={() =>
+                                                            setDeleteId(
+                                                                customer.id,
+                                                            )
+                                                        }
+                                                    >
+                                                        <Trash2 className="h-4 w-4 text-destructive" />
+                                                    </Button>
+                                                </>
+                                            )}
                                         </div>
                                     </TableCell>
                                 </TableRow>

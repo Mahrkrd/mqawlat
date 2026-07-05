@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import type { Currency } from '@/types/models';
 
 export function getCurrencyLabel(
-    currency: Currency | undefined,
+    currency: Pick<Currency, 'name'> | undefined | null,
     t: TFunction,
 ): string {
     if (!currency) {

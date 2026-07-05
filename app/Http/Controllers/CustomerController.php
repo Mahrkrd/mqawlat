@@ -50,7 +50,7 @@ class CustomerController extends Controller
             return [];
         }
 
-        $currencyNames = Currency::pluck('name', 'id');
+        $currencyNames = Currency::where('client_id', Auth::user()->client_id)->pluck('name', 'id');
         $result = [];
 
         $add = function (int $cid, ?int $currencyId, float $delta) use (&$result, $currencyNames) {
@@ -128,7 +128,7 @@ class CustomerController extends Controller
         $expenses = $customer->expenses()->with(['category', 'currency'])->latest()->paginate(10, ['*'], 'expenses_page');
         $transactions = $customer->transactions()->with(['transactionType', 'currency'])->latest()->paginate(10, ['*'], 'transactions_page');
 
-        $currencies = Currency::all();
+        $currencies = Currency::where('client_id', Auth::user()->client_id)->get();
         $balances = [];
         foreach ($currencies as $currency) {
             $deposits = $customer->transactions()->whereHas('transactionType', fn($q) => $q->where('operation', '+'))->where('currency_id', $currency->id)->sum('amount');

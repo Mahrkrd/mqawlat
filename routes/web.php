@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
@@ -11,37 +12,81 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\CustomerPortalController;
 use Illuminate\Support\Facades\Route;
 
-// Admin portal (authenticated users via Fortify)
+// Admin portal (authenticated staff via Fortify, `web` guard).
+//
+// Access is split into three role tiers:
+//   WRITE (role:admin|user)             — create/update/delete of business data; Super Admin blocked.
+//   READ  (role:super_admin|admin|user) — Super Admin is read-only, so it may only reach
+//                                         GET/index/show + read-only exports & prints.
+//   USERS (role:super_admin)            — staff/admin account management; only the Super Admin.
+//
+// The WRITE group is declared before READ on purpose: because a resource is split
+// across two groups, the static `create` / `{model}/edit` routes must be registered
+// *before* the `{model}` show wildcard — otherwise `/customers/create` would be
+// captured by `customers/{customer}` and fail as an unknown model.
 Route::middleware(['auth', 'verified'])->group(function () {
+
+    // ---------------------------------------------------------------------
+    // WRITE — Admin + user only (Super Admin is read-only → 403 here)
+    // ---------------------------------------------------------------------
+    Route::middleware('role:admin|user')->group(function () {
+        Route::resource('customers', CustomerController::class)->except(['index', 'show']);
+
+        Route::resource('invoices', InvoiceController::class)->except(['index', 'show']);
+
+        Route::resource('expenses', ExpenseController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
+
+        Route::resource('expense-categories', ExpenseCategoryController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
+
+        Route::resource('transactions', TransactionController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
+
+        Route::resource('currencies', CurrencyController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
+
+        Route::post('settings', [SettingsController::class, 'update'])->name('settings.update');
+    });
+
+    // Landing page. Reachable by every role, but the Super Admin (which owns no
+    // business data) is redirected to the Users page inside the controller.
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::resource('customers', CustomerController::class);
+    // ---------------------------------------------------------------------
+    // READ — business data, viewable by Admin + user only. The Super Admin has
+    // no workspace and sees no business data at all (403 here).
+    // ---------------------------------------------------------------------
+    Route::middleware('role:admin|user')->group(function () {
+        Route::resource('customers', CustomerController::class)->only(['index', 'show']);
 
-    Route::resource('invoices', InvoiceController::class);
-    Route::get('invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
-    Route::get('invoices/{invoice}/transaction-print', [InvoiceController::class, 'transactionPrint'])->name('invoices.transaction-print');
+        Route::get('invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
+        Route::get('invoices/{invoice}/transaction-print', [InvoiceController::class, 'transactionPrint'])->name('invoices.transaction-print');
+        Route::resource('invoices', InvoiceController::class)->only(['index', 'show']);
 
-    Route::get('expenses/export', [ExpenseController::class, 'export'])->name('expenses.export');
-    Route::resource('expenses', ExpenseController::class)->except(['show']);
+        Route::get('expenses/export', [ExpenseController::class, 'export'])->name('expenses.export');
+        Route::resource('expenses', ExpenseController::class)->only(['index']);
 
-    Route::resource('expense-categories', ExpenseCategoryController::class)->except(['show']);
+        Route::resource('expense-categories', ExpenseCategoryController::class)->only(['index']);
 
-    Route::get('transactions/export', [TransactionController::class, 'export'])->name('transactions.export');
-    Route::resource('transactions', TransactionController::class)->except(['show']);
+        Route::get('transactions/export', [TransactionController::class, 'export'])->name('transactions.export');
+        Route::resource('transactions', TransactionController::class)->only(['index']);
 
-    Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::resource('currencies', CurrencyController::class)->only(['index']);
 
-    Route::get('settings', [SettingsController::class, 'edit'])->name('settings.edit');
-    Route::post('settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
 
-    Route::resource('users', UserController::class)->except(['show']);
-    Route::resource('currencies', CurrencyController::class)->except(['show']);
+        Route::get('settings', [SettingsController::class, 'edit'])->name('settings.edit');
+    });
+
+    // ---------------------------------------------------------------------
+    // USERS (staff/admin account management) — Super Admin only
+    // ---------------------------------------------------------------------
+    Route::middleware('role:super_admin')->group(function () {
+        // Super Admin may list, create and delete staff accounts (no edit).
+        Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'destroy']);
+    });
 });
 
-// Customer portal
+// Customer portal (separate `customer` guard — fully isolated from the admin app).
 Route::prefix('portal')->name('portal.')->group(function () {
     Route::get('login', [CustomerAuthController::class, 'create'])->name('login');
     Route::post('login', [CustomerAuthController::class, 'store'])->name('login.store');

@@ -15,8 +15,9 @@ import {
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useNumerals } from '@/hooks/use-numerals';
-import { formatDate } from '@/lib/date';
+import { usePermissions } from '@/hooks/use-permissions';
 import { getCurrencyLabel } from '@/lib/currency';
+import { formatDate } from '@/lib/date';
 import { isRtlLanguage } from '@/lib/i18n';
 import { getTransactionTypeLabel } from '@/lib/transaction-types';
 import type { Customer } from '@/types/auth';
@@ -53,6 +54,7 @@ export default function CustomerShow({
 }: Props) {
     const { t, i18n } = useTranslation();
     const { fmt } = useNumerals();
+    const { canWrite } = usePermissions();
 
     return (
         <>
@@ -74,12 +76,14 @@ export default function CustomerShow({
                             </p>
                         </div>
                     </div>
-                    <Button asChild className="shrink-0">
-                        <Link href={`/customers/${customer.id}/edit`}>
-                            <Pencil className="me-2 h-4 w-4" />
-                            {t('common.edit')}
-                        </Link>
-                    </Button>
+                    {canWrite && (
+                        <Button asChild className="shrink-0">
+                            <Link href={`/customers/${customer.id}/edit`}>
+                                <Pencil className="me-2 h-4 w-4" />
+                                {t('common.edit')}
+                            </Link>
+                        </Button>
+                    )}
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-3">
@@ -87,7 +91,7 @@ export default function CustomerShow({
                         <Card key={currency}>
                             <CardHeader className="pb-2">
                                 <CardTitle className="text-sm">
-                                    {currency}
+                                    {getCurrencyLabel({ name: currency }, t)}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-1 text-sm">

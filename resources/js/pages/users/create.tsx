@@ -4,13 +4,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { FileUpload } from '@/components/file-upload';
 import InputError from '@/components/input-error';
 import { PageHeader } from '@/components/page-header';
@@ -22,7 +15,7 @@ export default function UserCreate() {
         email: '',
         password: '',
         password_confirmation: '',
-        permission: '',
+        permission: 'admin',
         avatar: null as File | null,
     });
 
@@ -91,28 +84,6 @@ export default function UserCreate() {
                                     <InputError
                                         message={errors.password_confirmation}
                                     />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label>{t('common.role')} *</Label>
-                                    <Select
-                                        value={data.permission}
-                                        onValueChange={(v) =>
-                                            setData('permission', v)
-                                        }
-                                    >
-                                        <SelectTrigger>
-                                            <SelectValue placeholder={t('users.selectRole')} />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="admin">
-                                                {t('users.admin')}
-                                            </SelectItem>
-                                            <SelectItem value="user">
-                                                {t('users.user')}
-                                            </SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    <InputError message={errors.permission} />
                                 </div>
                             </div>
 

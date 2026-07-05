@@ -18,7 +18,7 @@ class ReportController extends Controller
         $from = $request->get('from');
         $to = $request->get('to');
 
-        $currencies = Currency::all();
+        $currencies = Currency::where('client_id', $clientId)->get();
         $report = [];
 
         foreach ($currencies as $currency) {

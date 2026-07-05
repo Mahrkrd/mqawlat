@@ -15,14 +15,16 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useNumerals } from '@/hooks/use-numerals';
-import { formatDate } from '@/lib/date';
+import { usePermissions } from '@/hooks/use-permissions';
 import { getCurrencyLabel } from '@/lib/currency';
+import { formatDate } from '@/lib/date';
 import { FEE_KEYS } from '@/lib/fee-keys';
 import type { Invoice } from '@/types/models';
 
 export default function InvoiceShow({ invoice }: { invoice: Invoice }) {
     const { t, i18n } = useTranslation();
     const { fmt } = useNumerals();
+    const { canWrite } = usePermissions();
     const [showAll, setShowAll] = useState(false);
     const printUrl = `/invoices/${invoice.id}/print?lang=${i18n.language || 'ar'}`;
 
@@ -66,12 +68,14 @@ export default function InvoiceShow({ invoice }: { invoice: Invoice }) {
                                 {t('invoice.downloadPdf')}
                             </a>
                         </Button>
-                        <Button variant="outline" asChild>
-                            <Link href={`/invoices/${invoice.id}/edit`}>
-                                <Pencil className="ml-2 h-4 w-4" />
-                                {t('common.edit')}
-                            </Link>
-                        </Button>
+                        {canWrite && (
+                            <Button variant="outline" asChild>
+                                <Link href={`/invoices/${invoice.id}/edit`}>
+                                    <Pencil className="ml-2 h-4 w-4" />
+                                    {t('common.edit')}
+                                </Link>
+                            </Button>
+                        )}
                     </div>
                 </div>
 

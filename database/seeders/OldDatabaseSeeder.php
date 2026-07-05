@@ -89,6 +89,7 @@ class OldDatabaseSeeder extends Seeder
       $row['category_id'] = $row['cat_id'];
       unset($row['cat_id']);
       $row['currency_id'] = $row['currencies_id'];
+    
       unset($row['currencies_id']);
 
       DB::table('expenses')->insert($row);

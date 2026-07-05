@@ -14,29 +14,20 @@ class SettingsController extends Controller
         $user = Auth::guard('web')->user();
         $client = Client::find($user->client_id);
 
+        // Admin/user staff may edit settings; Super Admin views them read-only.
         return Inertia::render('settings/index', [
             'client' => $client,
-            'isSuperAdmin' => (int) $user->id === 1,
+            'canEdit' => $user->isAdmin(),
         ]);
     }
 
     public function update(UpdateSettingsRequest $request)
     {
+        // The route is restricted to admin|user, so a read-only Super Admin never
+        // reaches this action. Operational staff may edit all client settings.
         $user = Auth::guard('web')->user();
         $client = Client::find($user->client_id);
         $data = $request->validated();
-
-        // Only super admin (user ID 1) can update these fields
-        if ($user->id !== 1) {
-            unset(
-                $data['system_name'],
-                $data['system_icon'],
-                $data['favicon'],
-                $data['email_report_enabled'],
-                $data['email_report_address'],
-                $data['email_report_frequency'],
-            );
-        }
 
         foreach (['system_icon', 'report_header_bg', 'report_stamp', 'favicon'] as $fileField) {
             if ($request->hasFile($fileField)) {

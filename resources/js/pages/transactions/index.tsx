@@ -28,8 +28,9 @@ import {
     useHasActiveFilterParams,
 } from '@/hooks/use-auto-apply-filters';
 import { useNumerals } from '@/hooks/use-numerals';
-import { formatDate } from '@/lib/date';
+import { usePermissions } from '@/hooks/use-permissions';
 import { getCurrencyLabel } from '@/lib/currency';
+import { formatDate } from '@/lib/date';
 import { getTransactionTypeLabel } from '@/lib/transaction-types';
 import type {
     PaginatedData,
@@ -62,6 +63,7 @@ export default function TransactionsIndex({
 }: Props) {
     const { t } = useTranslation();
     const { fmt } = useNumerals();
+    const { canWrite } = usePermissions();
     const [search, setSearch] = useState(filters.search || '');
     const [typeId, setTypeId] = useState(filters.type_id || '');
     const [currencyId, setCurrencyId] = useState(filters.currency_id || '');
@@ -135,12 +137,14 @@ export default function TransactionsIndex({
                                 <Download className="me-2 h-4 w-4" />
                                 {t('common.exportExcel')}
                             </Button>
-                            <Button asChild>
-                                <Link href="/transactions/create">
-                                    <Plus className="me-2 h-4 w-4" />
-                                    {t('transactions.add')}
-                                </Link>
-                            </Button>
+                            {canWrite && (
+                                <Button asChild>
+                                    <Link href="/transactions/create">
+                                        <Plus className="me-2 h-4 w-4" />
+                                        {t('transactions.add')}
+                                    </Link>
+                                </Button>
+                            )}
                         </>
                     }
                 />
@@ -278,28 +282,30 @@ export default function TransactionsIndex({
                                         {formatDate(txn.transaction_date)}
                                     </TableCell>
                                     <TableCell>
-                                        <div className="flex gap-1">
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                asChild
-                                            >
-                                                <Link
-                                                    href={`/transactions/${txn.id}/edit`}
+                                        {canWrite && (
+                                            <div className="flex gap-1">
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    asChild
                                                 >
-                                                    <Pencil className="h-4 w-4" />
-                                                </Link>
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                onClick={() =>
-                                                    setDeleteId(txn.id)
-                                                }
-                                            >
-                                                <Trash2 className="h-4 w-4 text-destructive" />
-                                            </Button>
-                                        </div>
+                                                    <Link
+                                                        href={`/transactions/${txn.id}/edit`}
+                                                    >
+                                                        <Pencil className="h-4 w-4" />
+                                                    </Link>
+                                                </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    onClick={() =>
+                                                        setDeleteId(txn.id)
+                                                    }
+                                                >
+                                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                                </Button>
+                                            </div>
+                                        )}
                                     </TableCell>
                                 </TableRow>
                             ))

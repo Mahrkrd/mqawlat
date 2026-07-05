@@ -37,7 +37,7 @@ class ExpenseController extends Controller
         return Inertia::render('expenses/index', [
             'expenses' => $expenses,
             'categories' => ExpenseCategory::where('client_id', $clientId)->get(),
-            'currencies' => Currency::all(),
+            'currencies' => Currency::where('client_id', $clientId)->get(),
             'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
             'filters' => $request->only('search', 'category_id', 'currency_id', 'customer_id', 'from', 'to'),
         ]);
@@ -49,7 +49,7 @@ class ExpenseController extends Controller
         return Inertia::render('expenses/create', [
             'categories' => ExpenseCategory::where('client_id', $clientId)->get(),
             'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
-            'currencies' => Currency::all(),
+            'currencies' => Currency::where('client_id', $clientId)->get(),
         ]);
     }
 
@@ -76,7 +76,7 @@ class ExpenseController extends Controller
             'expense' => $expense->load(['category', 'currency', 'customer']),
             'categories' => ExpenseCategory::where('client_id', $clientId)->get(),
             'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
-            'currencies' => Currency::all(),
+            'currencies' => Currency::where('client_id', $clientId)->get(),
         ]);
     }
 

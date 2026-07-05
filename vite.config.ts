@@ -12,7 +12,16 @@ export default defineConfig({
     plugins: [
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
-            refresh: true,
+            // Full-page reload when backend / template files change. JS & CSS are
+            // intentionally excluded here so they keep using Vite HMR / React Fast
+            // Refresh instead of a full reload.
+            refresh: [
+                'resources/views/**',
+                'routes/**',
+                'app/**',
+                'lang/**',
+                'resources/lang/**',
+            ],
         }),
         inertia(),
         react({
