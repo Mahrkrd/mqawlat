@@ -89,6 +89,8 @@
         "rememberMe": "تذكرني",
         "forgotPassword": "نسيت كلمة المرور؟",
         "loginTitle": "تسجيل الدخول",
+        "customerPrompt": "هل أنت عميل؟",
+        "customerLogin": "الدخول إلى بوابتك",
         "register": "تسجيل جديد",
         "verifyEmail": "تأكيد البريد الإلكتروني",
         "resetPassword": "إعادة تعيين كلمة المرور",
@@ -297,7 +299,9 @@
         "balances": "الأرصدة",
         "loginDescription": "سجل الدخول لعرض فواتيرك ومعاملاتك",
         "exportExpenses": "تصدير المصاريف",
-        "exportTransactions": "تصدير المعاملات"
+        "exportTransactions": "تصدير المعاملات",
+        "readOnly": "للاطلاع فقط",
+        "accountSummary": "ملخص الحساب"
     },
     "flash": {
         "customerCreated": "تم إضافة العميل بنجاح",

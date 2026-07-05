@@ -1,15 +1,16 @@
 import type { TFunction } from 'i18next';
 import type { Currency } from '@/types/models';
 
-export function getCurrencyLabel(
-    currency: Currency | undefined,
+/** Localized label for a currency name string (e.g. "dollar" -> "US Dollar"). */
+export function getCurrencyLabelByName(
+    name: string | undefined,
     t: TFunction,
 ): string {
-    if (!currency) {
+    if (!name) {
         return '-';
     }
 
-    const normalizedName = currency.name.trim().toLowerCase();
+    const normalizedName = name.trim().toLowerCase();
 
     if (['dollar', 'dollars', 'usd', '$'].includes(normalizedName)) {
         return t('currencies.usd');
@@ -19,5 +20,12 @@ export function getCurrencyLabel(
         return t('currencies.iqd');
     }
 
-    return currency.name;
+    return name;
+}
+
+export function getCurrencyLabel(
+    currency: Currency | undefined,
+    t: TFunction,
+): string {
+    return getCurrencyLabelByName(currency?.name, t);
 }

@@ -73,7 +73,7 @@ export default function CustomerCreate() {
                                     <InputError message={errors.rep} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>{t('customers.loginEmail')}</Label>
+                                    <Label>{t('customers.loginEmail')} *</Label>
                                     <Input
                                         type="email"
                                         value={data.login_email}
@@ -87,7 +87,7 @@ export default function CustomerCreate() {
                                     <InputError message={errors.login_email} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>{t('customers.loginPassword')}</Label>
+                                    <Label>{t('customers.loginPassword')} *</Label>
                                     <Input
                                         type="password"
                                         value={data.login_password}

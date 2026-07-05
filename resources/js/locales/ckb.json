@@ -89,6 +89,8 @@
         "rememberMe": "من ل بیر بهێلە",
         "forgotPassword": "پەیڤا نهێنی ژ بیر کرییە؟",
         "loginTitle": "چوونەژوورێ",
+        "customerPrompt": "تۆ کڕیاری؟",
+        "customerLogin": "بچۆ ناو دەروازەکەت",
         "register": "تۆمارکرن",
         "verifyEmail": "پشتراستکرنا ئیمەیڵێ",
         "resetPassword": "گۆڕینا پەیڤا نهێنی",
@@ -288,7 +290,7 @@
         "noCategories": "هیچ پۆلێن نینن"
     },
     "customerPortal": {
-        "title": "دەروازەیا کڕیاری",
+        "title": "دەروازەیا کڕیاری",- 9
         "loginTitle": "چوونەژوورێیا کڕیاری",
         "welcome": "بخێر بێیی",
         "myInvoices": "وەسڵێن من",
@@ -297,7 +299,9 @@
         "balances": "رەسید",
         "loginDescription": "بچۆ د ژوور ڤە بۆ دیتنا وەسڵ و موعامەلاتێن خۆ",
         "exportExpenses": "هنارتنا مەسروفاتان",
-        "exportTransactions": "هنارتنا موعامەلاتان"
+        "exportTransactions": "هنارتنا موعامەلاتان",
+        "readOnly": "تنێ بۆ دیتنێ",
+        "accountSummary": "پوختەیا هەژماری"
     },
     "flash": {
         "customerCreated": "کڕیار ب سەرکەفتوویی هاتە زێدەکرن",

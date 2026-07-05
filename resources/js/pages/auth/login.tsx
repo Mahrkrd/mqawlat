@@ -1,5 +1,5 @@
 import { useForm, Head, Link } from '@inertiajs/react';
-import { LogIn } from 'lucide-react';
+import { LogIn, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -98,6 +98,19 @@ export default function Login({ status }: { status?: string }) {
                             {t('auth.loginTitle')}
                         </Button>
                     </form>
+
+                    <div className="mt-6 flex items-center gap-3 text-xs text-muted-foreground">
+                        <span className="h-px flex-1 bg-border" />
+                        {t('auth.customerPrompt')}
+                        <span className="h-px flex-1 bg-border" />
+                    </div>
+                    <Link
+                        href="/portal/login"
+                        className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--gold)]/40 bg-[var(--gold)]/10 px-4 py-2.5 text-sm font-medium text-[var(--gold)] transition-colors hover:bg-[var(--gold)]/20"
+                    >
+                        <Users className="size-4" />
+                        {t('auth.customerLogin')}
+                    </Link>
                 </CardContent>
             </Card>
         </>

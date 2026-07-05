@@ -73,7 +73,7 @@ export default function CustomerEdit({ customer }: { customer: Customer }) {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>{t('customers.loginEmail')}</Label>
+                                    <Label>{t('customers.loginEmail')} *</Label>
                                     <Input
                                         type="email"
                                         value={data.login_email}
