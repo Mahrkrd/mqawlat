@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Support\ClientProvisioner;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class UserController extends Controller
@@ -33,7 +34,9 @@ class UserController extends Controller
         // already restricted to super_admin.
         $data = $request->validate([
             'name' => 'required|string|max:120',
-            'email' => 'required|email|unique:users,email',
+            // Login emails are globally unique — no user may reuse another
+            // user's email or an existing customer login email.
+            'email' => ['required', 'email', Rule::unique('users', 'email'), Rule::unique('customers', 'login_email')],
             'password' => 'required|string|min:8|confirmed',
             'permission' => 'required|in:admin,user',
             'avatar' => 'nullable|image|max:2048',
@@ -66,7 +69,7 @@ class UserController extends Controller
 
         $data = $request->validate([
             'name' => 'required|string|max:120',
-            'email' => 'required|email|unique:users,email,'.$user->id,
+            'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id), Rule::unique('customers', 'login_email')],
             'password' => 'nullable|string|min:8|confirmed',
             'avatar' => 'nullable|image|max:2048',
         ]);

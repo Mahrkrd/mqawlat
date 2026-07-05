@@ -13,8 +13,9 @@ export default function CustomerPortalLayout({
     children: React.ReactNode;
 }) {
     const { t } = useTranslation();
-    const { auth } = usePage<{
+    const { auth, clientSettings } = usePage<{
         auth: { customer: { name: string } };
+        clientSettings: { system_name: string | null } | null;
     }>().props;
 
     useSyncLocale();
@@ -26,7 +27,9 @@ export default function CustomerPortalLayout({
             <header className="border-b bg-card">
                 <div className="container mx-auto flex items-center justify-between px-4 py-3">
                     <h1 className="text-lg font-bold">
-                        {t('customerPortal.title')} - Dilwar
+                        {clientSettings?.system_name
+                            ? `${t('customerPortal.title')} - ${clientSettings.system_name}`
+                            : t('customerPortal.title')}
                     </h1>
                     <div className="flex items-center gap-4">
                         <span className="text-sm text-muted-foreground">
