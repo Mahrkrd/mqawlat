@@ -11,7 +11,7 @@ class CurrencyController extends Controller
 {
     public function index()
     {
-        $currencies = Currency::where('client_id', Auth::user()->client_id)
+        $currencies = $this->scopeViewable(Currency::query())
             ->latest()
             ->paginate(15);
 

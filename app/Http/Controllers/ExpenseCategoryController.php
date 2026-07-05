@@ -11,8 +11,7 @@ class ExpenseCategoryController extends Controller
 {
     public function index()
     {
-        $clientId = Auth::user()->client_id;
-        $categories = ExpenseCategory::where('client_id', $clientId)->latest()->paginate(15);
+        $categories = $this->scopeViewable(ExpenseCategory::query())->latest()->paginate(15);
 
         return Inertia::render('expense-categories/index', [
             'categories' => $categories,

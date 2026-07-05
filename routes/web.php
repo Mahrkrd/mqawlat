@@ -47,15 +47,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('settings', [SettingsController::class, 'update'])->name('settings.update');
     });
 
-    // Landing page. Reachable by every role, but the Super Admin (which owns no
-    // business data) is redirected to the Users page inside the controller.
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    // ---------------------------------------------------------------------
+    // READ — business data. Admin + user see their own workspace; the Super
+    // Admin is a read-only observer over ALL workspaces combined.
+    // ---------------------------------------------------------------------
+    Route::middleware('role:super_admin|admin|user')->group(function () {
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-    // ---------------------------------------------------------------------
-    // READ — business data, viewable by Admin + user only. The Super Admin has
-    // no workspace and sees no business data at all (403 here).
-    // ---------------------------------------------------------------------
-    Route::middleware('role:admin|user')->group(function () {
         Route::resource('customers', CustomerController::class)->only(['index', 'show']);
 
         Route::get('invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
@@ -73,7 +71,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('currencies', CurrencyController::class)->only(['index']);
 
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+    });
 
+    // Settings belong to a workspace, so only Admin/user (who own one) may view
+    // them — the workspace-less Super Admin does not.
+    Route::middleware('role:admin|user')->group(function () {
         Route::get('settings', [SettingsController::class, 'edit'])->name('settings.edit');
     });
 
@@ -81,8 +83,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // USERS (staff/admin account management) — Super Admin only
     // ---------------------------------------------------------------------
     Route::middleware('role:super_admin')->group(function () {
-        // Super Admin may list, create and delete staff accounts (no edit).
-        Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'destroy']);
+        // Super Admin manages every account: list, create, edit and delete.
+        Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
     });
 });
 

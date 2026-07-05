@@ -5,20 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Support\ClientProvisioner;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class UserController extends Controller
 {
     public function index()
     {
-        $clientId = Auth::user()->client_id;
-
-        // The Super Admin account itself is a system login, not a manageable
-        // staff record, so it never appears in this list. No pagination — the
-        // full staff list is shown.
-        $users = User::where('client_id', $clientId)
-            ->whereDoesntHave('roles', fn ($q) => $q->where('name', 'super_admin'))
+        // The Super Admin manages every staff account across all workspaces.
+        // Super Admin accounts themselves are system logins, not manageable
+        // records, so they never appear in this list.
+        $users = User::whereDoesntHave('roles', fn ($q) => $q->where('name', 'super_admin'))
             ->latest()
             ->get();
 
@@ -57,16 +53,52 @@ class UserController extends Controller
         return redirect()->route('users.index')->with('success', 'flash.userCreated');
     }
 
+    public function edit(User $user)
+    {
+        $this->abortIfSuperAdmin($user);
+
+        return Inertia::render('users/edit', ['user' => $user]);
+    }
+
+    public function update(Request $request, User $user)
+    {
+        $this->abortIfSuperAdmin($user);
+
+        $data = $request->validate([
+            'name' => 'required|string|max:120',
+            'email' => 'required|email|unique:users,email,'.$user->id,
+            'password' => 'nullable|string|min:8|confirmed',
+            'avatar' => 'nullable|image|max:2048',
+        ]);
+
+        if (empty($data['password'])) {
+            unset($data['password']);
+        }
+
+        if ($request->hasFile('avatar')) {
+            $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
+        }
+
+        $user->update($data);
+
+        return redirect()->route('users.index')->with('success', 'flash.userUpdated');
+    }
+
     public function destroy(User $user)
     {
-        abort_unless($user->client_id === Auth::user()->client_id, 403);
-
-        if ($user->id === Auth::id()) {
-            return redirect()->route('users.index')->with('error', 'flash.cannotDeleteSelf');
-        }
+        $this->abortIfSuperAdmin($user);
 
         $user->delete();
 
         return redirect()->route('users.index')->with('success', 'flash.userDeleted');
+    }
+
+    /**
+     * The Super Admin may manage any staff account, but never another Super
+     * Admin account (including itself) through this page.
+     */
+    private function abortIfSuperAdmin(User $user): void
+    {
+        abort_if($user->hasRole('super_admin'), 403);
     }
 }

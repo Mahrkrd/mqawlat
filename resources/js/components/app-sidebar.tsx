@@ -32,31 +32,35 @@ export function AppSidebar() {
     const { isSuperAdmin } = usePermissions();
     const isRtl = isRtlLanguage((i18n.language || 'ar').split('-')[0]);
 
-    // The Super Admin owns no workspace: it only manages user accounts and sees
-    // no business data. Everyone else gets the business navigation (no Users).
+    // The Super Admin is a read-only observer over every workspace: it sees all
+    // the business pages plus Users, but not Settings (which belong to a single
+    // workspace it doesn't own). Regular staff get the business nav, no Users.
+    const businessNavItems: NavItem[] = [
+        { title: t('common.dashboard'), href: '/', icon: LayoutGrid },
+        { title: t('common.customers'), href: '/customers', icon: Users },
+        { title: t('common.invoices'), href: '/invoices', icon: FileText },
+        { title: t('common.expenses'), href: '/expenses', icon: Receipt },
+        { title: t('common.transactions'), href: '/transactions', icon: Wallet },
+        { title: t('common.reports'), href: '/reports', icon: BarChart3 },
+        {
+            title: t('common.expenseCategories'),
+            href: '/expense-categories',
+            icon: FolderOpen,
+        },
+        {
+            title: t('common.currencies'),
+            href: '/currencies',
+            icon: CircleDollarSign,
+        },
+    ];
+
     const mainNavItems: NavItem[] = isSuperAdmin
-        ? [{ title: t('common.users'), href: '/users', icon: Users }]
+        ? [
+              ...businessNavItems,
+              { title: t('common.users'), href: '/users', icon: Users },
+          ]
         : [
-              { title: t('common.dashboard'), href: '/', icon: LayoutGrid },
-              { title: t('common.customers'), href: '/customers', icon: Users },
-              { title: t('common.invoices'), href: '/invoices', icon: FileText },
-              { title: t('common.expenses'), href: '/expenses', icon: Receipt },
-              {
-                  title: t('common.transactions'),
-                  href: '/transactions',
-                  icon: Wallet,
-              },
-              { title: t('common.reports'), href: '/reports', icon: BarChart3 },
-              {
-                  title: t('common.expenseCategories'),
-                  href: '/expense-categories',
-                  icon: FolderOpen,
-              },
-              {
-                  title: t('common.currencies'),
-                  href: '/currencies',
-                  icon: CircleDollarSign,
-              },
+              ...businessNavItems,
               { title: t('common.settings'), href: '/settings', icon: Settings },
           ];
 

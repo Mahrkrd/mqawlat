@@ -20,9 +20,7 @@ class ExpenseController extends Controller
 {
     public function index(Request $request)
     {
-        $clientId = Auth::user()->client_id;
-
-        $expenses = Expense::where('client_id', $clientId)
+        $expenses = $this->scopeViewable(Expense::query())
             ->with(['category', 'currency', 'customer'])
             ->when($request->search, fn($q, $s) => $q->where('title', 'like', "%{$s}%"))
             ->when($request->category_id, fn($q, $c) => $q->where('category_id', $c))
@@ -36,9 +34,9 @@ class ExpenseController extends Controller
 
         return Inertia::render('expenses/index', [
             'expenses' => $expenses,
-            'categories' => ExpenseCategory::where('client_id', $clientId)->get(),
-            'currencies' => Currency::where('client_id', $clientId)->get(),
-            'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
+            'categories' => $this->scopeViewable(ExpenseCategory::query())->get(),
+            'currencies' => $this->scopeViewable(Currency::query())->get(),
+            'customers' => $this->scopeViewable(Customer::query())->select('id', 'name')->get(),
             'filters' => $request->only('search', 'category_id', 'currency_id', 'customer_id', 'from', 'to'),
         ]);
     }
@@ -110,8 +108,7 @@ class ExpenseController extends Controller
 
     public function export(Request $request)
     {
-        $clientId = Auth::user()->client_id;
-        return Excel::download(new ExpensesExport($clientId, $request->from, $request->to), 'expenses.xlsx');
+        return Excel::download(new ExpensesExport($this->viewableClientId(), $request->from, $request->to), 'expenses.xlsx');
     }
 
     private function storeAndOptimizePhoto($file, int $clientId): string

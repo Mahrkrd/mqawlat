@@ -16,16 +16,8 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
     {
-        // Super Admin owns no workspace and sees no business data — send it
-        // straight to the account-management page.
-        if (Auth::user()->isSuperAdmin()) {
-            return redirect()->route('users.index');
-        }
-
-        $clientId = Auth::user()->client_id;
-
         // Default date range: from first expense's created_at to today
-        $firstDate = Expense::where('client_id', $clientId)->value('created_at');
+        $firstDate = $this->scopeViewable(Expense::query())->value('created_at');
         $from = $request->get('from', $firstDate ? Carbon::parse($firstDate)->toDateString() : now()->toDateString());
         $to = $request->get('to', now()->toDateString());
 
@@ -36,26 +28,31 @@ class DashboardController extends Controller
         // right now. Deliberately NOT date-filtered: a customer's debt is a
         // running balance across their whole history, so limiting it to a
         // window would report the wrong "owed" figure.
-        $debtByCurrency = $this->outstandingDebtByCurrency($clientId);
+        $debtByCurrency = $this->outstandingDebtByCurrency();
 
-        $currencies = Currency::where('client_id', $clientId)->get();
+        // Currencies are per-workspace, so the Super Admin's combined view has
+        // several ids sharing one name (USD/IQD per user). Group by name and sum
+        // across every id for that name; a normal user has one id per name.
+        $currencyGroups = $this->scopeViewable(Currency::query())->get()->groupBy('name');
 
         // Transaction type ids are per-workspace, so resolve deposit/withdrawal
         // types by their operation rather than assuming fixed ids.
-        $depositTypeIds = TransactionType::where('client_id', $clientId)->where('operation', '+')->pluck('id');
-        $withdrawalTypeIds = TransactionType::where('client_id', $clientId)->where('operation', '-')->pluck('id');
+        $depositTypeIds = $this->scopeViewable(TransactionType::query())->where('operation', '+')->pluck('id');
+        $withdrawalTypeIds = $this->scopeViewable(TransactionType::query())->where('operation', '-')->pluck('id');
 
         $currencyStats = [];
 
-        foreach ($currencies as $currency) {
+        foreach ($currencyGroups as $name => $group) {
+            $currencyIds = $group->pluck('id');
+
             // Total = Expenses (by created_at) + Withdrawals (by created_at)
-            $expenseTotal = (float) Expense::where('client_id', $clientId)
-                ->where('currency_id', $currency->id)
+            $expenseTotal = (float) $this->scopeViewable(Expense::query())
+                ->whereIn('currency_id', $currencyIds)
                 ->whereBetween('created_at', [$fromStart, $toEnd])
                 ->sum('amount');
 
-            $withdrawalTotal = (float) Transaction::where('client_id', $clientId)
-                ->where('currency_id', $currency->id)
+            $withdrawalTotal = (float) $this->scopeViewable(Transaction::query())
+                ->whereIn('currency_id', $currencyIds)
                 ->whereIn('transaction_type_id', $withdrawalTypeIds)
                 ->whereBetween('created_at', [$fromStart, $toEnd])
                 ->sum('amount');
@@ -63,17 +60,19 @@ class DashboardController extends Controller
             $total = $expenseTotal + $withdrawalTotal;
 
             // Paid = Deposits (by created_at)
-            $paid = (float) Transaction::where('client_id', $clientId)
-                ->where('currency_id', $currency->id)
+            $paid = (float) $this->scopeViewable(Transaction::query())
+                ->whereIn('currency_id', $currencyIds)
                 ->whereIn('transaction_type_id', $depositTypeIds)
                 ->whereBetween('created_at', [$fromStart, $toEnd])
                 ->sum('amount');
 
+            $debt = (float) $currencyIds->sum(fn ($id) => $debtByCurrency[$id] ?? 0.0);
+
             $currencyStats[] = [
-                'currency' => $currency->name,
+                'currency' => $name,
                 'total' => $total,
                 'paid' => $paid,
-                'debt' => $debtByCurrency[$currency->id] ?? 0.0,
+                'debt' => $debt,
             ];
         }
 
@@ -94,7 +93,7 @@ class DashboardController extends Controller
      *
      * @return array<int, float>  [currencyId => debt]
      */
-    private function outstandingDebtByCurrency(int $clientId): array
+    private function outstandingDebtByCurrency(): array
     {
         // net[currencyId][customerId] = deposits - withdrawals - expenses - invoices
         $net = [];
@@ -107,10 +106,9 @@ class DashboardController extends Controller
         };
 
         // Map transaction type id => operation ('+' deposit / '-' withdrawal).
-        $operations = TransactionType::where('client_id', $clientId)->pluck('operation', 'id');
+        $operations = $this->scopeViewable(TransactionType::query())->pluck('operation', 'id');
 
-        Transaction::query()
-            ->where('client_id', $clientId)
+        $this->scopeViewable(Transaction::query())
             ->whereNotNull('customer_id')
             ->groupBy('customer_id', 'currency_id', 'transaction_type_id')
             ->selectRaw('customer_id as cid, currency_id, transaction_type_id as tid, SUM(amount) as total')
@@ -124,16 +122,14 @@ class DashboardController extends Controller
                 $addNet((int) $row->currency_id, (int) $row->cid, $sign * (float) $row->total);
             });
 
-        Expense::query()
-            ->where('client_id', $clientId)
+        $this->scopeViewable(Expense::query())
             ->whereNotNull('customer_id')
             ->groupBy('customer_id', 'currency_id')
             ->selectRaw('customer_id as cid, currency_id, SUM(amount) as total')
             ->get()
             ->each(fn ($row) => $addNet((int) $row->currency_id, (int) $row->cid, -(float) $row->total));
 
-        Invoice::query()
-            ->where('client_id', $clientId)
+        $this->scopeViewable(Invoice::query())
             ->whereNotNull('customer_id')
             ->groupBy('customer_id', 'currency_id')
             ->selectRaw('customer_id as cid, currency_id, SUM(total_price) as total')
