@@ -73,7 +73,9 @@ return [
     |
     */
 
-    'home' => '/dashboard',
+    // Post-login redirect. The staff dashboard is served at "/" (route name
+    // "dashboard"); "/dashboard" is not a web route, so redirecting there 404s.
+    'home' => '/',
 
     /*
     |--------------------------------------------------------------------------
@@ -144,7 +146,9 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Self-registration is intentionally disabled: staff/admin accounts are
+        // created only by a Super Admin (Users section), and customers are created
+        // by an Admin. This removes the public /register route + view.
         Features::resetPasswords(),
         Features::emailVerification(),
         Features::twoFactorAuthentication([

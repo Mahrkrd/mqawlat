@@ -28,8 +28,9 @@ import {
     useHasActiveFilterParams,
 } from '@/hooks/use-auto-apply-filters';
 import { useNumerals } from '@/hooks/use-numerals';
-import { formatDate } from '@/lib/date';
+import { usePermissions } from '@/hooks/use-permissions';
 import { getCurrencyLabel } from '@/lib/currency';
+import { formatDate } from '@/lib/date';
 import type { PaginatedData, Invoice } from '@/types/models';
 
 interface Props {
@@ -40,6 +41,7 @@ interface Props {
 export default function InvoicesIndex({ invoices, filters }: Props) {
     const { t } = useTranslation();
     const { fmt } = useNumerals();
+    const { canWrite } = usePermissions();
     const [search, setSearch] = useState(filters.search || '');
     const [status, setStatus] = useState(filters.status || '');
     const [deleteId, setDeleteId] = useState<number | null>(null);
@@ -74,12 +76,14 @@ export default function InvoicesIndex({ invoices, filters }: Props) {
                 <PageHeader
                     title={t('invoices.title')}
                     actions={
-                        <Button asChild>
-                            <Link href="/invoices/create">
-                                <Plus className="me-2 h-4 w-4" />
-                                {t('invoices.add')}
-                            </Link>
-                        </Button>
+                        canWrite ? (
+                            <Button asChild>
+                                <Link href="/invoices/create">
+                                    <Plus className="me-2 h-4 w-4" />
+                                    {t('invoices.add')}
+                                </Link>
+                            </Button>
+                        ) : undefined
                     }
                 />
 
@@ -177,17 +181,19 @@ export default function InvoicesIndex({ invoices, filters }: Props) {
                                                     <Eye className="h-4 w-4" />
                                                 </Link>
                                             </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                asChild
-                                            >
-                                                <Link
-                                                    href={`/invoices/${inv.id}/edit`}
+                                            {canWrite && (
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    asChild
                                                 >
-                                                    <Pencil className="h-4 w-4" />
-                                                </Link>
-                                            </Button>
+                                                    <Link
+                                                        href={`/invoices/${inv.id}/edit`}
+                                                    >
+                                                        <Pencil className="h-4 w-4" />
+                                                    </Link>
+                                                </Button>
+                                            )}
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
@@ -200,15 +206,17 @@ export default function InvoicesIndex({ invoices, filters }: Props) {
                                                     <Printer className="h-4 w-4" />
                                                 </a>
                                             </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                onClick={() =>
-                                                    setDeleteId(inv.id)
-                                                }
-                                            >
-                                                <Trash2 className="h-4 w-4 text-destructive" />
-                                            </Button>
+                                            {canWrite && (
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    onClick={() =>
+                                                        setDeleteId(inv.id)
+                                                    }
+                                                >
+                                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                                </Button>
+                                            )}
                                         </div>
                                     </TableCell>
                                 </TableRow>

@@ -10,7 +10,7 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 class TransactionsExport implements FromQuery, WithHeadings, WithMapping
 {
     public function __construct(
-        protected int $clientId,
+        protected ?int $clientId,
         protected ?string $from = null,
         protected ?string $to = null,
         protected ?int $customerId = null,
@@ -18,8 +18,9 @@ class TransactionsExport implements FromQuery, WithHeadings, WithMapping
 
     public function query()
     {
+        // A null clientId means "all workspaces" (Super Admin read-only export).
         $query = Transaction::query()
-            ->where('client_id', $this->clientId)
+            ->when($this->clientId !== null, fn ($q) => $q->where('client_id', $this->clientId))
             ->with(['transactionType', 'currency', 'customer']);
 
         if ($this->customerId) {

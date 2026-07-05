@@ -19,6 +19,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useFlashToast } from '@/hooks/use-flash-toast';
+import { usePermissions } from '@/hooks/use-permissions';
 import type { PaginatedData, ExpenseCategory } from '@/types/models';
 
 interface Props {
@@ -27,6 +28,7 @@ interface Props {
 
 export default function ExpenseCategoriesIndex({ categories }: Props) {
     const { t } = useTranslation();
+    const { canWrite } = usePermissions();
     const [deleteId, setDeleteId] = useState<number | null>(null);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [editName, setEditName] = useState('');
@@ -44,6 +46,7 @@ export default function ExpenseCategoriesIndex({ categories }: Props) {
 
         if (!name) {
             setCreateError(t('expenseCategories.nameRequired'));
+
             return;
         }
 
@@ -105,21 +108,25 @@ export default function ExpenseCategoriesIndex({ categories }: Props) {
             <div className="space-y-4">
                 <PageHeader title={t('expenseCategories.title')} />
 
-                <form
-                    onSubmit={handleCreate}
-                    className="flex max-w-md flex-col gap-2 sm:flex-row"
-                >
-                    <Input
-                        name="name"
-                        placeholder={t('expenseCategories.placeholder')}
-                        autoFocus
-                    />
-                    <Button type="submit" disabled={creating}>
-                        <Plus className="me-2 h-4 w-4" />
-                        {t('common.add')}
-                    </Button>
-                </form>
-                <InputError message={createError} />
+                {canWrite && (
+                    <>
+                        <form
+                            onSubmit={handleCreate}
+                            className="flex max-w-md flex-col gap-2 sm:flex-row"
+                        >
+                            <Input
+                                name="name"
+                                placeholder={t('expenseCategories.placeholder')}
+                                autoFocus
+                            />
+                            <Button type="submit" disabled={creating}>
+                                <Plus className="me-2 h-4 w-4" />
+                                {t('common.add')}
+                            </Button>
+                        </form>
+                        <InputError message={createError} />
+                    </>
+                )}
 
                 <Table>
                     <TableHeader>
@@ -172,57 +179,59 @@ export default function ExpenseCategoriesIndex({ categories }: Props) {
                                         )}
                                     </TableCell>
                                     <TableCell>
-                                        <div className="flex gap-1">
-                                            {editingId === category.id ? (
-                                                <>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        onClick={() =>
-                                                            handleUpdate(
-                                                                category.id,
-                                                            )
-                                                        }
-                                                    >
-                                                        <Check className="h-4 w-4 text-green-600" />
-                                                    </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        onClick={
-                                                            handleCancelEdit
-                                                        }
-                                                    >
-                                                        <X className="h-4 w-4" />
-                                                    </Button>
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        onClick={() =>
-                                                            handleStartEdit(
-                                                                category,
-                                                            )
-                                                        }
-                                                    >
-                                                        <Pencil className="h-4 w-4" />
-                                                    </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        onClick={() =>
-                                                            setDeleteId(
-                                                                category.id,
-                                                            )
-                                                        }
-                                                    >
-                                                        <Trash2 className="h-4 w-4 text-destructive" />
-                                                    </Button>
-                                                </>
-                                            )}
-                                        </div>
+                                        {canWrite && (
+                                            <div className="flex gap-1">
+                                                {editingId === category.id ? (
+                                                    <>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            onClick={() =>
+                                                                handleUpdate(
+                                                                    category.id,
+                                                                )
+                                                            }
+                                                        >
+                                                            <Check className="h-4 w-4 text-green-600" />
+                                                        </Button>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            onClick={
+                                                                handleCancelEdit
+                                                            }
+                                                        >
+                                                            <X className="h-4 w-4" />
+                                                        </Button>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            onClick={() =>
+                                                                handleStartEdit(
+                                                                    category,
+                                                                )
+                                                            }
+                                                        >
+                                                            <Pencil className="h-4 w-4" />
+                                                        </Button>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            onClick={() =>
+                                                                setDeleteId(
+                                                                    category.id,
+                                                                )
+                                                            }
+                                                        >
+                                                            <Trash2 className="h-4 w-4 text-destructive" />
+                                                        </Button>
+                                                    </>
+                                                )}
+                                            </div>
+                                        )}
                                     </TableCell>
                                 </TableRow>
                             ))

@@ -32,4 +32,20 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Client::class);
     }
+
+    /**
+     * Super Admin: read-only access across the app + manages staff/admin accounts.
+     */
+    public function isSuperAdmin(): bool
+    {
+        return $this->hasRole('super_admin');
+    }
+
+    /**
+     * Operational staff with write access (admin or legacy user role), but not Super Admin.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->hasRole(['admin', 'user']);
+    }
 }

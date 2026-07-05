@@ -24,6 +24,8 @@ export type User = {
     client_id: number;
     client?: Client;
     roles?: string[];
+    is_super_admin?: boolean;
+    can_write?: boolean;
     email_verified_at: string | null;
     created_at: string;
     updated_at: string;

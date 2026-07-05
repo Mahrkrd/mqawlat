@@ -14,19 +14,23 @@ class ReportController extends Controller
 {
     public function index(Request $request)
     {
-        $clientId = Auth::user()->client_id;
         $from = $request->get('from');
         $to = $request->get('to');
 
-        $currencies = Currency::all();
+        // Currencies are per-workspace, so the Super Admin's combined view has
+        // several ids sharing one name. Group by name and aggregate across all
+        // ids for that name; a normal user has a single id per name.
+        $currencyGroups = $this->scopeViewable(Currency::query())->get()->groupBy('name');
         $report = [];
 
-        foreach ($currencies as $currency) {
-            $invoiceQuery = Invoice::where('client_id', $clientId)->where('currency_id', $currency->id);
-            $expenseQuery = Expense::where('client_id', $clientId)->where('currency_id', $currency->id);
-            $depositQuery = Transaction::where('client_id', $clientId)->where('currency_id', $currency->id)
+        foreach ($currencyGroups as $name => $group) {
+            $currencyIds = $group->pluck('id');
+
+            $invoiceQuery = $this->scopeViewable(Invoice::query())->whereIn('currency_id', $currencyIds);
+            $expenseQuery = $this->scopeViewable(Expense::query())->whereIn('currency_id', $currencyIds);
+            $depositQuery = $this->scopeViewable(Transaction::query())->whereIn('currency_id', $currencyIds)
                 ->whereHas('transactionType', fn($q) => $q->where('operation', '+'));
-            $withdrawalQuery = Transaction::where('client_id', $clientId)->where('currency_id', $currency->id)
+            $withdrawalQuery = $this->scopeViewable(Transaction::query())->whereIn('currency_id', $currencyIds)
                 ->whereHas('transactionType', fn($q) => $q->where('operation', '-'));
 
             if ($from) {
@@ -42,7 +46,7 @@ class ReportController extends Controller
                 $withdrawalQuery->where('transaction_date', '<=', $to);
             }
 
-            $report[$currency->name] = [
+            $report[$name] = [
                 'totalInvoices' => $invoiceQuery->count(),
                 'totalInvoiceValue' => $invoiceQuery->sum('total_price'),
                 'totalExpenses' => $expenseQuery->sum('amount'),

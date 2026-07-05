@@ -25,9 +25,7 @@ class InvoiceController extends Controller
 
     public function index(Request $request)
     {
-        $clientId = Auth::user()->client_id;
-
-        $invoices = Invoice::where('client_id', $clientId)
+        $invoices = $this->scopeViewable(Invoice::query())
             ->with(['customer', 'currency'])
             ->when($request->search, function ($q, $s) {
                 $q->where(function ($q) use ($s) {
@@ -51,7 +49,7 @@ class InvoiceController extends Controller
         $clientId = Auth::user()->client_id;
         return Inertia::render('invoices/create', [
             'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
-            'currencies' => Currency::all(),
+            'currencies' => Currency::where('client_id', $clientId)->get(),
         ]);
     }
 
@@ -68,7 +66,7 @@ class InvoiceController extends Controller
 
     public function show(Invoice $invoice)
     {
-        abort_unless($invoice->client_id === Auth::user()->client_id, 403);
+        $this->authorizeView($invoice);
         $invoice->load(['customer', 'currency', 'transactions.transactionType', 'transactions.currency']);
 
         return Inertia::render('invoices/show', [
@@ -84,7 +82,7 @@ class InvoiceController extends Controller
         return Inertia::render('invoices/edit', [
             'invoice' => $invoice->load('customer', 'currency'),
             'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
-            'currencies' => Currency::all(),
+            'currencies' => Currency::where('client_id', $clientId)->get(),
         ]);
     }
 
@@ -135,9 +133,9 @@ class InvoiceController extends Controller
 
     public function print(Request $request, Invoice $invoice)
     {
-        abort_unless($invoice->client_id === Auth::user()->client_id, 403);
+        $this->authorizeView($invoice);
         $invoice->load('customer', 'currency');
-        $client = Client::find(Auth::user()->client_id);
+        $client = Client::find($invoice->client_id);
         $lang = in_array($request->query('lang'), ['ar', 'ckb', 'en'], true)
             ? $request->query('lang')
             : 'ar';
@@ -153,9 +151,9 @@ class InvoiceController extends Controller
 
     public function transactionPrint(Request $request, Invoice $invoice)
     {
-        abort_unless($invoice->client_id === Auth::user()->client_id, 403);
+        $this->authorizeView($invoice);
         $invoice->load(['customer', 'currency', 'transactions.transactionType', 'transactions.currency']);
-        $client = Client::find(Auth::user()->client_id);
+        $client = Client::find($invoice->client_id);
         $lang = in_array($request->query('lang'), ['ar', 'ckb', 'en'], true)
             ? $request->query('lang')
             : 'ar';

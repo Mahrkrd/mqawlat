@@ -14,9 +14,7 @@ class CustomerController extends Controller
 {
     public function index(Request $request)
     {
-        $clientId = Auth::user()->client_id;
-
-        $customers = Customer::where('client_id', $clientId)
+        $customers = $this->scopeViewable(Customer::query())
             ->when($request->search, fn($q, $s) => $q->where('name', 'like', "%{$s}%"))
             ->latest()
             ->paginate(15)
@@ -50,7 +48,7 @@ class CustomerController extends Controller
             return [];
         }
 
-        $currencyNames = Currency::pluck('name', 'id');
+        $currencyNames = $this->scopeViewable(Currency::query())->pluck('name', 'id');
         $result = [];
 
         $add = function (int $cid, ?int $currencyId, float $delta) use (&$result, $currencyNames) {
@@ -120,7 +118,7 @@ class CustomerController extends Controller
 
     public function show(Customer $customer)
     {
-        abort_unless($customer->client_id === Auth::user()->client_id, 403);
+        $this->authorizeView($customer);
 
         $customer->load('client');
 
@@ -128,7 +126,7 @@ class CustomerController extends Controller
         $expenses = $customer->expenses()->with(['category', 'currency'])->latest()->paginate(10, ['*'], 'expenses_page');
         $transactions = $customer->transactions()->with(['transactionType', 'currency'])->latest()->paginate(10, ['*'], 'transactions_page');
 
-        $currencies = Currency::all();
+        $currencies = Currency::where('client_id', $customer->client_id)->get();
         $balances = [];
         foreach ($currencies as $currency) {
             $deposits = $customer->transactions()->whereHas('transactionType', fn($q) => $q->where('operation', '+'))->where('currency_id', $currency->id)->sum('amount');

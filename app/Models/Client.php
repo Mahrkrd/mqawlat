@@ -67,4 +67,14 @@ class Client extends Model
     {
         return $this->hasMany(ExpenseCategory::class);
     }
+
+    public function currencies(): HasMany
+    {
+        return $this->hasMany(Currency::class);
+    }
+
+    public function transactionTypes(): HasMany
+    {
+        return $this->hasMany(TransactionType::class);
+    }
 }

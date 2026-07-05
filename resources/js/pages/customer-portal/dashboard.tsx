@@ -57,8 +57,9 @@ export default function PortalDashboard({
 
     return (
         <>
-            <Head title={t('customerPortal.title')} />
+            <Head title={customer.name} />
             <div className="space-y-6">
+<<<<<<< HEAD
                 <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-card to-[color-mix(in_oklch,var(--primary)_12%,var(--card))] p-6 shadow-[var(--shadow-soft)]">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                         <div className="min-w-0">
@@ -94,6 +95,23 @@ export default function PortalDashboard({
                             <CardHeader className="pb-2">
                                 <CardTitle className="text-sm">
                                     {getCurrencyLabelByName(currency, t)}
+=======
+                <div className="min-w-0">
+                    <h1 className="truncate text-xl font-bold tracking-tight sm:text-2xl">
+                        {customer.name}
+                    </h1>
+                    <p className="truncate text-sm text-muted-foreground">
+                        {customer.phone} | {customer.address}
+                    </p>
+                </div>
+
+                <div className="grid gap-4 md:grid-cols-3">
+                    {Object.entries(balances).map(([currency, data]) => (
+                        <Card key={currency}>
+                            <CardHeader className="pb-2">
+                                <CardTitle className="text-sm">
+                                    {getCurrencyLabel({ name: currency }, t)}
+>>>>>>> a9fd9ad4fb5ca635f04f854c690c32e9cea5d3b1
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-1 text-sm">
@@ -121,20 +139,28 @@ export default function PortalDashboard({
                                 </div>
                                 <div className="flex justify-between border-t pt-1 font-bold">
                                     <span>{t('customers.balance')}:</span>
+<<<<<<< HEAD
                                     <span>
                                         {fmt(Math.max(0, data.balance))}
                                     </span>
+=======
+                                    <span>{fmt(Math.max(0, data.balance))}</span>
+>>>>>>> a9fd9ad4fb5ca635f04f854c690c32e9cea5d3b1
                                 </div>
                                 <div
                                     className={`flex justify-between font-bold ${data.balance < 0 ? 'text-destructive' : 'text-muted-foreground'}`}
                                 >
                                     <span>{t('customers.debt')}:</span>
                                     <span>
+<<<<<<< HEAD
                                         {fmt(
                                             data.balance < 0
                                                 ? -data.balance
                                                 : 0,
                                         )}
+=======
+                                        {fmt(data.balance < 0 ? -data.balance : 0)}
+>>>>>>> a9fd9ad4fb5ca635f04f854c690c32e9cea5d3b1
                                     </span>
                                 </div>
                             </CardContent>
@@ -160,6 +186,7 @@ export default function PortalDashboard({
                 <Tabs defaultValue="invoices" dir={dir}>
                     <TabsList>
                         <TabsTrigger value="invoices">
+<<<<<<< HEAD
                             {t('common.invoices')} ({invoices.total})
                         </TabsTrigger>
                         <TabsTrigger value="expenses">
@@ -167,180 +194,122 @@ export default function PortalDashboard({
                         </TabsTrigger>
                         <TabsTrigger value="transactions">
                             {t('common.transactions')} ({transactions.total})
+=======
+                            {t('customers.tabs.invoices')} ({invoices.total})
+                        </TabsTrigger>
+                        <TabsTrigger value="expenses">
+                            {t('customers.tabs.expenses')} ({expenses.total})
+                        </TabsTrigger>
+                        <TabsTrigger value="transactions">
+                            {t('customers.tabs.transactions')} (
+                            {transactions.total})
+>>>>>>> a9fd9ad4fb5ca635f04f854c690c32e9cea5d3b1
                         </TabsTrigger>
                     </TabsList>
 
                     <TabsContent value="invoices">
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>{t('common.invoices')}</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>
-                                                {t('common.reference')}
-                                            </TableHead>
-                                            <TableHead>
-                                                {t('common.date')}
-                                            </TableHead>
-                                            <TableHead>
-                                                {t('common.total')}
-                                            </TableHead>
-                                            <TableHead>
-                                                {t('common.currency')}
-                                            </TableHead>
-                                            <TableHead>
-                                                {t('common.status')}
-                                            </TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {invoices.data.map((inv) => (
-                                            <TableRow key={inv.id}>
-                                                <TableCell>{inv.ref}</TableCell>
-                                                <TableCell>
-                                                    {formatDate(inv.date)}
-                                                </TableCell>
-                                                <TableCell>
-                                                    {fmt(inv.total_price)}
-                                                </TableCell>
-                                                <TableCell>
-                                                    {getCurrencyLabel(
-                                                        inv.currency,
-                                                        t,
-                                                    )}
-                                                </TableCell>
-                                                <TableCell>
-                                                    <StatusBadge
-                                                        status={
-                                                            inv.payment_status
-                                                        }
-                                                    />
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                                <Pagination links={invoices.links} />
-                            </CardContent>
-                        </Card>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>{t('common.reference')}</TableHead>
+                                    <TableHead>{t('common.date')}</TableHead>
+                                    <TableHead>{t('common.total')}</TableHead>
+                                    <TableHead>{t('common.currency')}</TableHead>
+                                    <TableHead>{t('common.status')}</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {invoices.data.map((inv) => (
+                                    <TableRow key={inv.id}>
+                                        <TableCell>{inv.ref}</TableCell>
+                                        <TableCell>
+                                            {formatDate(inv.date)}
+                                        </TableCell>
+                                        <TableCell>
+                                            {fmt(inv.total_price)}
+                                        </TableCell>
+                                        <TableCell>
+                                            {getCurrencyLabel(inv.currency, t)}
+                                        </TableCell>
+                                        <TableCell>
+                                            <StatusBadge
+                                                status={inv.payment_status}
+                                            />
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                        <Pagination links={invoices.links} />
                     </TabsContent>
 
                     <TabsContent value="expenses">
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>{t('common.expenses')}</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>
-                                                {t('common.description')}
-                                            </TableHead>
-                                            <TableHead>
-                                                {t('common.category')}
-                                            </TableHead>
-                                            <TableHead>
-                                                {t('common.amount')}
-                                            </TableHead>
-                                            <TableHead>
-                                                {t('common.currency')}
-                                            </TableHead>
-                                            <TableHead>
-                                                {t('common.date')}
-                                            </TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {expenses.data.map((exp) => (
-                                            <TableRow key={exp.id}>
-                                                <TableCell>
-                                                    {exp.title || '-'}
-                                                </TableCell>
-                                                <TableCell>
-                                                    {exp.category?.name || '-'}
-                                                </TableCell>
-                                                <TableCell>
-                                                    {fmt(exp.amount)}
-                                                </TableCell>
-                                                <TableCell>
-                                                    {getCurrencyLabel(
-                                                        exp.currency,
-                                                        t,
-                                                    )}
-                                                </TableCell>
-                                                <TableCell>
-                                                    {formatDate(exp.date)}
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                                <Pagination links={expenses.links} />
-                            </CardContent>
-                        </Card>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>
+                                        {t('expenses.description')}
+                                    </TableHead>
+                                    <TableHead>{t('common.category')}</TableHead>
+                                    <TableHead>{t('common.amount')}</TableHead>
+                                    <TableHead>{t('common.currency')}</TableHead>
+                                    <TableHead>{t('common.date')}</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {expenses.data.map((exp) => (
+                                    <TableRow key={exp.id}>
+                                        <TableCell>{exp.title || '-'}</TableCell>
+                                        <TableCell>
+                                            {exp.category?.name || '-'}
+                                        </TableCell>
+                                        <TableCell>{fmt(exp.amount)}</TableCell>
+                                        <TableCell>
+                                            {getCurrencyLabel(exp.currency, t)}
+                                        </TableCell>
+                                        <TableCell>
+                                            {formatDate(exp.date)}
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                        <Pagination links={expenses.links} />
                     </TabsContent>
 
                     <TabsContent value="transactions">
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>{t('common.transactions')}</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>
-                                                {t('common.reference')}
-                                            </TableHead>
-                                            <TableHead>
-                                                {t('common.type')}
-                                            </TableHead>
-                                            <TableHead>
-                                                {t('common.amount')}
-                                            </TableHead>
-                                            <TableHead>
-                                                {t('common.currency')}
-                                            </TableHead>
-                                            <TableHead>
-                                                {t('common.date')}
-                                            </TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {transactions.data.map((trx) => (
-                                            <TableRow key={trx.id}>
-                                                <TableCell>{trx.ref}</TableCell>
-                                                <TableCell>
-                                                    {getTransactionTypeLabel(
-                                                        trx.transactionType,
-                                                        t,
-                                                    )}
-                                                </TableCell>
-                                                <TableCell>
-                                                    {fmt(trx.amount)}
-                                                </TableCell>
-                                                <TableCell>
-                                                    {getCurrencyLabel(
-                                                        trx.currency,
-                                                        t,
-                                                    )}
-                                                </TableCell>
-                                                <TableCell>
-                                                    {formatDate(
-                                                        trx.transaction_date,
-                                                    )}
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                                <Pagination links={transactions.links} />
-                            </CardContent>
-                        </Card>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>{t('common.reference')}</TableHead>
+                                    <TableHead>{t('common.type')}</TableHead>
+                                    <TableHead>{t('common.amount')}</TableHead>
+                                    <TableHead>{t('common.currency')}</TableHead>
+                                    <TableHead>{t('common.date')}</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {transactions.data.map((trx) => (
+                                    <TableRow key={trx.id}>
+                                        <TableCell>{trx.ref}</TableCell>
+                                        <TableCell>
+                                            {getTransactionTypeLabel(
+                                                trx.transactionType,
+                                                t,
+                                            )}
+                                        </TableCell>
+                                        <TableCell>{fmt(trx.amount)}</TableCell>
+                                        <TableCell>
+                                            {getCurrencyLabel(trx.currency, t)}
+                                        </TableCell>
+                                        <TableCell>
+                                            {formatDate(trx.transaction_date)}
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                        <Pagination links={transactions.links} />
                     </TabsContent>
                 </Tabs>
             </div>

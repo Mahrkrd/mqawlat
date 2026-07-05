@@ -25,9 +25,7 @@ class TransactionController extends Controller
 
     public function index(Request $request)
     {
-        $clientId = Auth::user()->client_id;
-
-        $transactions = Transaction::where('client_id', $clientId)
+        $transactions = $this->scopeViewable(Transaction::query())
             ->with(['transactionType', 'currency', 'customer'])
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = $request->string('search')->toString();
@@ -49,9 +47,9 @@ class TransactionController extends Controller
 
         return Inertia::render('transactions/index', [
             'transactions' => $transactions,
-            'currencies' => Currency::all(),
-            'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
-            'transactionTypes' => TransactionType::all(),
+            'currencies' => $this->scopeViewable(Currency::query())->get(),
+            'customers' => $this->scopeViewable(Customer::query())->select('id', 'name')->get(),
+            'transactionTypes' => $this->scopeViewable(TransactionType::query())->get(),
             'filters' => $request->only('search', 'type_id', 'currency_id', 'customer_id', 'from', 'to'),
         ]);
     }
@@ -61,8 +59,8 @@ class TransactionController extends Controller
         $clientId = Auth::user()->client_id;
         return Inertia::render('transactions/create', [
             'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
-            'transactionTypes' => TransactionType::all(),
-            'currencies' => Currency::all(),
+            'transactionTypes' => TransactionType::where('client_id', $clientId)->get(),
+            'currencies' => Currency::where('client_id', $clientId)->get(),
             'invoices' => Invoice::where('client_id', $clientId)->select('id', 'ref')->get(),
         ]);
     }
@@ -86,8 +84,8 @@ class TransactionController extends Controller
         return Inertia::render('transactions/edit', [
             'transaction' => $transaction->load(['transactionType', 'currency', 'customer']),
             'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
-            'transactionTypes' => TransactionType::all(),
-            'currencies' => Currency::all(),
+            'transactionTypes' => TransactionType::where('client_id', $clientId)->get(),
+            'currencies' => Currency::where('client_id', $clientId)->get(),
             'invoices' => Invoice::where('client_id', $clientId)->select('id', 'ref')->get(),
         ]);
     }
@@ -108,7 +106,6 @@ class TransactionController extends Controller
 
     public function export(Request $request)
     {
-        $clientId = Auth::user()->client_id;
-        return Excel::download(new TransactionsExport($clientId, $request->from, $request->to), 'transactions.xlsx');
+        return Excel::download(new TransactionsExport($this->viewableClientId(), $request->from, $request->to), 'transactions.xlsx');
     }
 }

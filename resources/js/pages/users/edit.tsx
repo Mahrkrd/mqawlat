@@ -4,13 +4,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { FileUpload } from '@/components/file-upload';
 import InputError from '@/components/input-error';
 import { PageHeader } from '@/components/page-header';
@@ -27,7 +20,6 @@ export default function UserEdit({ user }: Props) {
         email: user.email,
         password: '',
         password_confirmation: '',
-        permission: user.permission || '',
         avatar: null as File | null,
     });
 
@@ -47,7 +39,7 @@ export default function UserEdit({ user }: Props) {
         <>
             <Head title={t('users.edit')} />
             <div className="mx-auto max-w-2xl space-y-4">
-                <PageHeader title={`${t('users.edit')}: ${user.name}`} />
+                <PageHeader title={t('users.edit')} />
                 <Card>
                     <CardContent className="pt-6">
                         <form onSubmit={handleSubmit} className="space-y-4">
@@ -76,9 +68,7 @@ export default function UserEdit({ user }: Props) {
                                     <InputError message={errors.email} />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>
-                                        {t('users.newPasswordKeep')}
-                                    </Label>
+                                    <Label>{t('users.newPasswordKeep')}</Label>
                                     <Input
                                         type="password"
                                         value={data.password}
@@ -106,41 +96,18 @@ export default function UserEdit({ user }: Props) {
                                         message={errors.password_confirmation}
                                     />
                                 </div>
-                                <div className="space-y-2">
-                                    <Label>{t('common.role')} *</Label>
-                                    <Select
-                                        value={data.permission}
-                                        onValueChange={(v) =>
-                                            setData('permission', v)
-                                        }
-                                    >
-                                        <SelectTrigger>
-                                            <SelectValue placeholder={t('users.selectRole')} />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="admin">
-                                                {t('users.admin')}
-                                            </SelectItem>
-                                            <SelectItem value="user">
-                                                {t('users.user')}
-                                            </SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    <InputError message={errors.permission} />
-                                </div>
                             </div>
 
                             <FileUpload
                                 name="avatar"
                                 label={t('users.avatar')}
-                                currentUrl={user.avatar}
                                 onChange={(file) => setData('avatar', file)}
                             />
                             <InputError message={errors.avatar} />
 
                             <div className="flex gap-2">
                                 <Button type="submit" disabled={processing}>
-                                    {t('common.update')}
+                                    {t('common.save')}
                                 </Button>
                                 <Button variant="outline" asChild>
                                     <Link href="/users">

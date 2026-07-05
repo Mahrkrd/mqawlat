@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/table';
 import { useFlashToast } from '@/hooks/use-flash-toast';
 import { useNumerals } from '@/hooks/use-numerals';
+import { usePermissions } from '@/hooks/use-permissions';
 import type { PaginatedData, Currency } from '@/types/models';
 
 interface Props {
@@ -30,6 +31,7 @@ interface Props {
 export default function CurrenciesIndex({ currencies }: Props) {
     const { t } = useTranslation();
     const { fmt } = useNumerals();
+    const { canWrite } = usePermissions();
     const [deleteId, setDeleteId] = useState<number | null>(null);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [editName, setEditName] = useState('');
@@ -89,44 +91,52 @@ export default function CurrenciesIndex({ currencies }: Props) {
             <div className="space-y-4">
                 <PageHeader title={t('currencies.title')} />
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>{t('currencies.addNew')}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <form
-                            onSubmit={handleCreate}
-                            className="flex flex-col gap-3 sm:flex-row sm:items-end sm:flex-wrap"
-                        >
-                            <div className="space-y-2">
-                                <Label>{t('currencies.currencyName')} *</Label>
-                                <Input
-                                    value={data.name}
-                                    onChange={(e) =>
-                                        setData('name', e.target.value)
-                                    }
-                                    placeholder={t('currencies.namePlaceholder')}
-                                    className="w-full sm:w-48"
-                                />
-                                <InputError message={errors.name} />
-                            </div>
-                            <div className="space-y-2">
-                                <Label>{t('currencies.exchangeRate')} *</Label>
-                                <NumericInput
-                                    value={data.rate}
-                                    onValueChange={(v) => setData('rate', v)}
-                                    placeholder="0.00"
-                                    className="w-full sm:w-40"
-                                />
-                                <InputError message={errors.rate} />
-                            </div>
-                            <Button type="submit" disabled={processing}>
-                                <Plus className="ml-2 h-4 w-4" />
-                                {t('common.add')}
-                            </Button>
-                        </form>
-                    </CardContent>
-                </Card>
+                {canWrite && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>{t('currencies.addNew')}</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <form
+                                onSubmit={handleCreate}
+                                className="flex flex-col gap-3 sm:flex-row sm:items-end sm:flex-wrap"
+                            >
+                                <div className="space-y-2">
+                                    <Label>
+                                        {t('currencies.currencyName')} *
+                                    </Label>
+                                    <Input
+                                        value={data.name}
+                                        onChange={(e) =>
+                                            setData('name', e.target.value)
+                                        }
+                                        placeholder={t(
+                                            'currencies.namePlaceholder',
+                                        )}
+                                        className="w-full sm:w-48"
+                                    />
+                                    <InputError message={errors.name} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>
+                                        {t('currencies.exchangeRate')} *
+                                    </Label>
+                                    <NumericInput
+                                        value={data.rate}
+                                        onValueChange={(v) => setData('rate', v)}
+                                        placeholder="0.00"
+                                        className="w-full sm:w-40"
+                                    />
+                                    <InputError message={errors.rate} />
+                                </div>
+                                <Button type="submit" disabled={processing}>
+                                    <Plus className="ml-2 h-4 w-4" />
+                                    {t('common.add')}
+                                </Button>
+                            </form>
+                        </CardContent>
+                    </Card>
+                )}
 
                 <Table>
                     <TableHeader>
@@ -201,28 +211,32 @@ export default function CurrenciesIndex({ currencies }: Props) {
                                                 {fmt(currency.rate)}
                                             </TableCell>
                                             <TableCell>
-                                                <div className="flex gap-1">
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        onClick={() =>
-                                                            startEdit(currency)
-                                                        }
-                                                    >
-                                                        <Pencil className="h-4 w-4" />
-                                                    </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        onClick={() =>
-                                                            setDeleteId(
-                                                                currency.id,
-                                                            )
-                                                        }
-                                                    >
-                                                        <Trash2 className="h-4 w-4 text-destructive" />
-                                                    </Button>
-                                                </div>
+                                                {canWrite && (
+                                                    <div className="flex gap-1">
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            onClick={() =>
+                                                                startEdit(
+                                                                    currency,
+                                                                )
+                                                            }
+                                                        >
+                                                            <Pencil className="h-4 w-4" />
+                                                        </Button>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            onClick={() =>
+                                                                setDeleteId(
+                                                                    currency.id,
+                                                                )
+                                                            }
+                                                        >
+                                                            <Trash2 className="h-4 w-4 text-destructive" />
+                                                        </Button>
+                                                    </div>
+                                                )}
                                             </TableCell>
                                         </>
                                     )}

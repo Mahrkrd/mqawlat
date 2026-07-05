@@ -1,10 +1,16 @@
 import { Link, usePage } from '@inertiajs/react';
+<<<<<<< HEAD
 import { useTranslation } from 'react-i18next';
 import { LogOut, Eye } from 'lucide-react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { LanguageSwitcher } from '@/components/language-switcher';
+=======
+import { LogOut } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+>>>>>>> a9fd9ad4fb5ca635f04f854c690c32e9cea5d3b1
 import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/sonner';
+import { useAutoRefresh } from '@/hooks/use-auto-refresh';
 import { useFlashToast } from '@/hooks/use-flash-toast';
 import { useSyncLocale } from '@/hooks/use-sync-locale';
 
@@ -16,14 +22,19 @@ export default function CustomerPortalLayout({
     const { t } = useTranslation();
     const { auth, clientSettings } = usePage<{
         auth: { customer: { name: string } };
+<<<<<<< HEAD
         clientSettings?: {
             system_name: string | null;
             system_icon: string | null;
         };
+=======
+        clientSettings: { system_name: string | null } | null;
+>>>>>>> a9fd9ad4fb5ca635f04f854c690c32e9cea5d3b1
     }>().props;
 
     useSyncLocale();
     useFlashToast();
+    useAutoRefresh();
 
     const systemName =
         clientSettings?.system_name || t('customerPortal.title');
@@ -32,6 +43,7 @@ export default function CustomerPortalLayout({
 
     return (
         <div className="min-h-screen bg-background">
+<<<<<<< HEAD
             <header className="sticky top-0 z-40 border-b border-border/60 bg-card/70 backdrop-blur-xl">
                 <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
                     <div className="flex min-w-0 items-center gap-3">
@@ -67,6 +79,19 @@ export default function CustomerPortalLayout({
                                 {customerName}
                             </span>
                         </div>
+=======
+            <header className="border-b bg-card">
+                <div className="container mx-auto flex items-center justify-between px-4 py-3">
+                    <h1 className="text-lg font-bold">
+                        {clientSettings?.system_name
+                            ? `${t('customerPortal.title')} - ${clientSettings.system_name}`
+                            : t('customerPortal.title')}
+                    </h1>
+                    <div className="flex items-center gap-4">
+                        <span className="text-sm text-muted-foreground">
+                            {auth?.customer?.name}
+                        </span>
+>>>>>>> a9fd9ad4fb5ca635f04f854c690c32e9cea5d3b1
                         <Link href="/portal/logout" method="post" as="button">
                             <Button variant="ghost" size="sm" className="gap-2">
                                 <LogOut className="size-4" />

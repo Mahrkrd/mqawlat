@@ -1,11 +1,13 @@
 import { Head, useForm } from '@inertiajs/react';
+import { Monitor, Moon, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { FileUpload } from '@/components/file-upload';
+import InputError from '@/components/input-error';
+import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { FileUpload } from '@/components/file-upload';
-import { Switch } from '@/components/ui/switch';
 import {
     Select,
     SelectContent,
@@ -13,17 +15,16 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import InputError from '@/components/input-error';
 import { Toaster } from '@/components/ui/sonner';
+import { Switch } from '@/components/ui/switch';
+import { useAppearance  } from '@/hooks/use-appearance';
+import type {Appearance} from '@/hooks/use-appearance';
 import { useFlashToast } from '@/hooks/use-flash-toast';
-import { useAppearance, type Appearance } from '@/hooks/use-appearance';
-import { PageHeader } from '@/components/page-header';
-import { Monitor, Moon, Sun } from 'lucide-react';
 import type { Client } from '@/types/auth';
 
 interface Props {
     client: Client;
-    isSuperAdmin: boolean;
+    canEdit: boolean;
 }
 
 const themes = (t: (key: string) => string): { value: Appearance; label: string; icon: typeof Sun }[] => [
@@ -32,7 +33,7 @@ const themes = (t: (key: string) => string): { value: Appearance; label: string;
     { value: 'system', label: t('settings.themeSystem'), icon: Monitor },
 ];
 
-export default function SettingsIndex({ client, isSuperAdmin }: Props) {
+export default function SettingsIndex({ client, canEdit }: Props) {
     const { t } = useTranslation();
     useFlashToast();
 
@@ -64,8 +65,8 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
             <div className="mx-auto max-w-2xl space-y-6">
                 <PageHeader title={t('settings.title')} />
 
-                {/* System Branding - Super Admin Only */}
-                {isSuperAdmin && (
+                {/* System Branding - editable by operational staff (Admin) */}
+                {canEdit && (
                     <Card>
                         <CardHeader>
                             <CardTitle>{t('settings.systemBranding')}</CardTitle>
@@ -119,8 +120,8 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
                     </Card>
                 )}
 
-                {/* Email Reports - Super Admin Only */}
-                {isSuperAdmin && (
+                {/* Email Reports - editable by operational staff (Admin) */}
+                {canEdit && (
                     <Card>
                         <CardHeader>
                             <CardTitle>{t('settings.emailReports')}</CardTitle>
@@ -301,11 +302,13 @@ export default function SettingsIndex({ client, isSuperAdmin }: Props) {
                                 <InputError message={errors.report_stamp} />
                             </div>
 
-                            <div className="flex gap-2 pt-2">
-                                <Button type="submit" disabled={processing}>
-                                    {t('settings.saveSettings')}
-                                </Button>
-                            </div>
+                            {canEdit && (
+                                <div className="flex gap-2 pt-2">
+                                    <Button type="submit" disabled={processing}>
+                                        {t('settings.saveSettings')}
+                                    </Button>
+                                </div>
+                            )}
                         </form>
                     </CardContent>
                 </Card>
