@@ -129,8 +129,11 @@ class DashboardController extends Controller
             ->get()
             ->each(fn ($row) => $addNet((int) $row->currency_id, (int) $row->cid, -(float) $row->total));
 
+        // Only unpaid invoices are owed; a paid invoice is settled and must not
+        // inflate the outstanding debt.
         $this->scopeViewable(Invoice::query())
             ->whereNotNull('customer_id')
+            ->where('payment_status', '!=', 'paid')
             ->groupBy('customer_id', 'currency_id')
             ->selectRaw('customer_id as cid, currency_id, SUM(total_price) as total')
             ->get()

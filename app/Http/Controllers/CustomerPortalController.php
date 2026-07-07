@@ -29,7 +29,8 @@ class CustomerPortalController extends Controller
             $deposits = $customer->transactions()->whereHas('transactionType', fn($q) => $q->where('operation', '+'))->where('currency_id', $currency->id)->sum('amount');
             $withdrawals = $customer->transactions()->whereHas('transactionType', fn($q) => $q->where('operation', '-'))->where('currency_id', $currency->id)->sum('amount');
             $totalExpenses = $customer->expenses()->where('currency_id', $currency->id)->sum('amount');
-            $totalInvoices = $customer->invoices()->where('currency_id', $currency->id)->sum('total_price');
+            // Only unpaid invoices are owed; paid invoices are settled, not debt.
+            $totalInvoices = $customer->invoices()->where('currency_id', $currency->id)->where('payment_status', '!=', 'paid')->sum('total_price');
             $balances[$currency->name] = [
                 'deposits' => $deposits,
                 'withdrawals' => $withdrawals,

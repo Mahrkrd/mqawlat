@@ -86,10 +86,12 @@ class CustomerController extends Controller
             $add((int) $row->cid, $row->currency_id, -(float) $row->total);
         }
 
-        // Invoices reduce the balance.
+        // Unpaid invoices reduce the balance (they are money still owed). A
+        // "paid" invoice is already settled, so it must NOT be counted as debt.
         $invoices = DB::table('invoices')
             ->whereIn('customer_id', $customerIds)
             ->whereNull('deleted_at')
+            ->where('payment_status', '!=', 'paid')
             ->groupBy('customer_id', 'currency_id')
             ->selectRaw('customer_id as cid, currency_id, SUM(total_price) as total')
             ->get();
@@ -132,7 +134,8 @@ class CustomerController extends Controller
             $deposits = $customer->transactions()->whereHas('transactionType', fn($q) => $q->where('operation', '+'))->where('currency_id', $currency->id)->sum('amount');
             $withdrawals = $customer->transactions()->whereHas('transactionType', fn($q) => $q->where('operation', '-'))->where('currency_id', $currency->id)->sum('amount');
             $totalExpenses = $customer->expenses()->where('currency_id', $currency->id)->sum('amount');
-            $totalInvoices = $customer->invoices()->where('currency_id', $currency->id)->sum('total_price');
+            // Only unpaid invoices are owed; paid invoices are settled, not debt.
+            $totalInvoices = $customer->invoices()->where('currency_id', $currency->id)->where('payment_status', '!=', 'paid')->sum('total_price');
             $balances[$currency->name] = [
                 'deposits' => $deposits,
                 'withdrawals' => $withdrawals,
