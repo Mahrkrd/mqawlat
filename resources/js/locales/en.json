@@ -89,6 +89,8 @@
         "rememberMe": "Remember me",
         "forgotPassword": "Forgot your password?",
         "loginTitle": "Log in",
+        "customerPrompt": "Are you a customer?",
+        "customerLogin": "Log in to your portal",
         "register": "Register",
         "verifyEmail": "Verify email",
         "resetPassword": "Reset password",
@@ -326,7 +328,9 @@
         "balances": "Balances",
         "loginDescription": "Sign in to view your invoices and transactions",
         "exportExpenses": "Export expenses",
-        "exportTransactions": "Export transactions"
+        "exportTransactions": "Export transactions",
+        "readOnly": "View only",
+        "accountSummary": "Account summary"
     },
     "flash": {
         "customerCreated": "Customer added successfully",

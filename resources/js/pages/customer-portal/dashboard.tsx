@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+import { Eye, Download } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Pagination } from '@/components/pagination';
 import { StatusBadge } from '@/components/status-badge';
@@ -15,7 +16,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useNumerals } from '@/hooks/use-numerals';
 import { formatDate } from '@/lib/date';
-import { getCurrencyLabel } from '@/lib/currency';
+import { getCurrencyLabel, getCurrencyLabelByName } from '@/lib/currency';
 import { isRtlLanguage } from '@/lib/i18n';
 import { getTransactionTypeLabel } from '@/lib/transaction-types';
 import type { Customer } from '@/types/auth';
@@ -58,6 +59,43 @@ export default function PortalDashboard({
         <>
             <Head title={customer.name} />
             <div className="space-y-6">
+<<<<<<< HEAD
+                <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-card to-[color-mix(in_oklch,var(--primary)_12%,var(--card))] p-6 shadow-[var(--shadow-soft)]">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                        <div className="min-w-0">
+                            <p className="text-sm text-muted-foreground">
+                                {t('customerPortal.welcome')}
+                            </p>
+                            <h1 className="mt-0.5 truncate text-2xl font-bold tracking-tight sm:text-3xl">
+                                {customer.name}
+                            </h1>
+                            {customer.phone && (
+                                <p className="mt-1 text-sm text-muted-foreground">
+                                    {customer.phone}
+                                </p>
+                            )}
+                        </div>
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--gold)]/40 bg-[var(--gold)]/10 px-3 py-1 text-xs font-medium text-[var(--gold)]">
+                            <Eye className="size-3.5" />
+                            {t('customerPortal.readOnly')}
+                        </span>
+                    </div>
+                </div>
+
+                <h2 className="text-sm font-semibold text-muted-foreground">
+                    {t('customerPortal.accountSummary')}
+                </h2>
+
+                <div className="grid gap-4 md:grid-cols-3">
+                    {Object.entries(balances).map(([currency, data]) => (
+                        <Card
+                            key={currency}
+                            className="border-s-4 border-s-[var(--gold)] transition-shadow hover:shadow-[var(--shadow-elevated)]"
+                        >
+                            <CardHeader className="pb-2">
+                                <CardTitle className="text-sm">
+                                    {getCurrencyLabelByName(currency, t)}
+=======
                 <div className="min-w-0">
                     <h1 className="truncate text-xl font-bold tracking-tight sm:text-2xl">
                         {customer.name}
@@ -73,6 +111,7 @@ export default function PortalDashboard({
                             <CardHeader className="pb-2">
                                 <CardTitle className="text-sm">
                                     {getCurrencyLabel({ name: currency }, t)}
+>>>>>>> a9fd9ad4fb5ca635f04f854c690c32e9cea5d3b1
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-1 text-sm">
@@ -100,14 +139,28 @@ export default function PortalDashboard({
                                 </div>
                                 <div className="flex justify-between border-t pt-1 font-bold">
                                     <span>{t('customers.balance')}:</span>
+<<<<<<< HEAD
+                                    <span>
+                                        {fmt(Math.max(0, data.balance))}
+                                    </span>
+=======
                                     <span>{fmt(Math.max(0, data.balance))}</span>
+>>>>>>> a9fd9ad4fb5ca635f04f854c690c32e9cea5d3b1
                                 </div>
                                 <div
                                     className={`flex justify-between font-bold ${data.balance < 0 ? 'text-destructive' : 'text-muted-foreground'}`}
                                 >
                                     <span>{t('customers.debt')}:</span>
                                     <span>
+<<<<<<< HEAD
+                                        {fmt(
+                                            data.balance < 0
+                                                ? -data.balance
+                                                : 0,
+                                        )}
+=======
                                         {fmt(data.balance < 0 ? -data.balance : 0)}
+>>>>>>> a9fd9ad4fb5ca635f04f854c690c32e9cea5d3b1
                                     </span>
                                 </div>
                             </CardContent>
@@ -115,14 +168,16 @@ export default function PortalDashboard({
                     ))}
                 </div>
 
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <Button asChild variant="outline">
                         <a href="/portal/expenses/export">
+                            <Download className="size-4" />
                             {t('customerPortal.exportExpenses')}
                         </a>
                     </Button>
                     <Button asChild variant="outline">
                         <a href="/portal/transactions/export">
+                            <Download className="size-4" />
                             {t('customerPortal.exportTransactions')}
                         </a>
                     </Button>
@@ -131,6 +186,15 @@ export default function PortalDashboard({
                 <Tabs defaultValue="invoices" dir={dir}>
                     <TabsList>
                         <TabsTrigger value="invoices">
+<<<<<<< HEAD
+                            {t('common.invoices')} ({invoices.total})
+                        </TabsTrigger>
+                        <TabsTrigger value="expenses">
+                            {t('common.expenses')} ({expenses.total})
+                        </TabsTrigger>
+                        <TabsTrigger value="transactions">
+                            {t('common.transactions')} ({transactions.total})
+=======
                             {t('customers.tabs.invoices')} ({invoices.total})
                         </TabsTrigger>
                         <TabsTrigger value="expenses">
@@ -139,6 +203,7 @@ export default function PortalDashboard({
                         <TabsTrigger value="transactions">
                             {t('customers.tabs.transactions')} (
                             {transactions.total})
+>>>>>>> a9fd9ad4fb5ca635f04f854c690c32e9cea5d3b1
                         </TabsTrigger>
                     </TabsList>
 

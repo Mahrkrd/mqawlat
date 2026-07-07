@@ -23,6 +23,9 @@ class CustomerPortalController extends Controller
         $currencies = Currency::where('client_id', $customer->client_id)->get();
         $balances = [];
         foreach ($currencies as $currency) {
+            // Same formula the admin customer profile uses, so the debt the
+            // customer sees here matches exactly:
+            // balance = deposits - withdrawals - expenses - invoices.
             $deposits = $customer->transactions()->whereHas('transactionType', fn($q) => $q->where('operation', '+'))->where('currency_id', $currency->id)->sum('amount');
             $withdrawals = $customer->transactions()->whereHas('transactionType', fn($q) => $q->where('operation', '-'))->where('currency_id', $currency->id)->sum('amount');
             $totalExpenses = $customer->expenses()->where('currency_id', $currency->id)->sum('amount');
