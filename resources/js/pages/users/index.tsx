@@ -149,5 +149,5 @@ export default function UsersIndex({ users }: Props) {
 }
 
 UsersIndex.layout = {
-    breadcrumbs: [{ title: 'Users', href: '/users' }],
+    breadcrumbs: [{ title: 'users.title', href: '/users' }],
 };

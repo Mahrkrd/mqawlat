@@ -117,7 +117,7 @@ class InvoiceController extends Controller
             'margin_left' => 0,
             'margin_right' => 0,
             'margin_top' => 0,
-            'margin_bottom' => 18,
+            'margin_bottom' => 24,
             'fontDir' => array_merge($defaultConfig['fontDir'], [storage_path('fonts')]),
             'fontdata' => $defaultFontConfig['fontdata'] + [
                 'vazirmatn' => [

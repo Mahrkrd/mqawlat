@@ -2,8 +2,7 @@
 
 namespace App\Concerns;
 
-use App\Models\User;
-use Illuminate\Validation\Rule;
+use App\Rules\UniqueLoginEmail;
 
 trait ProfileValidationRules
 {
@@ -42,9 +41,8 @@ trait ProfileValidationRules
             'string',
             'email',
             'max:255',
-            $userId === null
-                ? Rule::unique(User::class)
-                : Rule::unique(User::class)->ignore($userId),
+            // Globally unique across staff AND customer logins (see UniqueLoginEmail).
+            new UniqueLoginEmail(ignoreUserId: $userId),
         ];
     }
 }

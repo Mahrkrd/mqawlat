@@ -347,5 +347,5 @@ export default function SettingsIndex({ client, canEdit }: Props) {
 }
 
 SettingsIndex.layout = {
-    breadcrumbs: [{ title: 'الإعدادات', href: '/settings' }],
+    breadcrumbs: [{ title: 'settings.title', href: '/settings' }],
 };

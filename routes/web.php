@@ -89,9 +89,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 // Customer portal (separate `customer` guard — fully isolated from the admin app).
+// Login is unified at `/login` (see FortifyServiceProvider): the single staff/
+// customer form authenticates portal customers on the `customer` guard. The old
+// `/portal/login` URL now just funnels to that one page.
 Route::prefix('portal')->name('portal.')->group(function () {
-    Route::get('login', [CustomerAuthController::class, 'create'])->name('login');
-    Route::post('login', [CustomerAuthController::class, 'store'])->name('login.store');
+    Route::redirect('login', '/login')->name('login');
 
     Route::middleware(['auth:customer'])->group(function () {
         Route::post('logout', [CustomerAuthController::class, 'destroy'])->name('logout');

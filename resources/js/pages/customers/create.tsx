@@ -76,6 +76,7 @@ export default function CustomerCreate() {
                                     <Label>{t('customers.loginEmail')} *</Label>
                                     <Input
                                         type="email"
+                                        required
                                         value={data.login_email}
                                         onChange={(e) =>
                                             setData(
@@ -90,6 +91,7 @@ export default function CustomerCreate() {
                                     <Label>{t('customers.loginPassword')} *</Label>
                                     <Input
                                         type="password"
+                                        required
                                         value={data.login_password}
                                         onChange={(e) =>
                                             setData(

@@ -76,6 +76,7 @@ export default function CustomerEdit({ customer }: { customer: Customer }) {
                                     <Label>{t('customers.loginEmail')} *</Label>
                                     <Input
                                         type="email"
+                                        required
                                         value={data.login_email}
                                         onChange={(e) =>
                                             setData(
@@ -84,6 +85,7 @@ export default function CustomerEdit({ customer }: { customer: Customer }) {
                                             )
                                         }
                                     />
+                                    <InputError message={errors.login_email} />
                                 </div>
                                 <div className="space-y-2">
                                     <Label>
@@ -98,6 +100,9 @@ export default function CustomerEdit({ customer }: { customer: Customer }) {
                                                 e.target.value,
                                             )
                                         }
+                                    />
+                                    <InputError
+                                        message={errors.login_password}
                                     />
                                 </div>
                             </div>
