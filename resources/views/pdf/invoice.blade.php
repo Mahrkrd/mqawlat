@@ -342,8 +342,13 @@
         .items tbody td.amount { text-align: {{ $endSide }}; color: #14171d; font-weight: bold; width: 28mm; }
         .items .empty td { text-align: center; color: #b0b6c0; padding: 9mm; font-style: italic; }
 
+        /* Everything after the items table is kept together and, if it doesn't
+           fit under the table, moves cleanly to the next page (div-level avoid is
+           reliable in mPDF; table-level is not). */
+        .tail { page-break-inside: avoid; }
+
         /* Notes + totals */
-        .foot { width: 100%; margin-top: 5mm; page-break-inside: avoid; }
+        .foot { width: 100%; margin-top: 5mm; }
         .foot td { vertical-align: top; }
         .foot .notes-cell { width: 52%; }
         .foot .totals-cell { width: 40%; }
@@ -369,10 +374,10 @@
         }
         .totals .grand .tl { color: #14171d; font-size: 10.5pt; font-weight: bold; }
         .totals .grand .tv { color: #0f766e; font-size: 15pt; font-weight: bold; }
-        .totals .cur { color: #98a0ad; font-size: 8pt; font-weight: normal; }
+        .totals .cur { display: block; color: #98a0ad; font-size: 8pt; font-weight: normal; margin-top: 0.5mm; }
 
         /* Signatures + closing */
-        .signs { width: 100%; margin-top: 10mm; page-break-inside: avoid; }
+        .signs { width: 100%; margin-top: 10mm; }
         .signs td { width: 50%; vertical-align: bottom; }
         .sign-line {
             width: 56mm;
@@ -558,6 +563,7 @@
         </table>
     </div>
 
+    <div class="tail">
     <table class="foot">
         <tr>
             <td class="notes-cell">
@@ -610,6 +616,7 @@
         <div class="dot"></div>
         <div class="word">{{ $T['thank_you'] }}</div>
     </div>
+    </div>{{-- /.tail --}}
 </div>
 </body>
 </html>
