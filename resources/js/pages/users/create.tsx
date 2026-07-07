@@ -114,7 +114,7 @@ export default function UserCreate() {
 
 UserCreate.layout = {
     breadcrumbs: [
-        { title: 'المستخدمين', href: '/users' },
-        { title: 'إضافة مستخدم', href: '/users/create' },
+        { title: 'users.title', href: '/users' },
+        { title: 'users.add', href: '/users/create' },
     ],
 };

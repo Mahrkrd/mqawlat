@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { LogOut } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { LanguageSwitcher } from '@/components/language-switcher';
 import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/sonner';
 import { useAutoRefresh } from '@/hooks/use-auto-refresh';
@@ -31,7 +32,8 @@ export default function CustomerPortalLayout({
                             ? `${t('customerPortal.title')} - ${clientSettings.system_name}`
                             : t('customerPortal.title')}
                     </h1>
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2 sm:gap-4">
+                        <LanguageSwitcher />
                         <span className="text-sm text-muted-foreground">
                             {auth?.customer?.name}
                         </span>

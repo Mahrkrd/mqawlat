@@ -95,5 +95,6 @@
     "Previous": "السابق",
     "Next": "التالي",
     "Welcome back": "مرحباً بعودتك",
-    "Sign in to your account": "سجل الدخول إلى حسابك"
+    "Sign in to your account": "سجل الدخول إلى حسابك",
+    "This email is already used by another account.": "هذا البريد الإلكتروني مستخدم بالفعل من قبل حساب آخر."
 }

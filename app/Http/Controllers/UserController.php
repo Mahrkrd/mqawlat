@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Rules\UniqueLoginEmail;
 use App\Support\ClientProvisioner;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class UserController extends Controller
@@ -36,7 +36,7 @@ class UserController extends Controller
             'name' => 'required|string|max:120',
             // Login emails are globally unique — no user may reuse another
             // user's email or an existing customer login email.
-            'email' => ['required', 'email', Rule::unique('users', 'email'), Rule::unique('customers', 'login_email')],
+            'email' => ['required', 'email', new UniqueLoginEmail()],
             'password' => 'required|string|min:8|confirmed',
             'permission' => 'required|in:admin,user',
             'avatar' => 'nullable|image|max:2048',
@@ -69,7 +69,7 @@ class UserController extends Controller
 
         $data = $request->validate([
             'name' => 'required|string|max:120',
-            'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id), Rule::unique('customers', 'login_email')],
+            'email' => ['required', 'email', new UniqueLoginEmail(ignoreUserId: $user->id)],
             'password' => 'nullable|string|min:8|confirmed',
             'avatar' => 'nullable|image|max:2048',
         ]);

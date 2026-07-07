@@ -260,5 +260,5 @@ export default function CurrenciesIndex({ currencies }: Props) {
 }
 
 CurrenciesIndex.layout = {
-    breadcrumbs: [{ title: 'العملات', href: '/currencies' }],
+    breadcrumbs: [{ title: 'currencies.title', href: '/currencies' }],
 };

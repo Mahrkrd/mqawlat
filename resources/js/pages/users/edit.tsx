@@ -125,7 +125,7 @@ export default function UserEdit({ user }: Props) {
 
 UserEdit.layout = {
     breadcrumbs: [
-        { title: 'المستخدمين', href: '/users' },
-        { title: 'تعديل مستخدم', href: '#' },
+        { title: 'users.title', href: '/users' },
+        { title: 'users.edit', href: '#' },
     ],
 };

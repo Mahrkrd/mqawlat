@@ -36,6 +36,7 @@ class OldDatabaseSeeder extends Seeder
   {
     $rows = $oldDb->query("SELECT * FROM clients")->fetchAll(PDO::FETCH_ASSOC);
     foreach ($rows as $row) {
+
       DB::table('clients')->insert($row);
     }
     $this->command->info("  Imported clients: " . count($rows) . " rows");

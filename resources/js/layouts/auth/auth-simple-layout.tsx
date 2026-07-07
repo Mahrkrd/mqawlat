@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import { LanguageSwitcher } from '@/components/language-switcher';
 import type { AuthLayoutProps } from '@/types';
 
 export default function AuthSimpleLayout({
@@ -9,6 +10,10 @@ export default function AuthSimpleLayout({
 }: AuthLayoutProps) {
     return (
         <div className="relative flex min-h-svh flex-col items-center justify-center gap-6 overflow-hidden bg-background p-6 md:p-10">
+            {/* Language switcher — lets visitors pick their language before signing in */}
+            <div className="absolute top-4 end-4 z-10">
+                <LanguageSwitcher />
+            </div>
             {/* Aurora glow blobs */}
             <div
                 aria-hidden
