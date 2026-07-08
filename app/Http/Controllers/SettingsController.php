@@ -14,20 +14,26 @@ class SettingsController extends Controller
         $user = Auth::guard('web')->user();
         $client = Client::find($user->client_id);
 
-        // Admin/user staff may edit settings; Super Admin views them read-only.
+        // Admin/user staff and the Super Admin may all edit their own workspace
+        // branding here. (This is a settings-page UI flag only — it does not grant
+        // the Super Admin write access to business data, which stays role-gated.)
         return Inertia::render('settings/index', [
             'client' => $client,
-            'canEdit' => $user->isAdmin(),
+            'canEdit' => $user->isAdmin() || $user->isSuperAdmin(),
         ]);
     }
 
 
     public function update(UpdateSettingsRequest $request)
     {
-        // The route is restricted to admin|user, so a read-only Super Admin never
-        // reaches this action. Operational staff may edit all client settings.
+        // Admin/user staff and the Super Admin may each edit their own workspace
+        // branding. Every such account owns a Client row; guard defensively in case
+        // one is missing (e.g. a Super Admin not yet re-seeded with a workspace).
         $user = Auth::guard('web')->user();
         $client = Client::find($user->client_id);
+
+        abort_unless($client, 403);
+
         $data = $request->validated();
 
         foreach (['system_icon', 'favicon'] as $fileField) {

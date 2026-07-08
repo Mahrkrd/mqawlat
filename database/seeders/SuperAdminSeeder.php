@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Support\ClientProvisioner;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
 
@@ -22,21 +23,31 @@ class SuperAdminSeeder extends Seeder
     {
         Role::firstOrCreate(['name' => 'super_admin']);
 
+        // Preserve any existing Super Admin's workspace so re-running this seeder
+        // never orphans it or provisions a duplicate. (The user row is replaced
+        // below to reset identity/credentials, but the workspace is reused.)
+        $existingClientId = User::role('super_admin')->value('client_id');
+
         // Remove the old edit-capable Super Admin login(s).
         User::role('super_admin')->get()->each->delete();
 
-        // Super Admin owns no workspace (client_id null) — it only manages accounts.
         $superAdmin = User::firstOrCreate(
             ['email' => 'superadmin@4mbsoft.com'],
             [
                 'name' => 'Super Admin',
                 'password' => 'SuperAdmin#2026',
                 'permission' => 'super_admin',
-                'client_id' => null,
                 'email_verified_at' => now(),
             ],
         );
 
         $superAdmin->syncRoles(['super_admin']);
+
+        // The Super Admin owns its own workspace so it can manage its own branding
+        // on the settings page (its all-workspaces read access comes from the role,
+        // not from client_id). Reuse the prior workspace if there was one; otherwise
+        // provision a fresh one. This keeps re-runs idempotent — no duplicate clients.
+        $clientId = $existingClientId ?? ClientProvisioner::provision('Super Admin')->id;
+        $superAdmin->update(['client_id' => $clientId]);
     }
 }

@@ -10,14 +10,16 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // Super Admin — owns no workspace (client_id null). Read-only across the
-        // app; its only job is creating/deleting user accounts.
+        // Super Admin — a read-only observer across ALL workspaces (that behaviour
+        // is driven by the super_admin role, not by client_id). It still owns its
+        // own workspace so it can manage its own branding on the settings page.
+        $superClient = ClientProvisioner::provision('Super Admin');
         $superAdmin = User::create([
             'name' => 'Super Admin',
             'email' => 'superadmin@4mbsoft.com',
             'password' => 'SuperAdmin#2026',
             'permission' => 'super_admin',
-            'client_id' => null,
+            'client_id' => $superClient->id,
             'email_verified_at' => now(),
         ]);
         $superAdmin->assignRole('super_admin');

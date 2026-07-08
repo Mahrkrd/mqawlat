@@ -34,8 +34,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('expenses', ExpenseController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
 
         Route::resource('transactions', TransactionController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
-
-        Route::post('settings', [SettingsController::class, 'update'])->name('settings.update');
     });
 
     // ---------------------------------------------------------------------
@@ -56,12 +54,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
     });
 
-    // Settings page is viewable by all staff roles. Admin/user manage their own
-    // workspace branding here; the workspace-less Super Admin may still open the
-    // page for the (client-side) Appearance/theme controls. Saving branding stays
-    // in the WRITE group above (settings.update, admin|user only).
+    // Settings page — viewable and saveable by all staff roles, including the
+    // Super Admin, which owns its own workspace and so manages its own branding
+    // (system name / icon / favicon) here just like Admin/user. Note this is the
+    // ONLY write route open to the Super Admin: business-data mutations remain in
+    // the WRITE group above (role:admin|user), so the Super Admin still 403s there.
     Route::middleware('role:super_admin|admin|user')->group(function () {
         Route::get('settings', [SettingsController::class, 'edit'])->name('settings.edit');
+        Route::post('settings', [SettingsController::class, 'update'])->name('settings.update');
     });
 
     // ---------------------------------------------------------------------
