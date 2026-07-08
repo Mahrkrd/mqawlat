@@ -4,7 +4,6 @@ use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingsController;
@@ -34,8 +33,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::resource('expenses', ExpenseController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
 
-        Route::resource('expense-categories', ExpenseCategoryController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
-
         Route::resource('transactions', TransactionController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
 
         Route::post('settings', [SettingsController::class, 'update'])->name('settings.update');
@@ -53,17 +50,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('expenses/export', [ExpenseController::class, 'export'])->name('expenses.export');
         Route::resource('expenses', ExpenseController::class)->only(['index']);
 
-        Route::resource('expense-categories', ExpenseCategoryController::class)->only(['index']);
-
         Route::get('transactions/export', [TransactionController::class, 'export'])->name('transactions.export');
         Route::resource('transactions', TransactionController::class)->only(['index']);
 
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
     });
 
-    // Settings belong to a workspace, so only Admin/user (who own one) may view
-    // them — the workspace-less Super Admin does not.
-    Route::middleware('role:admin|user')->group(function () {
+    // Settings page is viewable by all staff roles. Admin/user manage their own
+    // workspace branding here; the workspace-less Super Admin may still open the
+    // page for the (client-side) Appearance/theme controls. Saving branding stays
+    // in the WRITE group above (settings.update, admin|user only).
+    Route::middleware('role:super_admin|admin|user')->group(function () {
         Route::get('settings', [SettingsController::class, 'edit'])->name('settings.edit');
     });
 

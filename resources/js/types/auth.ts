@@ -5,14 +5,9 @@ export type Client = {
     email: string | null;
     address: string | null;
     login_email: string | null;
-    report_header_bg: string | null;
-    report_stamp: string | null;
     system_name: string | null;
     system_icon: string | null;
     favicon: string | null;
-    email_report_enabled: boolean;
-    email_report_address: string | null;
-    email_report_frequency: 'daily' | 'weekly' | 'monthly';
 };
 
 export type User = {

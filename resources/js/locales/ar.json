@@ -8,7 +8,6 @@
         "settings": "الإعدادات",
         "users": "المستخدمون",
         "currencies": "العملات",
-        "expenseCategories": "فئات المصاريف",
         "customerPortal": "بوابة العملاء",
         "login": "تسجيل الدخول",
         "logout": "تسجيل الخروج",
@@ -251,14 +250,6 @@
         "usd": "دولار أمريكي",
         "iqd": "دينار عراقي"
     },
-    "expenseCategories": {
-        "title": "فئات المصروفات",
-        "placeholder": "اسم الفئة الجديدة...",
-        "nameRequired": "الرجاء إدخال اسم الفئة",
-        "delete": "حذف الفئة",
-        "deleteConfirm": "هل أنت متأكد من حذف هذه الفئة؟ لا يمكن التراجع عن هذا الإجراء.",
-        "noCategories": "لا توجد فئات"
-    },
     "customerPortal": {
         "title": "بوابة العملاء",
         "loginTitle": "تسجيل دخول العميل",
@@ -282,9 +273,6 @@
         "transactionCreated": "تم إضافة المعاملة بنجاح",
         "transactionUpdated": "تم تحديث المعاملة بنجاح",
         "transactionDeleted": "تم حذف المعاملة بنجاح",
-        "categoryCreated": "تم إضافة الفئة بنجاح",
-        "categoryUpdated": "تم تحديث الفئة بنجاح",
-        "categoryDeleted": "تم حذف الفئة بنجاح",
         "currencyCreated": "تم إضافة العملة بنجاح",
         "currencyUpdated": "تم تحديث العملة بنجاح",
         "currencyDeleted": "تم حذف العملة بنجاح",

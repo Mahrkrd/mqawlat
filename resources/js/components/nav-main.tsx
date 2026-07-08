@@ -16,7 +16,6 @@ const iconColors: Record<string, string> = {
     '/expenses': 'text-rose-400',
     '/transactions': 'text-emerald-400',
     '/reports': 'text-yellow-400',
-    '/expense-categories': 'text-orange-400',
     '/users': 'text-sky-400',
     '/settings': 'text-slate-300',
 };

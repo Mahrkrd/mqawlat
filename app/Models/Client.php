@@ -18,14 +18,9 @@ class Client extends Model
         'address',
         'login_email',
         'login_password',
-        'report_header_bg',
-        'report_stamp',
         'system_name',
         'system_icon',
         'favicon',
-        'email_report_enabled',
-        'email_report_address',
-        'email_report_frequency',
     ];
 
     protected $hidden = ['login_password'];
@@ -34,7 +29,6 @@ class Client extends Model
     {
         return [
             'login_password' => 'hashed',
-            'email_report_enabled' => 'boolean',
         ];
     }
 

@@ -15,12 +15,11 @@ class StoreExpenseRequest extends FormRequest
     {
         return [
             'title' => 'nullable|string|max:200',
-            'category_id' => 'required|exists:expense_categories,id',
+            'category' => 'required|string|max:255',
             'amount' => 'required|numeric|min:0',
             'currency_id' => 'required|exists:currencies,id',
             'customer_id' => 'required|exists:customers,id',
             'date' => 'nullable|date',
-            'note' => 'nullable|string',
             'photo' => 'nullable|image|max:5120',
         ];
     }

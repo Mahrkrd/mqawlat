@@ -23,7 +23,7 @@ class ExpenseController extends Controller
         $expenses = $this->scopeViewable(Expense::query())
             ->with(['category', 'currency', 'customer'])
             ->when($request->search, fn($q, $s) => $q->where('title', 'like', "%{$s}%"))
-            ->when($request->category_id, fn($q, $c) => $q->where('category_id', $c))
+            ->when($request->category, fn($q, $c) => $q->whereHas('category', fn($q) => $q->where('name', 'like', "%{$c}%")))
             ->when($request->currency_id, fn($q, $c) => $q->where('currency_id', $c))
             ->when($request->customer_id, fn($q, $c) => $q->where('customer_id', $c))
             ->when($request->from, fn($q, $d) => $q->where('date', '>=', $d))
@@ -34,10 +34,9 @@ class ExpenseController extends Controller
 
         return Inertia::render('expenses/index', [
             'expenses' => $expenses,
-            'categories' => $this->scopeViewable(ExpenseCategory::query())->get(),
             'currencies' => $this->scopeViewable(Currency::query())->get(),
             'customers' => $this->scopeViewable(Customer::query())->select('id', 'name')->get(),
-            'filters' => $request->only('search', 'category_id', 'currency_id', 'customer_id', 'from', 'to'),
+            'filters' => $request->only('search', 'category', 'currency_id', 'customer_id', 'from', 'to'),
         ]);
     }
 
@@ -45,7 +44,6 @@ class ExpenseController extends Controller
     {
         $clientId = Auth::user()->client_id;
         return Inertia::render('expenses/create', [
-            'categories' => ExpenseCategory::where('client_id', $clientId)->get(),
             'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
             'currencies' => Currency::where('client_id', $clientId)->get(),
         ]);
@@ -55,6 +53,8 @@ class ExpenseController extends Controller
     {
         $data = $request->validated();
         $data['client_id'] = Auth::user()->client_id;
+        $data['category_id'] = $this->resolveCategoryId($data['client_id'], $data['category']);
+        unset($data['category']);
 
         if ($request->hasFile('photo')) {
             $data['photo'] = $this->storeAndOptimizePhoto($request->file('photo'), $data['client_id']);
@@ -72,7 +72,6 @@ class ExpenseController extends Controller
 
         return Inertia::render('expenses/edit', [
             'expense' => $expense->load(['category', 'currency', 'customer']),
-            'categories' => ExpenseCategory::where('client_id', $clientId)->get(),
             'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
             'currencies' => Currency::where('client_id', $clientId)->get(),
         ]);
@@ -83,6 +82,8 @@ class ExpenseController extends Controller
         abort_unless($expense->client_id === Auth::user()->client_id, 403);
 
         $data = $request->validated();
+        $data['category_id'] = $this->resolveCategoryId($expense->client_id, $data['category']);
+        unset($data['category']);
 
         if ($request->hasFile('photo')) {
             // Delete old photo
@@ -94,6 +95,14 @@ class ExpenseController extends Controller
 
         $expense->update($data);
         return redirect()->route('expenses.index')->with('success', 'flash.expenseUpdated');
+    }
+
+    private function resolveCategoryId(int $clientId, string $categoryName): int
+    {
+        return ExpenseCategory::firstOrCreate([
+            'client_id' => $clientId,
+            'name' => trim($categoryName),
+        ])->id;
     }
 
     public function destroy(Expense $expense)

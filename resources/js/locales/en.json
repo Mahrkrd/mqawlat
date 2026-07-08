@@ -8,7 +8,6 @@
         "settings": "Settings",
         "users": "Users",
         "currencies": "Currencies",
-        "expenseCategories": "Expense Categories",
         "customerPortal": "Customer Portal",
         "login": "Log in",
         "logout": "Log out",
@@ -251,14 +250,6 @@
         "usd": "US Dollar",
         "iqd": "Iraqi Dinar"
     },
-    "expenseCategories": {
-        "title": "Expense categories",
-        "placeholder": "New category name...",
-        "nameRequired": "Please enter a category name",
-        "delete": "Delete category",
-        "deleteConfirm": "Are you sure you want to delete this category? This action cannot be undone.",
-        "noCategories": "No categories"
-    },
     "customerPortal": {
         "title": "Customer Portal",
         "loginTitle": "Customer login",
@@ -282,9 +273,6 @@
         "transactionCreated": "Transaction added successfully",
         "transactionUpdated": "Transaction updated successfully",
         "transactionDeleted": "Transaction deleted successfully",
-        "categoryCreated": "Category added successfully",
-        "categoryUpdated": "Category updated successfully",
-        "categoryDeleted": "Category deleted successfully",
         "currencyCreated": "Currency added successfully",
         "currencyUpdated": "Currency updated successfully",
         "currencyDeleted": "Currency deleted successfully",

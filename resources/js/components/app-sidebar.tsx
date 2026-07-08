@@ -6,7 +6,6 @@ import {
     BarChart3,
     Settings,
     Wallet,
-    FolderOpen,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import AppLogo from '@/components/app-logo';
@@ -39,11 +38,6 @@ export function AppSidebar() {
         { title: t('common.expenses'), href: '/expenses', icon: Receipt },
         { title: t('common.transactions'), href: '/transactions', icon: Wallet },
         { title: t('common.reports'), href: '/reports', icon: BarChart3 },
-        {
-            title: t('common.expenseCategories'),
-            href: '/expense-categories',
-            icon: FolderOpen,
-        },
     ];
 
     const mainNavItems: NavItem[] = isSuperAdmin

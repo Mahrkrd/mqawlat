@@ -38,7 +38,7 @@ class ExpensesExport implements FromQuery, WithHeadings, WithMapping
 
     public function headings(): array
     {
-        return ['معرف', 'العميل', 'وصف المصروف', 'الفئة', 'العملة', 'المبلغ', 'التاريخ', 'ملاحظة'];
+        return ['معرف', 'العميل', 'وصف المصروف', 'الفئة', 'العملة', 'المبلغ', 'التاريخ'];
     }
 
     public function map($expense): array
@@ -51,7 +51,6 @@ class ExpensesExport implements FromQuery, WithHeadings, WithMapping
             $expense->currency?->name ?? '-',
             $expense->amount,
             $expense->date?->format('Y-m-d') ?? '-',
-            $expense->note ?? '-',
         ];
     }
 }

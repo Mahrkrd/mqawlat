@@ -21,6 +21,7 @@ class SettingsController extends Controller
         ]);
     }
 
+
     public function update(UpdateSettingsRequest $request)
     {
         // The route is restricted to admin|user, so a read-only Super Admin never
@@ -29,7 +30,7 @@ class SettingsController extends Controller
         $client = Client::find($user->client_id);
         $data = $request->validated();
 
-        foreach (['system_icon', 'report_header_bg', 'report_stamp', 'favicon'] as $fileField) {
+        foreach (['system_icon', 'favicon'] as $fileField) {
             if ($request->hasFile($fileField)) {
                 $data[$fileField] = $request->file($fileField)
                     ->store("clients/{$client->id}", 'public');

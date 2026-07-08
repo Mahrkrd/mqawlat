@@ -8,7 +8,6 @@
         "settings": "رێکخستن",
         "users": "بەکارهێنەر",
         "currencies": "درۆکان",
-        "expenseCategories": "پۆلێنێن مەسروفاتی",
         "customerPortal": "دەروازەیا کڕیاری",
         "login": "چوونەژوورێ",
         "logout": "دەرکەفتن",
@@ -251,14 +250,6 @@
         "usd": "دۆلارێ ئەمریکی",
         "iqd": "دیناری عێراقی"
     },
-    "expenseCategories": {
-        "title": "پۆلێنێن مەسروفاتی",
-        "placeholder": "ناڤێ پۆلێنا نوو...",
-        "nameRequired": "ژ کەرەما خۆ ناڤێ پۆلێنێ بنڤیسە",
-        "delete": "ژێبرنا پۆلێنێ",
-        "deleteConfirm": "تۆ پشتراستی ژ ژێبرنا ڤێ پۆلێنێ؟ تۆ نەشێی بزڤڕینیەڤە.",
-        "noCategories": "هیچ پۆلێن نینن"
-    },
     "customerPortal": {
         "title": "دەروازەیا کڕیاری",
         "loginTitle": "چوونەژوورێیا کڕیاری",
@@ -282,9 +273,6 @@
         "transactionCreated": "موعامەلە ب سەرکەفتوویی هاتە زێدەکرن",
         "transactionUpdated": "موعامەلە ب سەرکەفتوویی هاتە نووکرنەوە",
         "transactionDeleted": "موعامەلە ب سەرکەفتوویی هاتە ژێبرن",
-        "categoryCreated": "پۆلێن ب سەرکەفتوویی هاتە زێدەکرن",
-        "categoryUpdated": "پۆلێن ب سەرکەفتوویی هاتە نووکرنەوە",
-        "categoryDeleted": "پۆلێن ب سەرکەفتوویی هاتە ژێبرن",
         "currencyCreated": "درۆ ب سەرکەفتوویی هاتە زێدەکرن",
         "currencyUpdated": "درۆ ب سەرکەفتوویی هاتە نووکرنەوە",
         "currencyDeleted": "درۆ ب سەرکەفتوویی هاتە ژێبرن",

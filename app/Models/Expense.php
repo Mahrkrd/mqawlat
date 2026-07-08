@@ -16,7 +16,6 @@ class Expense extends Model
         'category_id',
         'amount',
         'date',
-        'note',
         'photo',
         'client_id',
         'currency_id',

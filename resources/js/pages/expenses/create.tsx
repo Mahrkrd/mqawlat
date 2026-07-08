@@ -15,30 +15,26 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
 import { getCurrencyLabel } from '@/lib/currency';
-import type { ExpenseCategory, Currency } from '@/types/models';
+import type { Currency } from '@/types/models';
 
 interface Props {
-    categories: ExpenseCategory[];
     customers: { id: number; name: string }[];
     currencies: Currency[];
 }
 
 export default function ExpenseCreate({
-    categories,
     customers,
     currencies,
 }: Props) {
     const { t } = useTranslation();
     const { data, setData, post, processing, errors } = useForm({
         customer_id: '',
-        category_id: '',
+        category: '',
         currency_id: '',
         amount: '',
         date: '',
         title: '',
-        note: '',
         photo: null as File | null,
     });
 
@@ -85,27 +81,14 @@ export default function ExpenseCreate({
                                 </div>
                                 <div className="space-y-2">
                                     <Label>{t('common.category')} *</Label>
-                                    <Select
-                                        value={String(data.category_id)}
-                                        onValueChange={(v) =>
-                                            setData('category_id', v)
+                                    <Input
+                                        value={data.category}
+                                        onChange={(e) =>
+                                            setData('category', e.target.value)
                                         }
-                                    >
-                                        <SelectTrigger>
-                                            <SelectValue placeholder={t('expenses.selectCategory')} />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {categories.map((c) => (
-                                                <SelectItem
-                                                    key={c.id}
-                                                    value={String(c.id)}
-                                                >
-                                                    {c.name}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    <InputError message={errors.category_id} />
+                                        placeholder={t('expenses.selectCategory')}
+                                    />
+                                    <InputError message={errors.category} />
                                 </div>
                                 <div className="space-y-2">
                                     <Label>{t('common.currency')} *</Label>
@@ -163,18 +146,6 @@ export default function ExpenseCreate({
                                     />
                                     <InputError message={errors.title} />
                                 </div>
-                            </div>
-                            <div className="space-y-2">
-                                <Label>{t('common.note')}</Label>
-                                <Textarea
-                                    value={data.note}
-                                    onChange={(e) =>
-                                        setData('note', e.target.value)
-                                    }
-                                    placeholder={t('common.notePlaceholder')}
-                                    rows={3}
-                                />
-                                <InputError message={errors.note} />
                             </div>
                             <div className="space-y-2">
                                 <FileUpload

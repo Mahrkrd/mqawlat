@@ -15,20 +15,17 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
 import { getCurrencyLabel } from '@/lib/currency';
-import type { Expense, ExpenseCategory, Currency } from '@/types/models';
+import type { Expense, Currency } from '@/types/models';
 
 interface Props {
     expense: Expense;
-    categories: ExpenseCategory[];
     customers: { id: number; name: string }[];
     currencies: Currency[];
 }
 
 export default function ExpenseEdit({
     expense,
-    categories,
     customers,
     currencies,
 }: Props) {
@@ -36,12 +33,11 @@ export default function ExpenseEdit({
     const { data, setData, post, processing, errors } = useForm({
         _method: 'PUT',
         customer_id: String(expense.customer_id || ''),
-        category_id: String(expense.category_id || ''),
+        category: expense.category?.name || '',
         currency_id: String(expense.currency_id || ''),
         amount: String(expense.amount || ''),
         date: expense.date || '',
         title: expense.title || '',
-        note: expense.note || '',
         photo: null as File | null,
     });
 
@@ -88,27 +84,14 @@ export default function ExpenseEdit({
                                 </div>
                                 <div className="space-y-2">
                                     <Label>{t('common.category')} *</Label>
-                                    <Select
-                                        value={data.category_id}
-                                        onValueChange={(v) =>
-                                            setData('category_id', v)
+                                    <Input
+                                        value={data.category}
+                                        onChange={(e) =>
+                                            setData('category', e.target.value)
                                         }
-                                    >
-                                        <SelectTrigger>
-                                            <SelectValue placeholder={t('expenses.selectCategory')} />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {categories.map((c) => (
-                                                <SelectItem
-                                                    key={c.id}
-                                                    value={String(c.id)}
-                                                >
-                                                    {c.name}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    <InputError message={errors.category_id} />
+                                        placeholder={t('expenses.selectCategory')}
+                                    />
+                                    <InputError message={errors.category} />
                                 </div>
                                 <div className="space-y-2">
                                     <Label>{t('common.currency')} *</Label>
@@ -166,18 +149,6 @@ export default function ExpenseEdit({
                                     />
                                     <InputError message={errors.title} />
                                 </div>
-                            </div>
-                            <div className="space-y-2">
-                                <Label>{t('common.note')}</Label>
-                                <Textarea
-                                    value={data.note}
-                                    onChange={(e) =>
-                                        setData('note', e.target.value)
-                                    }
-                                    placeholder={t('common.notePlaceholder')}
-                                    rows={3}
-                                />
-                                <InputError message={errors.note} />
                             </div>
                             <div className="space-y-2">
                                 <FileUpload

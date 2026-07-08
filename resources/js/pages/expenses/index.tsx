@@ -34,18 +34,16 @@ import { formatDate } from '@/lib/date';
 import type {
     PaginatedData,
     Expense,
-    ExpenseCategory,
     Currency,
 } from '@/types/models';
 
 interface Props {
     expenses: PaginatedData<Expense>;
-    categories: ExpenseCategory[];
     customers: { id: number; name: string }[];
     currencies: Currency[];
     filters: {
         search?: string;
-        category_id?: string;
+        category?: string;
         currency_id?: string;
         customer_id?: string;
         from?: string;
@@ -55,7 +53,6 @@ interface Props {
 
 export default function ExpensesIndex({
     expenses,
-    categories,
     customers,
     currencies,
     filters,
@@ -64,7 +61,7 @@ export default function ExpensesIndex({
     const { fmt } = useNumerals();
     const { canWrite } = usePermissions();
     const [search, setSearch] = useState(filters.search || '');
-    const [categoryId, setCategoryId] = useState(filters.category_id || '');
+    const [category, setCategory] = useState(filters.category || '');
     const [currencyId, setCurrencyId] = useState(filters.currency_id || '');
     const [customerId, setCustomerId] = useState(filters.customer_id || '');
     const [from, setFrom] = useState(filters.from || '');
@@ -72,7 +69,7 @@ export default function ExpensesIndex({
     const [deleteId, setDeleteId] = useState<number | null>(null);
     const hasActiveFilters = useHasActiveFilterParams([
         'search',
-        'category_id',
+        'category',
         'currency_id',
         'customer_id',
         'from',
@@ -81,7 +78,7 @@ export default function ExpensesIndex({
 
     useAutoApplyFilters('/expenses', {
         search,
-        category_id: categoryId,
+        category,
         currency_id: currencyId,
         customer_id: customerId,
         from,
@@ -94,7 +91,7 @@ export default function ExpensesIndex({
             '/expenses',
             {
                 search: search || undefined,
-                category_id: categoryId || undefined,
+                category: category || undefined,
                 currency_id: currencyId || undefined,
                 customer_id: customerId || undefined,
                 from: from || undefined,
@@ -153,24 +150,12 @@ export default function ExpensesIndex({
                         onChange={(e) => setSearch(e.target.value)}
                         className="w-full sm:max-w-xs"
                     />
-                    <Select
-                        value={categoryId}
-                        onValueChange={(v) =>
-                            setCategoryId(v === 'all' ? '' : v)
-                        }
-                    >
-                        <SelectTrigger className="w-full sm:w-40">
-                            <SelectValue placeholder={t('common.category')} />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">{t('common.all')}</SelectItem>
-                            {categories.map((c) => (
-                                <SelectItem key={c.id} value={String(c.id)}>
-                                    {c.name}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+                    <Input
+                        placeholder={t('common.category')}
+                        value={category}
+                        onChange={(e) => setCategory(e.target.value)}
+                        className="w-full sm:w-40"
+                    />
                     <Select
                         value={currencyId}
                         onValueChange={(v) =>
@@ -239,7 +224,6 @@ export default function ExpensesIndex({
                             <TableHead>{t('common.amount')}</TableHead>
                             <TableHead>{t('common.date')}</TableHead>
                             <TableHead>{t('common.image')}</TableHead>
-                            <TableHead>{t('common.note')}</TableHead>
                             <TableHead>{t('common.actions')}</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -247,7 +231,7 @@ export default function ExpensesIndex({
                         {expenses.data.length === 0 ? (
                             <TableRow>
                                 <TableCell
-                                    colSpan={10}
+                                    colSpan={9}
                                     className="text-center text-muted-foreground"
                                 >
                                     {t('expenses.noExpenses')}
@@ -292,7 +276,6 @@ export default function ExpensesIndex({
                                             '-'
                                         )}
                                     </TableCell>
-                                    <TableCell>{expense.note || '-'}</TableCell>
                                     <TableCell>
                                         {canWrite && (
                                             <div className="flex gap-1">
