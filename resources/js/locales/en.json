@@ -191,7 +191,8 @@
         "financialSummary": "Financial summary",
         "totalExpenses": "Expenses",
         "totalDeposits": "Deposits",
-        "totalWithdrawals": "Withdrawals"
+        "totalWithdrawals": "Withdrawals",
+        "netBalance": "Net balance"
     },
     "settings": {
         "title": "Settings",

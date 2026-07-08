@@ -191,7 +191,8 @@
         "financialSummary": "الملخص المالي",
         "totalExpenses": "المصاريف",
         "totalDeposits": "الإيداعات",
-        "totalWithdrawals": "السحوبات"
+        "totalWithdrawals": "السحوبات",
+        "netBalance": "صافي الرصيد"
     },
     "settings": {
         "title": "الإعدادات",

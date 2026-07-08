@@ -191,7 +191,8 @@
         "financialSummary": "پوختێ دارایی",
         "totalExpenses": "مەسروفات",
         "totalDeposits": "کۆما سپاردنان",
-        "totalWithdrawals": "کۆما کێشانان"
+        "totalWithdrawals": "کۆما کێشانان",
+        "netBalance": "باڵانسا پاک"
     },
     "settings": {
         "title": "رێکخستن",
