@@ -37,7 +37,7 @@ class CustomerController extends Controller
 
     /**
      * Compute per-currency balances for the given customers in a fixed number
-     * of queries. Balance = deposits - withdrawals - expenses - invoices.
+     * of queries. Balance = deposits - withdrawals - expenses.
      *
      * @param  array<int>  $customerIds
      * @return array<int, array<string, float>>  [customerId => [currencyName => balance]]
@@ -86,20 +86,6 @@ class CustomerController extends Controller
             $add((int) $row->cid, $row->currency_id, -(float) $row->total);
         }
 
-        // Unpaid invoices reduce the balance (they are money still owed). A
-        // "paid" invoice is already settled, so it must NOT be counted as debt.
-        $invoices = DB::table('invoices')
-            ->whereIn('customer_id', $customerIds)
-            ->whereNull('deleted_at')
-            ->where('payment_status', '!=', 'paid')
-            ->groupBy('customer_id', 'currency_id')
-            ->selectRaw('customer_id as cid, currency_id, SUM(total_price) as total')
-            ->get();
-
-        foreach ($invoices as $row) {
-            $add((int) $row->cid, $row->currency_id, -(float) $row->total);
-        }
-
         return $result;
     }
 
@@ -124,7 +110,6 @@ class CustomerController extends Controller
 
         $customer->load('client');
 
-        $invoices = $customer->invoices()->with('currency')->latest()->paginate(10, ['*'], 'invoices_page');
         $expenses = $customer->expenses()->with(['category', 'currency'])->latest()->paginate(10, ['*'], 'expenses_page');
         $transactions = $customer->transactions()->with(['transactionType', 'currency'])->latest()->paginate(10, ['*'], 'transactions_page');
 
@@ -134,20 +119,16 @@ class CustomerController extends Controller
             $deposits = $customer->transactions()->whereHas('transactionType', fn($q) => $q->where('operation', '+'))->where('currency_id', $currency->id)->sum('amount');
             $withdrawals = $customer->transactions()->whereHas('transactionType', fn($q) => $q->where('operation', '-'))->where('currency_id', $currency->id)->sum('amount');
             $totalExpenses = $customer->expenses()->where('currency_id', $currency->id)->sum('amount');
-            // Only unpaid invoices are owed; paid invoices are settled, not debt.
-            $totalInvoices = $customer->invoices()->where('currency_id', $currency->id)->where('payment_status', '!=', 'paid')->sum('total_price');
             $balances[$currency->name] = [
                 'deposits' => $deposits,
                 'withdrawals' => $withdrawals,
                 'expenses' => $totalExpenses,
-                'invoices' => $totalInvoices,
-                'balance' => $deposits - $withdrawals - $totalExpenses - $totalInvoices,
+                'balance' => $deposits - $withdrawals - $totalExpenses,
             ];
         }
 
         return Inertia::render('customers/show', [
             'customer' => $customer,
-            'invoices' => $invoices,
             'expenses' => $expenses,
             'transactions' => $transactions,
             'balances' => $balances,

@@ -2,7 +2,6 @@ import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Pagination } from '@/components/pagination';
-import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -21,16 +20,10 @@ import { formatDate } from '@/lib/date';
 import { isRtlLanguage } from '@/lib/i18n';
 import { getTransactionTypeLabel } from '@/lib/transaction-types';
 import type { Customer } from '@/types/auth';
-import type {
-    PaginatedData,
-    Invoice,
-    Expense,
-    Transaction,
-} from '@/types/models';
+import type { PaginatedData, Expense, Transaction } from '@/types/models';
 
 interface Props {
     customer: Customer;
-    invoices: PaginatedData<Invoice>;
     expenses: PaginatedData<Expense>;
     transactions: PaginatedData<Transaction>;
     balances: Record<
@@ -39,7 +32,6 @@ interface Props {
             deposits: number;
             withdrawals: number;
             expenses: number;
-            invoices: number;
             balance: number;
         }
     >;
@@ -47,7 +39,6 @@ interface Props {
 
 export default function CustomerShow({
     customer,
-    invoices,
     expenses,
     transactions,
     balances,
@@ -115,12 +106,6 @@ export default function CustomerShow({
                                         {fmt(data.expenses)}
                                     </span>
                                 </div>
-                                <div className="flex justify-between">
-                                    <span>
-                                        {t('customers.totalInvoices')}:
-                                    </span>
-                                    <span>{fmt(data.invoices)}</span>
-                                </div>
                                 <div className="flex justify-between border-t pt-1 font-bold">
                                     <span>{t('customers.balance')}:</span>
                                     <span>
@@ -144,11 +129,8 @@ export default function CustomerShow({
                     ))}
                 </div>
 
-                <Tabs defaultValue="invoices" dir={isRtlLanguage(i18n.language) ? 'rtl' : 'ltr'}>
+                <Tabs defaultValue="expenses" dir={isRtlLanguage(i18n.language) ? 'rtl' : 'ltr'}>
                     <TabsList>
-                        <TabsTrigger value="invoices">
-                            {t('customers.tabs.invoices')} ({invoices.total})
-                        </TabsTrigger>
                         <TabsTrigger value="expenses">
                             {t('customers.tabs.expenses')} ({expenses.total})
                         </TabsTrigger>
@@ -157,57 +139,6 @@ export default function CustomerShow({
                             {transactions.total})
                         </TabsTrigger>
                     </TabsList>
-
-                    <TabsContent value="invoices">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>{t('common.reference')}</TableHead>
-                                    <TableHead>{t('common.date')}</TableHead>
-                                    <TableHead>{t('common.total')}</TableHead>
-                                    <TableHead>{t('common.currency')}</TableHead>
-                                    <TableHead>{t('common.status')}</TableHead>
-                                    <TableHead>{t('common.actions')}</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {invoices.data.map((inv) => (
-                                    <TableRow key={inv.id}>
-                                        <TableCell>{inv.ref}</TableCell>
-                                        <TableCell>{formatDate(inv.date)}</TableCell>
-                                        <TableCell>
-                                            {fmt(inv.total_price)}
-                                        </TableCell>
-                                        <TableCell>
-                                            {getCurrencyLabel(
-                                                inv.currency,
-                                                t,
-                                            )}
-                                        </TableCell>
-                                        <TableCell>
-                                            <StatusBadge
-                                                status={inv.payment_status}
-                                            />
-                                        </TableCell>
-                                        <TableCell>
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                asChild
-                                            >
-                                                <Link
-                                                    href={`/invoices/${inv.id}`}
-                                                >
-                                                    {t('common.view')}
-                                                </Link>
-                                            </Button>
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                        <Pagination links={invoices.links} />
-                    </TabsContent>
 
                     <TabsContent value="expenses">
                         <Table>

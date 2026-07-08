@@ -19,7 +19,6 @@ class StoreTransactionRequest extends FormRequest
             'currency_id' => 'required|exists:currencies,id',
             'amount' => 'required|numeric|min:0.01',
             'transaction_date' => 'required|date',
-            'invoice_id' => 'nullable|exists:invoices,id',
         ];
     }
 }

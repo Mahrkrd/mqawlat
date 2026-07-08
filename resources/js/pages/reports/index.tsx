@@ -1,11 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import {
-    FileText,
-    Wallet,
-    Receipt,
-    ArrowDownCircle,
-    ArrowUpCircle,
-} from 'lucide-react';
+import { Receipt, ArrowDownCircle, ArrowUpCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DateRangePicker } from '@/components/date-range-picker';
@@ -19,8 +13,6 @@ import {
 } from '@/hooks/use-auto-apply-filters';
 
 interface ReportData {
-    totalInvoices: number;
-    totalInvoiceValue: number;
     totalExpenses: number;
     totalDeposits: number;
     totalWithdrawals: number;
@@ -90,18 +82,6 @@ export default function Reports({ report, filters }: ReportProps) {
                         </CardHeader>
                         <CardContent>
                             <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-                                <StatCard
-                                    title={t('reports.invoiceCount')}
-                                    value={data.totalInvoices}
-                                    icon={FileText}
-                                    tone="primary"
-                                />
-                                <StatCard
-                                    title={t('reports.invoiceValue')}
-                                    value={data.totalInvoiceValue}
-                                    icon={Wallet}
-                                    tone="gold"
-                                />
                                 <StatCard
                                     title={t('reports.totalExpenses')}
                                     value={data.totalExpenses}

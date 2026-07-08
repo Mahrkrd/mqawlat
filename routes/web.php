@@ -1,13 +1,11 @@
 <?php
 
 use App\Http\Controllers\Auth\CustomerAuthController;
-use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
-use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TransactionController;
@@ -34,15 +32,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('role:admin|user')->group(function () {
         Route::resource('customers', CustomerController::class)->except(['index', 'show']);
 
-        Route::resource('invoices', InvoiceController::class)->except(['index', 'show']);
-
         Route::resource('expenses', ExpenseController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
 
         Route::resource('expense-categories', ExpenseCategoryController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
 
         Route::resource('transactions', TransactionController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
-
-        Route::resource('currencies', CurrencyController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
 
         Route::post('settings', [SettingsController::class, 'update'])->name('settings.update');
     });
@@ -56,10 +50,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::resource('customers', CustomerController::class)->only(['index', 'show']);
 
-        Route::get('invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
-        Route::get('invoices/{invoice}/transaction-print', [InvoiceController::class, 'transactionPrint'])->name('invoices.transaction-print');
-        Route::resource('invoices', InvoiceController::class)->only(['index', 'show']);
-
         Route::get('expenses/export', [ExpenseController::class, 'export'])->name('expenses.export');
         Route::resource('expenses', ExpenseController::class)->only(['index']);
 
@@ -67,8 +57,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::get('transactions/export', [TransactionController::class, 'export'])->name('transactions.export');
         Route::resource('transactions', TransactionController::class)->only(['index']);
-
-        Route::resource('currencies', CurrencyController::class)->only(['index']);
 
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
     });

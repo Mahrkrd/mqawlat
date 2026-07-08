@@ -24,7 +24,6 @@ interface Props {
     customers: { id: number; name: string }[];
     transactionTypes: TransactionType[];
     currencies: Currency[];
-    invoices: { id: number; ref: string }[];
 }
 
 export default function TransactionEdit({
@@ -32,7 +31,6 @@ export default function TransactionEdit({
     customers,
     transactionTypes,
     currencies,
-    invoices,
 }: Props) {
     const { t } = useTranslation();
     const { data, setData, put, processing, errors } = useForm({
@@ -42,7 +40,6 @@ export default function TransactionEdit({
         amount: String(transaction.amount || ''),
         transaction_date: transaction.transaction_date || '',
         note: '',
-        invoice_id: String(transaction.invoice_id || ''),
     });
 
     function handleSubmit(e: React.FormEvent) {
@@ -168,38 +165,6 @@ export default function TransactionEdit({
                                     <InputError
                                         message={errors.transaction_date}
                                     />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label>
-                                        {t('transactions.linkedInvoice')}
-                                    </Label>
-                                    <Select
-                                        value={data.invoice_id}
-                                        onValueChange={(v) =>
-                                            setData(
-                                                'invoice_id',
-                                                v === 'none' ? '' : v,
-                                            )
-                                        }
-                                    >
-                                        <SelectTrigger>
-                                            <SelectValue placeholder={t('transactions.selectInvoice')} />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="none">
-                                                {t('transactions.noInvoice')}
-                                            </SelectItem>
-                                            {invoices.map((inv) => (
-                                                <SelectItem
-                                                    key={inv.id}
-                                                    value={String(inv.id)}
-                                                >
-                                                    {inv.ref}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    <InputError message={errors.invoice_id} />
                                 </div>
                             </div>
                             <div className="space-y-2">

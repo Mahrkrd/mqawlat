@@ -6,7 +6,6 @@ use App\Http\Requests\StoreTransactionRequest;
 use App\Models\Transaction;
 use App\Models\TransactionType;
 use App\Models\Customer;
-use App\Models\Invoice;
 use App\Models\Currency;
 use App\Exports\TransactionsExport;
 use Illuminate\Http\Request;
@@ -61,7 +60,6 @@ class TransactionController extends Controller
             'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
             'transactionTypes' => TransactionType::where('client_id', $clientId)->get(),
             'currencies' => Currency::where('client_id', $clientId)->get(),
-            'invoices' => Invoice::where('client_id', $clientId)->select('id', 'ref')->get(),
         ]);
     }
 
@@ -86,7 +84,6 @@ class TransactionController extends Controller
             'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
             'transactionTypes' => TransactionType::where('client_id', $clientId)->get(),
             'currencies' => Currency::where('client_id', $clientId)->get(),
-            'invoices' => Invoice::where('client_id', $clientId)->select('id', 'ref')->get(),
         ]);
     }
 

@@ -16,7 +16,6 @@ class CustomerPortalController extends Controller
         $customer = Auth::guard('customer')->user();
         $customer->load('client');
 
-        $invoices = $customer->invoices()->with('currency')->latest()->paginate(10, ['*'], 'invoices_page');
         $expenses = $customer->expenses()->with(['category', 'currency'])->latest()->paginate(10, ['*'], 'expenses_page');
         $transactions = $customer->transactions()->with(['transactionType', 'currency'])->latest()->paginate(10, ['*'], 'transactions_page');
 
@@ -25,24 +24,20 @@ class CustomerPortalController extends Controller
         foreach ($currencies as $currency) {
             // Same formula the admin customer profile uses, so the debt the
             // customer sees here matches exactly:
-            // balance = deposits - withdrawals - expenses - invoices.
+            // balance = deposits - withdrawals - expenses.
             $deposits = $customer->transactions()->whereHas('transactionType', fn($q) => $q->where('operation', '+'))->where('currency_id', $currency->id)->sum('amount');
             $withdrawals = $customer->transactions()->whereHas('transactionType', fn($q) => $q->where('operation', '-'))->where('currency_id', $currency->id)->sum('amount');
             $totalExpenses = $customer->expenses()->where('currency_id', $currency->id)->sum('amount');
-            // Only unpaid invoices are owed; paid invoices are settled, not debt.
-            $totalInvoices = $customer->invoices()->where('currency_id', $currency->id)->where('payment_status', '!=', 'paid')->sum('total_price');
             $balances[$currency->name] = [
                 'deposits' => $deposits,
                 'withdrawals' => $withdrawals,
                 'expenses' => $totalExpenses,
-                'invoices' => $totalInvoices,
-                'balance' => $deposits - $withdrawals - $totalExpenses - $totalInvoices,
+                'balance' => $deposits - $withdrawals - $totalExpenses,
             ];
         }
 
         return Inertia::render('customer-portal/dashboard', [
             'customer' => $customer,
-            'invoices' => $invoices,
             'expenses' => $expenses,
             'transactions' => $transactions,
             'balances' => $balances,

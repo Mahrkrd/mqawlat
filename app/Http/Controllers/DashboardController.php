@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Expense;
-use App\Models\Invoice;
 use App\Models\Transaction;
 use App\Models\TransactionType;
 use App\Models\Currency;
@@ -86,7 +85,7 @@ class DashboardController extends Controller
      * Total outstanding debt per currency across all customers.
      *
      * For each customer + currency we compute the running balance
-     * (deposits - withdrawals - expenses - invoices) — the same formula the
+     * (deposits - withdrawals - expenses) — the same formula the
      * customer page uses — and add up only the shortfall of customers whose
      * balance is negative. Customers in credit never offset real debtors, so
      * the figure is the true total owed (and never negative).
@@ -95,7 +94,7 @@ class DashboardController extends Controller
      */
     private function outstandingDebtByCurrency(): array
     {
-        // net[currencyId][customerId] = deposits - withdrawals - expenses - invoices
+        // net[currencyId][customerId] = deposits - withdrawals - expenses
         $net = [];
 
         $addNet = function (?int $currencyId, ?int $customerId, float $delta) use (&$net) {
@@ -126,16 +125,6 @@ class DashboardController extends Controller
             ->whereNotNull('customer_id')
             ->groupBy('customer_id', 'currency_id')
             ->selectRaw('customer_id as cid, currency_id, SUM(amount) as total')
-            ->get()
-            ->each(fn ($row) => $addNet((int) $row->currency_id, (int) $row->cid, -(float) $row->total));
-
-        // Only unpaid invoices are owed; a paid invoice is settled and must not
-        // inflate the outstanding debt.
-        $this->scopeViewable(Invoice::query())
-            ->whereNotNull('customer_id')
-            ->where('payment_status', '!=', 'paid')
-            ->groupBy('customer_id', 'currency_id')
-            ->selectRaw('customer_id as cid, currency_id, SUM(total_price) as total')
             ->get()
             ->each(fn ($row) => $addNet((int) $row->currency_id, (int) $row->cid, -(float) $row->total));
 

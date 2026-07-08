@@ -2,7 +2,6 @@ import { Head } from '@inertiajs/react';
 import { Eye, Download } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Pagination } from '@/components/pagination';
-import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -20,16 +19,10 @@ import { getCurrencyLabel, getCurrencyLabelByName } from '@/lib/currency';
 import { isRtlLanguage } from '@/lib/i18n';
 import { getTransactionTypeLabel } from '@/lib/transaction-types';
 import type { Customer } from '@/types/auth';
-import type {
-    PaginatedData,
-    Invoice,
-    Expense,
-    Transaction,
-} from '@/types/models';
+import type { PaginatedData, Expense, Transaction } from '@/types/models';
 
 interface PortalDashboardProps {
     customer: Customer;
-    invoices: PaginatedData<Invoice>;
     expenses: PaginatedData<Expense>;
     transactions: PaginatedData<Transaction>;
     balances: Record<
@@ -38,7 +31,6 @@ interface PortalDashboardProps {
             deposits: number;
             withdrawals: number;
             expenses: number;
-            invoices: number;
             balance: number;
         }
     >;
@@ -46,7 +38,6 @@ interface PortalDashboardProps {
 
 export default function PortalDashboard({
     customer,
-    invoices,
     expenses,
     transactions,
     balances,
@@ -115,10 +106,6 @@ export default function PortalDashboard({
                                         {fmt(data.expenses)}
                                     </span>
                                 </div>
-                                <div className="flex justify-between">
-                                    <span>{t('customers.totalInvoices')}:</span>
-                                    <span>{fmt(data.invoices)}</span>
-                                </div>
                                 <div className="flex justify-between border-t pt-1 font-bold">
                                     <span>{t('customers.balance')}:</span>
                                     <span>
@@ -157,11 +144,8 @@ export default function PortalDashboard({
                     </Button>
                 </div>
 
-                <Tabs defaultValue="invoices" dir={dir}>
+                <Tabs defaultValue="expenses" dir={dir}>
                     <TabsList>
-                        <TabsTrigger value="invoices">
-                            {t('common.invoices')} ({invoices.total})
-                        </TabsTrigger>
                         <TabsTrigger value="expenses">
                             {t('common.expenses')} ({expenses.total})
                         </TabsTrigger>
@@ -169,42 +153,6 @@ export default function PortalDashboard({
                             {t('common.transactions')} ({transactions.total})
                         </TabsTrigger>
                     </TabsList>
-
-                    <TabsContent value="invoices">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>{t('common.reference')}</TableHead>
-                                    <TableHead>{t('common.date')}</TableHead>
-                                    <TableHead>{t('common.total')}</TableHead>
-                                    <TableHead>{t('common.currency')}</TableHead>
-                                    <TableHead>{t('common.status')}</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {invoices.data.map((inv) => (
-                                    <TableRow key={inv.id}>
-                                        <TableCell>{inv.ref}</TableCell>
-                                        <TableCell>
-                                            {formatDate(inv.date)}
-                                        </TableCell>
-                                        <TableCell>
-                                            {fmt(inv.total_price)}
-                                        </TableCell>
-                                        <TableCell>
-                                            {getCurrencyLabel(inv.currency, t)}
-                                        </TableCell>
-                                        <TableCell>
-                                            <StatusBadge
-                                                status={inv.payment_status}
-                                            />
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                        <Pagination links={invoices.links} />
-                    </TabsContent>
 
                     <TabsContent value="expenses">
                         <Table>

@@ -15,7 +15,6 @@ class Transaction extends Model
         'ref',
         'client_id',
         'customer_id',
-        'invoice_id',
         'transaction_date',
         'transaction_type_id',
         'currency_id',
@@ -48,10 +47,5 @@ class Transaction extends Model
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class);
-    }
-
-    public function invoice(): BelongsTo
-    {
-        return $this->belongsTo(Invoice::class);
     }
 }

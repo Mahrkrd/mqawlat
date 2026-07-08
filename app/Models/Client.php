@@ -48,11 +48,6 @@ class Client extends Model
         return $this->hasMany(Customer::class);
     }
 
-    public function invoices(): HasMany
-    {
-        return $this->hasMany(Invoice::class);
-    }
-
     public function expenses(): HasMany
     {
         return $this->hasMany(Expense::class);

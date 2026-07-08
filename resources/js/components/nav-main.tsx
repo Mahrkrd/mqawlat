@@ -13,12 +13,10 @@ import type { NavItem } from '@/types';
 const iconColors: Record<string, string> = {
     '/': 'text-blue-400',
     '/customers': 'text-cyan-400',
-    '/invoices': 'text-amber-400',
     '/expenses': 'text-rose-400',
     '/transactions': 'text-emerald-400',
     '/reports': 'text-yellow-400',
     '/expense-categories': 'text-orange-400',
-    '/currencies': 'text-teal-400',
     '/users': 'text-sky-400',
     '/settings': 'text-slate-300',
 };

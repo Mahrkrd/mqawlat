@@ -43,11 +43,6 @@ class Customer extends Authenticatable
         return $this->belongsTo(Client::class);
     }
 
-    public function invoices(): HasMany
-    {
-        return $this->hasMany(Invoice::class);
-    }
-
     public function expenses(): HasMany
     {
         return $this->hasMany(Expense::class);

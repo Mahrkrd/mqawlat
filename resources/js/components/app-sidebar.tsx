@@ -2,12 +2,10 @@ import { Link } from '@inertiajs/react';
 import {
     LayoutGrid,
     Users,
-    FileText,
     Receipt,
     BarChart3,
     Settings,
     Wallet,
-    CircleDollarSign,
     FolderOpen,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -38,7 +36,6 @@ export function AppSidebar() {
     const businessNavItems: NavItem[] = [
         { title: t('common.dashboard'), href: '/', icon: LayoutGrid },
         { title: t('common.customers'), href: '/customers', icon: Users },
-        { title: t('common.invoices'), href: '/invoices', icon: FileText },
         { title: t('common.expenses'), href: '/expenses', icon: Receipt },
         { title: t('common.transactions'), href: '/transactions', icon: Wallet },
         { title: t('common.reports'), href: '/reports', icon: BarChart3 },
@@ -46,11 +43,6 @@ export function AppSidebar() {
             title: t('common.expenseCategories'),
             href: '/expense-categories',
             icon: FolderOpen,
-        },
-        {
-            title: t('common.currencies'),
-            href: '/currencies',
-            icon: CircleDollarSign,
         },
     ];
 
