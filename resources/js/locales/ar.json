@@ -130,7 +130,8 @@
         "totalPaid": "إجمالي المبلغ المدفوع",
         "totalUnpaid": "إجمالي المبلغ غير المدفوع",
         "debt": "إجمالي الديون",
-        "quickExpenses": "مصروفات"
+        "quickExpenses": "مصروفات",
+        "quickActions": "إجراءات سريعة"
     },
     "customers": {
         "title": "العملاء",

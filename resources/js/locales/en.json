@@ -130,7 +130,8 @@
         "totalPaid": "Total paid",
         "totalUnpaid": "Total unpaid",
         "debt": "Total debt",
-        "quickExpenses": "Expenses"
+        "quickExpenses": "Expenses",
+        "quickActions": "Quick actions"
     },
     "customers": {
         "title": "Customers",

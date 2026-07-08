@@ -130,7 +130,8 @@
         "totalPaid": "کۆما پارێ دای",
         "totalUnpaid": "کۆما پارێ نەدای",
         "debt": "کۆی قەرز",
-        "quickExpenses": "مەسروفات"
+        "quickExpenses": "مەسروفات",
+        "quickActions": "کردارێن خێرا"
     },
     "customers": {
         "title": "کڕیار",
