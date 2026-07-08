@@ -30,6 +30,7 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                     const active = isCurrentOrParentUrl(item.href);
                     const hrefKey =
                         typeof item.href === 'string' ? item.href : '';
+
                     return (
                         <SidebarMenuItem key={item.title}>
                             <SidebarMenuButton

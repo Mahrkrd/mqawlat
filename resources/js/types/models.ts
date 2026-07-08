@@ -1,3 +1,5 @@
+import type { Customer } from './auth';
+
 export type Currency = {
     id: number;
     name: string;
@@ -22,7 +24,7 @@ export type Expense = {
     customer_id: number | null;
     category?: ExpenseCategory;
     currency?: Currency;
-    customer?: import('./auth').Customer;
+    customer?: Customer;
     created_at: string;
 };
 
@@ -43,7 +45,7 @@ export type Transaction = {
     amount: number;
     transactionType?: TransactionType;
     currency?: Currency;
-    customer?: import('./auth').Customer;
+    customer?: Customer;
     created_at: string;
 };
 

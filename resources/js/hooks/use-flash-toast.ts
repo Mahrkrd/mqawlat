@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
 import { usePage } from '@inertiajs/react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { translateFlashMessage } from '@/lib/i18n';
@@ -13,6 +13,7 @@ export function useFlashToast() {
         if (flash?.success) {
             toast.success(translateFlashMessage(flash.success, t));
         }
+
         if (flash?.error) {
             toast.error(translateFlashMessage(flash.error, t));
         }

@@ -1,12 +1,12 @@
 import { Head, useForm, Link, router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent } from '@/components/ui/card';
 import { FileUpload } from '@/components/file-upload';
 import InputError from '@/components/input-error';
 import { PageHeader } from '@/components/page-header';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import type { User } from '@/types/auth';
 
 interface Props {

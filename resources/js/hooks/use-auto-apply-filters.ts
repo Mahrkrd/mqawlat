@@ -21,8 +21,10 @@ export function useAutoApplyFilters(
     useEffect(() => {
         if (isFirstRender.current) {
             isFirstRender.current = false;
+
             return;
         }
+
         const timeoutId = window.setTimeout(() => {
             router.get(url, nextFilters, {
                 preserveState: true,

@@ -22,6 +22,7 @@ export function FileUpload({
     function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
         const file = e.target.files?.[0] ?? null;
         onChange(file);
+
         if (file) {
             const url = URL.createObjectURL(file);
             setPreview(url);

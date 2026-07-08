@@ -1,6 +1,6 @@
 import i18n from 'i18next';
-import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
+import { initReactI18next } from 'react-i18next';
 import ar from '@/locales/ar.json';
 import ckb from '@/locales/ckb.json';
 import en from '@/locales/en.json';
@@ -42,7 +42,10 @@ i18n.use(LanguageDetector)
     });
 
 export function applyDirection(lang: string) {
-    if (typeof document === 'undefined') return;
+    if (typeof document === 'undefined') {
+return;
+}
+
     const normalized = lang.split('-')[0];
     document.documentElement.setAttribute(
         'dir',
@@ -60,8 +63,10 @@ export function translateFlashMessage(
 ): string {
     if (message.startsWith('flash.')) {
         const translated = t(message);
+
         return translated !== message ? translated : message;
     }
+
     return message;
 }
 

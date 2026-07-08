@@ -99,10 +99,19 @@ class ExpenseController extends Controller
 
     private function resolveCategoryId(int $clientId, string $categoryName): int
     {
-        return ExpenseCategory::firstOrCreate([
-            'client_id' => $clientId,
-            'name' => trim($categoryName),
-        ])->id;
+        $name = trim($categoryName);
+
+        // ExpenseCategory soft-deletes, so a plain firstOrCreate ignores a
+        // trashed row of the same name and would create a duplicate. Look
+        // through trashed rows too and restore instead of duplicating.
+        $category = ExpenseCategory::withTrashed()
+            ->firstOrCreate(['client_id' => $clientId, 'name' => $name]);
+
+        if ($category->trashed()) {
+            $category->restore();
+        }
+
+        return $category->id;
     }
 
     public function destroy(Expense $expense)

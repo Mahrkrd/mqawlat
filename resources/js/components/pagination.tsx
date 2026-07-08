@@ -8,7 +8,9 @@ interface PaginationLink {
 }
 
 export function Pagination({ links }: { links: PaginationLink[] }) {
-    if (links.length <= 3) return null;
+    if (links.length <= 3) {
+return null;
+}
 
     return (
         <div className="flex items-center justify-center gap-1 py-4">

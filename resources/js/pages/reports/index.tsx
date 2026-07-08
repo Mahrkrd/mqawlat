@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { Receipt, ArrowDownCircle, ArrowUpCircle, Scale } from 'lucide-react';
+import { Receipt, ArrowDownCircle, ArrowUpCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DateRangePicker } from '@/components/date-range-picker';
@@ -120,6 +120,7 @@ export default function Reports({ report, filters }: ReportProps) {
                         const abs = fmt(Math.abs(n), {
                             maximumFractionDigits: 0,
                         });
+
                         return usd
                             ? `${sign}${abs} $`
                             : `${currency} ${sign}${abs}`;
@@ -209,6 +210,7 @@ export default function Reports({ report, filters }: ReportProps) {
                                         tone,
                                     }) => {
                                         const styles = toneStyles[tone];
+
                                         return (
                                             <div
                                                 key={key}

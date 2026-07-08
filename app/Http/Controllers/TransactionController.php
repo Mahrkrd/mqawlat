@@ -18,8 +18,23 @@ class TransactionController extends Controller
 {
     private function generateRef(): string
     {
-        $count = DB::table('transactions')->where('client_id', Auth::user()->client_id)->count() + 1;
-        return 'TRX-' . str_pad($count, 5, '0', STR_PAD_LEFT);
+        // `transactions.ref` is GLOBALLY unique (not per-client) and soft-deleted
+        // rows keep their ref reserved. A per-client COUNT()+1 collides across
+        // workspaces (every client's first transaction would be "TRX-00001") and
+        // after deletes, so derive the next number from the global max ref and
+        // walk forward until we hit one that isn't already taken. (The query
+        // builder ignores the soft-delete scope, so trashed refs are counted too.)
+        $lastNumber = (int) DB::table('transactions')
+            ->where('ref', 'like', 'TRX-%')
+            ->selectRaw("MAX(CAST(SUBSTRING(ref, 5) AS UNSIGNED)) as n")
+            ->value('n');
+
+        do {
+            $lastNumber++;
+            $ref = 'TRX-' . str_pad($lastNumber, 5, '0', STR_PAD_LEFT);
+        } while (DB::table('transactions')->where('ref', $ref)->exists());
+
+        return $ref;
     }
 
     public function index(Request $request)

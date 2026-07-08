@@ -1,11 +1,11 @@
 import { Head, useForm, Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
+import InputError from '@/components/input-error';
+import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent } from '@/components/ui/card';
-import { PageHeader } from '@/components/page-header';
-import InputError from '@/components/input-error';
 
 export default function CustomerCreate() {
     const { t } = useTranslation();

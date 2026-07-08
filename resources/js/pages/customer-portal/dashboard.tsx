@@ -14,8 +14,8 @@ import {
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useNumerals } from '@/hooks/use-numerals';
-import { formatDate } from '@/lib/date';
 import { getCurrencyLabel, getCurrencyLabelByName } from '@/lib/currency';
+import { formatDate } from '@/lib/date';
 import { isRtlLanguage } from '@/lib/i18n';
 import { getTransactionTypeLabel } from '@/lib/transaction-types';
 import type { Customer } from '@/types/auth';

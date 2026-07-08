@@ -1,10 +1,11 @@
-import { useState } from 'react';
 import { usePage } from '@inertiajs/react';
+import { useState } from 'react';
 import i18n, {
     applyDirection,
-    SUPPORTED_LANGUAGES,
-    type AppLanguage,
+    SUPPORTED_LANGUAGES
+    
 } from '@/lib/i18n';
+import type {AppLanguage} from '@/lib/i18n';
 
 /**
  * Aligns the i18n language with the locale the server used to render the page.
