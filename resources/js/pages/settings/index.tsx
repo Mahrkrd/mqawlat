@@ -1,22 +1,37 @@
-import { Head, useForm } from '@inertiajs/react';
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { Head, router, useForm } from '@inertiajs/react';
+import { Check, Monitor, Moon, Pencil, Plus, Sun, Trash2, X } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FileUpload } from '@/components/file-upload';
 import InputError from '@/components/input-error';
+import { NumericInput } from '@/components/numeric-input';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Toaster } from '@/components/ui/sonner';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table';
 import { useAppearance  } from '@/hooks/use-appearance';
 import type {Appearance} from '@/hooks/use-appearance';
 import { useFlashToast } from '@/hooks/use-flash-toast';
+import { useNumerals } from '@/hooks/use-numerals';
+import { usePermissions } from '@/hooks/use-permissions';
 import type { Client } from '@/types/auth';
+import type { Currency } from '@/types/models';
 
 interface Props {
     client: Client | null;
     canEdit: boolean;
+    currencies: Currency[];
 }
 
 const themes = (t: (key: string) => string): { value: Appearance; label: string; icon: typeof Sun }[] => [
@@ -25,11 +40,13 @@ const themes = (t: (key: string) => string): { value: Appearance; label: string;
     { value: 'system', label: t('settings.themeSystem'), icon: Monitor },
 ];
 
-export default function SettingsIndex({ client, canEdit }: Props) {
+export default function SettingsIndex({ client, canEdit, currencies }: Props) {
     const { t } = useTranslation();
     useFlashToast();
 
     const { appearance, updateAppearance } = useAppearance();
+    const { fmt } = useNumerals();
+    const { canWrite } = usePermissions();
 
     const { data, setData, post, processing, errors } = useForm({
         system_name: client?.system_name || '',
@@ -37,9 +54,56 @@ export default function SettingsIndex({ client, canEdit }: Props) {
         favicon: null as File | null,
     });
 
+    // Currencies: one form for the "add" row, a second for whichever row is
+    // being edited inline, so each keeps its own validation errors.
+    const addCurrency = useForm({ name: '', rate: '' });
+    const editCurrency = useForm({ name: '', rate: '' });
+
+    const [editingId, setEditingId] = useState<number | null>(null);
+    const [deleteId, setDeleteId] = useState<number | null>(null);
+
     function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
         post('/settings', { forceFormData: true });
+    }
+
+    function handleAddCurrency(e: React.FormEvent) {
+        e.preventDefault();
+        addCurrency.post('/currencies', {
+            preserveScroll: true,
+            onSuccess: () => addCurrency.reset(),
+        });
+    }
+
+    function startEdit(currency: Currency) {
+        setEditingId(currency.id);
+        editCurrency.setData({
+            name: currency.name,
+            rate: String(currency.rate),
+        });
+        editCurrency.clearErrors();
+    }
+
+    function cancelEdit() {
+        setEditingId(null);
+        editCurrency.reset();
+        editCurrency.clearErrors();
+    }
+
+    function handleUpdateCurrency(id: number) {
+        editCurrency.put(`/currencies/${id}`, {
+            preserveScroll: true,
+            onSuccess: () => cancelEdit(),
+        });
+    }
+
+    function handleDeleteCurrency() {
+        if (deleteId === null) {
+            return;
+        }
+
+        router.delete(`/currencies/${deleteId}`, { preserveScroll: true });
+        setDeleteId(null);
     }
 
     return (
@@ -103,6 +167,206 @@ export default function SettingsIndex({ client, canEdit }: Props) {
                     </Card>
                 )}
 
+                {/* Currencies - per-workspace reference data used by transactions & expenses */}
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{t('currencies.title')}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {canWrite && (
+                            <form
+                                onSubmit={handleAddCurrency}
+                                className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start"
+                            >
+                                <div className="space-y-2">
+                                    <Label>
+                                        {t('currencies.currencyName')} *
+                                    </Label>
+                                    <Input
+                                        value={addCurrency.data.name}
+                                        onChange={(e) =>
+                                            addCurrency.setData(
+                                                'name',
+                                                e.target.value,
+                                            )
+                                        }
+                                        placeholder={t(
+                                            'currencies.namePlaceholder',
+                                        )}
+                                        className="w-full sm:w-48"
+                                    />
+                                    <InputError
+                                        message={addCurrency.errors.name}
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>
+                                        {t('currencies.exchangeRate')} *
+                                    </Label>
+                                    <NumericInput
+                                        value={addCurrency.data.rate}
+                                        onValueChange={(v) =>
+                                            addCurrency.setData('rate', v)
+                                        }
+                                        placeholder="0.00"
+                                        className="w-full sm:w-40"
+                                    />
+                                    <InputError
+                                        message={addCurrency.errors.rate}
+                                    />
+                                </div>
+                                <Button
+                                    type="submit"
+                                    disabled={addCurrency.processing}
+                                    className="sm:mt-8"
+                                >
+                                    <Plus className="h-4 w-4" />
+                                    {t('common.add')}
+                                </Button>
+                            </form>
+                        )}
+
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>{t('common.name')}</TableHead>
+                                    <TableHead>
+                                        {t('currencies.exchangeRate')}
+                                    </TableHead>
+                                    {canWrite && (
+                                        <TableHead>
+                                            {t('common.actions')}
+                                        </TableHead>
+                                    )}
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {currencies.length === 0 ? (
+                                    <TableRow>
+                                        <TableCell
+                                            colSpan={canWrite ? 3 : 2}
+                                            className="text-center text-muted-foreground"
+                                        >
+                                            {t('currencies.noCurrencies')}
+                                        </TableCell>
+                                    </TableRow>
+                                ) : (
+                                    currencies.map((currency) =>
+                                        editingId === currency.id ? (
+                                            <TableRow key={currency.id}>
+                                                <TableCell>
+                                                    <Input
+                                                        value={
+                                                            editCurrency.data
+                                                                .name
+                                                        }
+                                                        onChange={(e) =>
+                                                            editCurrency.setData(
+                                                                'name',
+                                                                e.target.value,
+                                                            )
+                                                        }
+                                                        className="w-full sm:w-40"
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            editCurrency.errors
+                                                                .name
+                                                        }
+                                                    />
+                                                </TableCell>
+                                                <TableCell>
+                                                    <NumericInput
+                                                        value={
+                                                            editCurrency.data
+                                                                .rate
+                                                        }
+                                                        onValueChange={(v) =>
+                                                            editCurrency.setData(
+                                                                'rate',
+                                                                v,
+                                                            )
+                                                        }
+                                                        className="w-full sm:w-32"
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            editCurrency.errors
+                                                                .rate
+                                                        }
+                                                    />
+                                                </TableCell>
+                                                <TableCell>
+                                                    <div className="flex gap-1">
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            disabled={
+                                                                editCurrency.processing
+                                                            }
+                                                            onClick={() =>
+                                                                handleUpdateCurrency(
+                                                                    currency.id,
+                                                                )
+                                                            }
+                                                        >
+                                                            <Check className="h-4 w-4 text-green-600" />
+                                                        </Button>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            onClick={cancelEdit}
+                                                        >
+                                                            <X className="h-4 w-4 text-muted-foreground" />
+                                                        </Button>
+                                                    </div>
+                                                </TableCell>
+                                            </TableRow>
+                                        ) : (
+                                            <TableRow key={currency.id}>
+                                                <TableCell className="font-medium">
+                                                    {currency.name}
+                                                </TableCell>
+                                                <TableCell>
+                                                    {fmt(currency.rate)}
+                                                </TableCell>
+                                                {canWrite && (
+                                                    <TableCell>
+                                                        <div className="flex gap-1">
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                onClick={() =>
+                                                                    startEdit(
+                                                                        currency,
+                                                                    )
+                                                                }
+                                                            >
+                                                                <Pencil className="h-4 w-4" />
+                                                            </Button>
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                onClick={() =>
+                                                                    setDeleteId(
+                                                                        currency.id,
+                                                                    )
+                                                                }
+                                                            >
+                                                                <Trash2 className="h-4 w-4 text-destructive" />
+                                                            </Button>
+                                                        </div>
+                                                    </TableCell>
+                                                )}
+                                            </TableRow>
+                                        ),
+                                    )
+                                )}
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                </Card>
+
                 {/* Theme Toggle */}
                 <Card>
                     <CardHeader>
@@ -131,6 +395,15 @@ export default function SettingsIndex({ client, canEdit }: Props) {
                     </CardContent>
                 </Card>
             </div>
+
+            <ConfirmDialog
+                open={deleteId !== null}
+                onConfirm={handleDeleteCurrency}
+                onCancel={() => setDeleteId(null)}
+                title={t('currencies.delete')}
+                description={t('currencies.deleteConfirm')}
+            />
+
             <Toaster position="top-left" />
         </>
     );

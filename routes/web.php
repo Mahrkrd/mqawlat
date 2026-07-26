@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\CustomerAuthController;
+use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\DashboardController;
@@ -30,6 +31,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // ---------------------------------------------------------------------
     Route::middleware('role:admin|user')->group(function () {
         Route::resource('customers', CustomerController::class)->except(['index', 'show']);
+
+        // Currencies are managed from the Settings page (no list page of their own),
+        // so only the write verbs are registered here.
+        Route::resource('currencies', CurrencyController::class)->only(['store', 'update', 'destroy']);
 
         Route::resource('expenses', ExpenseController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
 

@@ -278,6 +278,7 @@
         "currencyCreated": "Currency added successfully",
         "currencyUpdated": "Currency updated successfully",
         "currencyDeleted": "Currency deleted successfully",
+        "currencyInUse": "This currency cannot be deleted because it is used by transactions or expenses",
         "userCreated": "User added successfully",
         "userUpdated": "User updated successfully",
         "userDeleted": "User deleted successfully",
