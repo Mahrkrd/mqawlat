@@ -34,7 +34,7 @@ class ExpenseController extends Controller
 
         return Inertia::render('expenses/index', [
             'expenses' => $expenses,
-            'currencies' => $this->scopeViewable(Currency::query())->get(),
+            'currencies' => Currency::forClient($this->viewableClientId())->get(),
             'customers' => $this->scopeViewable(Customer::query())->select('id', 'name')->get(),
             'filters' => $request->only('search', 'category', 'currency_id', 'customer_id', 'from', 'to'),
         ]);
@@ -45,7 +45,7 @@ class ExpenseController extends Controller
         $clientId = Auth::user()->client_id;
         return Inertia::render('expenses/create', [
             'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
-            'currencies' => Currency::where('client_id', $clientId)->get(),
+            'currencies' => Currency::forClient($clientId)->get(),
         ]);
     }
 
@@ -73,7 +73,7 @@ class ExpenseController extends Controller
         return Inertia::render('expenses/edit', [
             'expense' => $expense->load(['category', 'currency', 'customer']),
             'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
-            'currencies' => Currency::where('client_id', $clientId)->get(),
+            'currencies' => Currency::forClient($clientId)->get(),
         ]);
     }
 

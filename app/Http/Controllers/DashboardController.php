@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Expense;
 use App\Models\Transaction;
-use App\Models\TransactionType;
+use App\Enums\TransactionType;
 use App\Models\Currency;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -29,15 +29,10 @@ class DashboardController extends Controller
         // window would report the wrong "owed" figure.
         $debtByCurrency = $this->outstandingDebtByCurrency();
 
-        // Currencies are per-workspace, so the Super Admin's combined view has
-        // several ids sharing one name (USD/IQD per user). Group by name and sum
-        // across every id for that name; a normal user has one id per name.
-        $currencyGroups = $this->scopeViewable(Currency::query())->get()->groupBy('name');
-
-        // Transaction type ids are per-workspace, so resolve deposit/withdrawal
-        // types by their operation rather than assuming fixed ids.
-        $depositTypeIds = $this->scopeViewable(TransactionType::query())->where('operation', '+')->pluck('id');
-        $withdrawalTypeIds = $this->scopeViewable(TransactionType::query())->where('operation', '-')->pluck('id');
+        // The system currencies are global, but a workspace may add custom ones,
+        // so the Super Admin's combined view can still have several ids sharing a
+        // name. Group by name and sum across every id for that name.
+        $currencyGroups = Currency::forClient($this->viewableClientId())->get()->groupBy('name');
 
         $currencyStats = [];
 
@@ -52,7 +47,7 @@ class DashboardController extends Controller
 
             $withdrawalTotal = (float) $this->scopeViewable(Transaction::query())
                 ->whereIn('currency_id', $currencyIds)
-                ->whereIn('transaction_type_id', $withdrawalTypeIds)
+                ->where('type', TransactionType::Withdrawal)
                 ->whereBetween('created_at', [$fromStart, $toEnd])
                 ->sum('amount');
 
@@ -61,7 +56,7 @@ class DashboardController extends Controller
             // Paid = Deposits (by created_at)
             $paid = (float) $this->scopeViewable(Transaction::query())
                 ->whereIn('currency_id', $currencyIds)
-                ->whereIn('transaction_type_id', $depositTypeIds)
+                ->where('type', TransactionType::Deposit)
                 ->whereBetween('created_at', [$fromStart, $toEnd])
                 ->sum('amount');
 
@@ -104,21 +99,18 @@ class DashboardController extends Controller
             $net[$currencyId][$customerId] = ($net[$currencyId][$customerId] ?? 0.0) + $delta;
         };
 
-        // Map transaction type id => operation ('+' deposit / '-' withdrawal).
-        $operations = $this->scopeViewable(TransactionType::query())->pluck('operation', 'id');
-
         $this->scopeViewable(Transaction::query())
             ->whereNotNull('customer_id')
-            ->groupBy('customer_id', 'currency_id', 'transaction_type_id')
-            ->selectRaw('customer_id as cid, currency_id, transaction_type_id as tid, SUM(amount) as total')
+            ->groupBy('customer_id', 'currency_id', 'type')
+            ->selectRaw('customer_id as cid, currency_id, type, SUM(amount) as total')
             ->get()
-            ->each(function ($row) use ($addNet, $operations) {
-                $op = $operations[$row->tid] ?? null;
-                if ($op === null) {
+            ->each(function ($row) use ($addNet) {
+                // Deposits credit the customer, withdrawals debit them.
+                $type = TransactionType::tryFrom($row->type);
+                if ($type === null) {
                     return;
                 }
-                $sign = $op === '+' ? 1 : -1;
-                $addNet((int) $row->currency_id, (int) $row->cid, $sign * (float) $row->total);
+                $addNet((int) $row->currency_id, (int) $row->cid, $type->sign() * (float) $row->total);
             });
 
         $this->scopeViewable(Expense::query())

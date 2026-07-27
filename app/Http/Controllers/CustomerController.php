@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TransactionType;
 use App\Http\Requests\StoreCustomerRequest;
 use App\Models\Customer;
 use App\Models\Currency;
@@ -48,7 +49,7 @@ class CustomerController extends Controller
             return [];
         }
 
-        $currencyNames = $this->scopeViewable(Currency::query())->pluck('name', 'id');
+        $currencyNames = Currency::forClient($this->viewableClientId())->pluck('name', 'id');
         $result = [];
 
         $add = function (int $cid, ?int $currencyId, float $delta) use (&$result, $currencyNames) {
@@ -59,19 +60,20 @@ class CustomerController extends Controller
             $result[$cid][$name] = ($result[$cid][$name] ?? 0) + $delta;
         };
 
-        // Deposits (+) and withdrawals (-) grouped by customer, currency, operation.
+        // Deposits (+) and withdrawals (-) grouped by customer, currency, type.
         $transactions = DB::table('transactions')
-            ->join('transaction_types', 'transactions.transaction_type_id', '=', 'transaction_types.id')
-            ->whereIn('transactions.customer_id', $customerIds)
-            ->whereNull('transactions.deleted_at')
-            ->whereNull('transaction_types.deleted_at')
-            ->groupBy('transactions.customer_id', 'transactions.currency_id', 'transaction_types.operation')
-            ->selectRaw('transactions.customer_id as cid, transactions.currency_id as currency_id, transaction_types.operation as operation, SUM(transactions.amount) as total')
+            ->whereIn('customer_id', $customerIds)
+            ->whereNull('deleted_at')
+            ->groupBy('customer_id', 'currency_id', 'type')
+            ->selectRaw('customer_id as cid, currency_id, type, SUM(amount) as total')
             ->get();
 
         foreach ($transactions as $row) {
-            $sign = $row->operation === '+' ? 1 : -1;
-            $add((int) $row->cid, $row->currency_id, $sign * (float) $row->total);
+            $type = TransactionType::tryFrom($row->type);
+            if ($type === null) {
+                continue;
+            }
+            $add((int) $row->cid, $row->currency_id, $type->sign() * (float) $row->total);
         }
 
         // Expenses reduce the balance.
@@ -111,13 +113,13 @@ class CustomerController extends Controller
         $customer->load('client');
 
         $expenses = $customer->expenses()->with(['category', 'currency'])->latest()->paginate(10, ['*'], 'expenses_page');
-        $transactions = $customer->transactions()->with(['transactionType', 'currency'])->latest()->paginate(10, ['*'], 'transactions_page');
+        $transactions = $customer->transactions()->with(['currency'])->latest()->paginate(10, ['*'], 'transactions_page');
 
-        $currencies = Currency::where('client_id', $customer->client_id)->get();
+        $currencies = Currency::forClient($customer->client_id)->get();
         $balances = [];
         foreach ($currencies as $currency) {
-            $deposits = $customer->transactions()->whereHas('transactionType', fn($q) => $q->where('operation', '+'))->where('currency_id', $currency->id)->sum('amount');
-            $withdrawals = $customer->transactions()->whereHas('transactionType', fn($q) => $q->where('operation', '-'))->where('currency_id', $currency->id)->sum('amount');
+            $deposits = $customer->transactions()->where('type', TransactionType::Deposit)->where('currency_id', $currency->id)->sum('amount');
+            $withdrawals = $customer->transactions()->where('type', TransactionType::Withdrawal)->where('currency_id', $currency->id)->sum('amount');
             $totalExpenses = $customer->expenses()->where('currency_id', $currency->id)->sum('amount');
             $balances[$currency->name] = [
                 'deposits' => $deposits,

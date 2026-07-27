@@ -17,12 +17,17 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { getCurrencyLabel } from '@/lib/currency';
 import { getTransactionTypeLabel } from '@/lib/transaction-types';
-import type { Transaction, TransactionType, Currency } from '@/types/models';
+import type {
+    Transaction,
+    TransactionTypeOption,
+    TransactionTypeValue,
+    Currency,
+} from '@/types/models';
 
 interface Props {
     transaction: Transaction;
     customers: { id: number; name: string }[];
-    transactionTypes: TransactionType[];
+    transactionTypes: TransactionTypeOption[];
     currencies: Currency[];
 }
 
@@ -35,7 +40,7 @@ export default function TransactionEdit({
     const { t } = useTranslation();
     const { data, setData, put, processing, errors } = useForm({
         customer_id: String(transaction.customer_id || ''),
-        transaction_type_id: String(transaction.transaction_type_id || ''),
+        type: (transaction.type ?? '') as TransactionTypeValue | '',
         currency_id: String(transaction.currency_id || ''),
         amount: String(transaction.amount || ''),
         transaction_date: transaction.transaction_date || '',
@@ -90,9 +95,9 @@ export default function TransactionEdit({
                                         {t('transactions.transactionType')} *
                                     </Label>
                                     <Select
-                                        value={data.transaction_type_id}
+                                        value={data.type}
                                         onValueChange={(v) =>
-                                            setData('transaction_type_id', v)
+                                            setData('type', v as TransactionTypeValue)
                                         }
                                     >
                                         <SelectTrigger>
@@ -101,20 +106,18 @@ export default function TransactionEdit({
                                         <SelectContent>
                                             {transactionTypes.map((type) => (
                                                 <SelectItem
-                                                    key={type.id}
-                                                    value={String(type.id)}
+                                                    key={type.value}
+                                                    value={type.value}
                                                 >
                                                     {getTransactionTypeLabel(
-                                                        type,
+                                                        type.value,
                                                         t,
                                                     )}
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
-                                    <InputError
-                                        message={errors.transaction_type_id}
-                                    />
+                                    <InputError message={errors.type} />
                                 </div>
                                 <div className="space-y-2">
                                     <Label>{t('common.currency')} *</Label>

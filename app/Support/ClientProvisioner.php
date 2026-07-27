@@ -9,28 +9,20 @@ use App\Models\Client;
  *
  * Every business record in the app is scoped by `client_id`, so giving each user
  * their own Client is what isolates their data, pages, exports and settings from
- * everyone else's. This seeds the baseline reference data a fresh workspace needs
- * to be usable: currencies and transaction types.
+ * everyone else's.
+ *
+ * There is no reference data left to seed per workspace: the system currencies
+ * are global rows shared by every client (see Currency::SYSTEM) and transaction
+ * types are hard-coded in App\Enums\TransactionType. A new workspace picks both
+ * up automatically, so nothing is duplicated per signup.
  */
 class ClientProvisioner
 {
     public static function provision(string $name): Client
     {
-        $client = Client::create([
+        return Client::create([
             'name' => $name,
             'system_name' => $name,
         ]);
-
-        $client->currencies()->createMany([
-            ['name' => 'IQD', 'rate' => 1],
-            ['name' => 'USD', 'rate' => 1540],
-        ]);
-
-        $client->transactionTypes()->createMany([
-            ['name' => 'Deposit', 'operation' => '+'],
-            ['name' => 'Withdrawal', 'operation' => '-'],
-        ]);
-
-        return $client;
     }
 }

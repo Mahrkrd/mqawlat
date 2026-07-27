@@ -48,11 +48,11 @@ class HandleInertiaRequests extends Middleware
                 'system_icon' => ($user?->client ?? $customer?->client)?->system_icon,
                 'favicon' => ($user?->client ?? $customer?->client)?->favicon,
             ] : null,
-            // Currencies are per-workspace (client). Share only the current
-            // account's currencies so a user never sees another user's list.
+            // The global system currencies plus any the account's own workspace
+            // added, so a user never sees another workspace's custom currencies.
             'currencies' => fn () => $user
-                ? Currency::where('client_id', $user->client_id)->get()
-                : ($customer ? Currency::where('client_id', $customer->client_id)->get() : collect()),
+                ? Currency::forClient($user->client_id)->get()
+                : ($customer ? Currency::forClient($customer->client_id)->get() : collect()),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

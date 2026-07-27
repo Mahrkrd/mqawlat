@@ -21,7 +21,7 @@ class TransactionsExport implements FromQuery, WithHeadings, WithMapping
         // A null clientId means "all workspaces" (Super Admin read-only export).
         $query = Transaction::query()
             ->when($this->clientId !== null, fn ($q) => $q->where('client_id', $this->clientId))
-            ->with(['transactionType', 'currency', 'customer']);
+            ->with(['currency', 'customer']);
 
         if ($this->customerId) {
             $query->where('customer_id', $this->customerId);
@@ -48,7 +48,9 @@ class TransactionsExport implements FromQuery, WithHeadings, WithMapping
             $transaction->customer?->name ?? '-',
             $transaction->amount,
             $transaction->currency?->name ?? '-',
-            $transaction->transactionType?->name ?? '-',
+            // Type is a hard-coded enum; translate its English name the same way
+            // the rest of this Arabic export does.
+            $transaction->type ? __($transaction->type->name) : '-',
             $transaction->transaction_date?->format('Y-m-d') ?? '-',
         ];
     }

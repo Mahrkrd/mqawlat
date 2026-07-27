@@ -205,7 +205,7 @@ export default function PortalDashboard({
                                         <TableCell>{trx.ref}</TableCell>
                                         <TableCell>
                                             {getTransactionTypeLabel(
-                                                trx.transactionType,
+                                                trx.type,
                                                 t,
                                             )}
                                         </TableCell>

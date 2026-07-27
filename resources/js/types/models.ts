@@ -4,6 +4,8 @@ export type Currency = {
     id: number;
     name: string;
     rate: number;
+    /** USD and IQD are fixed by the system: rate is editable, name is not, and they cannot be deleted. */
+    is_system?: boolean;
 };
 
 export type ExpenseCategory = {
@@ -28,10 +30,17 @@ export type Expense = {
     created_at: string;
 };
 
-export type TransactionType = {
-    id: number;
-    name: string;
+/**
+ * Hard-coded in the backend (App\Enums\TransactionType) — there is no database
+ * table, so these two values are the only ones that can ever exist.
+ */
+export type TransactionTypeValue = 'deposit' | 'withdrawal';
+
+/** One selectable type, as sent by TransactionType::options(). */
+export type TransactionTypeOption = {
+    value: TransactionTypeValue;
     operation: '+' | '-';
+    label_key: string;
 };
 
 export type Transaction = {
@@ -40,10 +49,9 @@ export type Transaction = {
     client_id: number;
     customer_id: number | null;
     transaction_date: string | null;
-    transaction_type_id: number;
+    type: TransactionTypeValue;
     currency_id: number;
     amount: number;
-    transactionType?: TransactionType;
     currency?: Currency;
     customer?: Customer;
     created_at: string;

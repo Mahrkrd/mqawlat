@@ -250,7 +250,9 @@
         "currencyName": "Currency name",
         "exchangeRate": "Exchange rate",
         "usd": "US Dollar",
-        "iqd": "Iraqi Dinar"
+        "iqd": "Iraqi Dinar",
+        "system": "System",
+        "systemHint": "This currency is fixed by the system. Its rate can be updated, but it cannot be renamed or deleted."
     },
     "customerPortal": {
         "title": "Customer Portal",
@@ -283,6 +285,7 @@
         "userUpdated": "User updated successfully",
         "userDeleted": "User deleted successfully",
         "cannotDeleteSelf": "You cannot delete your own account",
-        "settingsUpdated": "Settings updated successfully"
+        "settingsUpdated": "Settings updated successfully",
+        "currencySystem": "This currency is fixed by the system and cannot be deleted"
     }
 }

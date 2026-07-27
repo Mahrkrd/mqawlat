@@ -35,18 +35,18 @@ import { getTransactionTypeLabel } from '@/lib/transaction-types';
 import type {
     PaginatedData,
     Transaction,
-    TransactionType,
+    TransactionTypeOption,
     Currency,
 } from '@/types/models';
 
 interface Props {
     transactions: PaginatedData<Transaction>;
     customers: { id: number; name: string }[];
-    transactionTypes: TransactionType[];
+    transactionTypes: TransactionTypeOption[];
     currencies: Currency[];
     filters: {
         search?: string;
-        type_id?: string;
+        type?: string;
         currency_id?: string;
         customer_id?: string;
         from?: string;
@@ -65,7 +65,7 @@ export default function TransactionsIndex({
     const { fmt } = useNumerals();
     const { canWrite } = usePermissions();
     const [search, setSearch] = useState(filters.search || '');
-    const [typeId, setTypeId] = useState(filters.type_id || '');
+    const [type, setType] = useState(filters.type || '');
     const [currencyId, setCurrencyId] = useState(filters.currency_id || '');
     const [customerId, setCustomerId] = useState(filters.customer_id || '');
     const [from, setFrom] = useState(filters.from || '');
@@ -73,19 +73,16 @@ export default function TransactionsIndex({
     const [deleteId, setDeleteId] = useState<number | null>(null);
     const hasActiveFilters = useHasActiveFilterParams([
         'search',
-        'type_id',
+        'type',
         'currency_id',
         'customer_id',
         'from',
         'to',
     ]);
-    const transactionTypeMap = new Map(
-        transactionTypes.map((type) => [type.id, type]),
-    );
 
     useAutoApplyFilters('/transactions', {
         search,
-        type_id: typeId,
+        type,
         currency_id: currencyId,
         customer_id: customerId,
         from,
@@ -98,7 +95,7 @@ export default function TransactionsIndex({
             '/transactions',
             {
                 search: search || undefined,
-                type_id: typeId || undefined,
+                type: type || undefined,
                 currency_id: currencyId || undefined,
                 customer_id: customerId || undefined,
                 from: from || undefined,
@@ -160,17 +157,17 @@ export default function TransactionsIndex({
                         className="w-full sm:max-w-xs"
                     />
                     <Select
-                        value={typeId}
-                        onValueChange={(v) => setTypeId(v === 'all' ? '' : v)}
+                        value={type}
+                        onValueChange={(v) => setType(v === 'all' ? '' : v)}
                     >
                         <SelectTrigger className="w-full sm:w-40">
                             <SelectValue placeholder={t('common.type')} />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="all">{t('common.all')}</SelectItem>
-                            {transactionTypes.map((type) => (
-                                <SelectItem key={type.id} value={String(type.id)}>
-                                    {getTransactionTypeLabel(type, t)}
+                            {transactionTypes.map((option) => (
+                                <SelectItem key={option.value} value={option.value}>
+                                    {getTransactionTypeLabel(option.value, t)}
                                 </SelectItem>
                             ))}
                         </SelectContent>
@@ -270,13 +267,7 @@ export default function TransactionsIndex({
                                         {getCurrencyLabel(txn.currency, t)}
                                     </TableCell>
                                     <TableCell>
-                                        {getTransactionTypeLabel(
-                                            txn.transactionType ??
-                                                transactionTypeMap.get(
-                                                    txn.transaction_type_id,
-                                                ),
-                                            t,
-                                        )}
+                                        {getTransactionTypeLabel(txn.type, t)}
                                     </TableCell>
                                     <TableCell>
                                         {formatDate(txn.transaction_date)}

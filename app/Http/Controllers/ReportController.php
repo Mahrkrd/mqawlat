@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TransactionType;
 use App\Models\Expense;
 use App\Models\Transaction;
 use App\Models\Currency;
@@ -16,10 +17,10 @@ class ReportController extends Controller
         $from = $request->get('from');
         $to = $request->get('to');
 
-        // Currencies are per-workspace, so the Super Admin's combined view has
-        // several ids sharing one name. Group by name and aggregate across all
-        // ids for that name; a normal user has a single id per name.
-        $currencyGroups = $this->scopeViewable(Currency::query())->get()->groupBy('name');
+        // The system currencies are global, but a workspace may add custom ones,
+        // so the Super Admin's combined view can still have several ids sharing a
+        // name. Group by name and aggregate across all ids for that name.
+        $currencyGroups = Currency::forClient($this->viewableClientId())->get()->groupBy('name');
         $report = [];
 
         foreach ($currencyGroups as $name => $group) {
@@ -27,9 +28,9 @@ class ReportController extends Controller
 
             $expenseQuery = $this->scopeViewable(Expense::query())->whereIn('currency_id', $currencyIds);
             $depositQuery = $this->scopeViewable(Transaction::query())->whereIn('currency_id', $currencyIds)
-                ->whereHas('transactionType', fn($q) => $q->where('operation', '+'));
+                ->where('type', TransactionType::Deposit);
             $withdrawalQuery = $this->scopeViewable(Transaction::query())->whereIn('currency_id', $currencyIds)
-                ->whereHas('transactionType', fn($q) => $q->where('operation', '-'));
+                ->where('type', TransactionType::Withdrawal);
 
             if ($from) {
                 $expenseQuery->where('date', '>=', $from);

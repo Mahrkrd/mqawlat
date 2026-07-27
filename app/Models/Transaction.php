@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TransactionType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,7 +17,7 @@ class Transaction extends Model
         'client_id',
         'customer_id',
         'transaction_date',
-        'transaction_type_id',
+        'type',
         'currency_id',
         'amount',
     ];
@@ -26,12 +27,9 @@ class Transaction extends Model
         return [
             'amount' => 'decimal:2',
             'transaction_date' => 'date',
+            // Hard-coded in App\Enums\TransactionType — there is no lookup table.
+            'type' => TransactionType::class,
         ];
-    }
-
-    public function transactionType(): BelongsTo
-    {
-        return $this->belongsTo(TransactionType::class);
     }
 
     public function currency(): BelongsTo

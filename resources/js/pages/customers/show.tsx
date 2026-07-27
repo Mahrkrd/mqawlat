@@ -194,7 +194,7 @@ export default function CustomerShow({
                                         <TableCell>{trx.ref}</TableCell>
                                         <TableCell>
                                             {getTransactionTypeLabel(
-                                                trx.transactionType,
+                                                trx.type,
                                                 t,
                                             )}
                                         </TableCell>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TransactionType;
 use App\Models\Currency;
 use App\Exports\ExpensesExport;
 use App\Exports\TransactionsExport;
@@ -17,16 +18,16 @@ class CustomerPortalController extends Controller
         $customer->load('client');
 
         $expenses = $customer->expenses()->with(['category', 'currency'])->latest()->paginate(10, ['*'], 'expenses_page');
-        $transactions = $customer->transactions()->with(['transactionType', 'currency'])->latest()->paginate(10, ['*'], 'transactions_page');
+        $transactions = $customer->transactions()->with(['currency'])->latest()->paginate(10, ['*'], 'transactions_page');
 
-        $currencies = Currency::where('client_id', $customer->client_id)->get();
+        $currencies = Currency::forClient($customer->client_id)->get();
         $balances = [];
         foreach ($currencies as $currency) {
             // Same formula the admin customer profile uses, so the debt the
             // customer sees here matches exactly:
             // balance = deposits - withdrawals - expenses.
-            $deposits = $customer->transactions()->whereHas('transactionType', fn($q) => $q->where('operation', '+'))->where('currency_id', $currency->id)->sum('amount');
-            $withdrawals = $customer->transactions()->whereHas('transactionType', fn($q) => $q->where('operation', '-'))->where('currency_id', $currency->id)->sum('amount');
+            $deposits = $customer->transactions()->where('type', TransactionType::Deposit)->where('currency_id', $currency->id)->sum('amount');
+            $withdrawals = $customer->transactions()->where('type', TransactionType::Withdrawal)->where('currency_id', $currency->id)->sum('amount');
             $totalExpenses = $customer->expenses()->where('currency_id', $currency->id)->sum('amount');
             $balances[$currency->name] = [
                 'deposits' => $deposits,

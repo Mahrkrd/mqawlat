@@ -1,31 +1,22 @@
 import type { TFunction } from 'i18next';
-import type { TransactionType } from '@/types/models';
+import type { TransactionTypeValue } from '@/types/models';
 
+/**
+ * Transaction types are hard-coded in the backend (App\Enums\TransactionType),
+ * so the value is always one of two known strings — no lookup table, and no
+ * need to guess a label from a user-supplied name.
+ */
 export function getTransactionTypeLabel(
-    type: TransactionType | undefined,
+    type: TransactionTypeValue | '' | undefined | null,
     t: TFunction,
 ): string {
-    if (!type) {
-        return '-';
-    }
-
-    if (type.operation === '+') {
+    if (type === 'deposit') {
         return t('transactions.deposit');
     }
 
-    if (type.operation === '-') {
+    if (type === 'withdrawal') {
         return t('transactions.withdrawal');
     }
 
-    const normalizedName = type.name.trim().toLowerCase();
-
-    if (['deposit', 'deposits'].includes(normalizedName)) {
-        return t('transactions.deposit');
-    }
-
-    if (['withdraw', 'withdrawal', 'withdrawals'].includes(normalizedName)) {
-        return t('transactions.withdrawal');
-    }
-
-    return type.name;
+    return '-';
 }

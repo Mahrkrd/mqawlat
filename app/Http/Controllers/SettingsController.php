@@ -21,8 +21,8 @@ class SettingsController extends Controller
         return Inertia::render('settings/index', [
             'client' => $client,
             'canEdit' => $user->isAdmin() || $user->isSuperAdmin(),
-            // Currencies are per-workspace reference data managed from this page.
-            'currencies' => Currency::where('client_id', $user->client_id)
+            // The global system currencies plus any this workspace added itself.
+            'currencies' => Currency::forClient($user->client_id)
                 ->orderBy('name')
                 ->get(),
         ]);

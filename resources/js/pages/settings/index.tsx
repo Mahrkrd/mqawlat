@@ -1,5 +1,5 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import { Check, Monitor, Moon, Pencil, Plus, Sun, Trash2, X } from 'lucide-react';
+import { Check, Lock, Monitor, Moon, Pencil, Plus, Sun, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '@/components/confirm-dialog';
@@ -255,6 +255,7 @@ export default function SettingsIndex({ client, canEdit, currencies }: Props) {
                                         editingId === currency.id ? (
                                             <TableRow key={currency.id}>
                                                 <TableCell>
+                                                    {/* USD/IQD names are fixed by the system; only the rate may change. */}
                                                     <Input
                                                         value={
                                                             editCurrency.data
@@ -265,6 +266,12 @@ export default function SettingsIndex({ client, canEdit, currencies }: Props) {
                                                                 'name',
                                                                 e.target.value,
                                                             )
+                                                        }
+                                                        readOnly={
+                                                            currency.is_system
+                                                        }
+                                                        disabled={
+                                                            currency.is_system
                                                         }
                                                         className="w-full sm:w-40"
                                                     />
@@ -325,7 +332,22 @@ export default function SettingsIndex({ client, canEdit, currencies }: Props) {
                                         ) : (
                                             <TableRow key={currency.id}>
                                                 <TableCell className="font-medium">
-                                                    {currency.name}
+                                                    <span className="flex items-center gap-2">
+                                                        {currency.name}
+                                                        {currency.is_system && (
+                                                            <span
+                                                                title={t(
+                                                                    'currencies.systemHint',
+                                                                )}
+                                                                className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-normal text-muted-foreground"
+                                                            >
+                                                                <Lock className="h-3 w-3" />
+                                                                {t(
+                                                                    'currencies.system',
+                                                                )}
+                                                            </span>
+                                                        )}
+                                                    </span>
                                                 </TableCell>
                                                 <TableCell>
                                                     {fmt(currency.rate)}
@@ -344,17 +366,20 @@ export default function SettingsIndex({ client, canEdit, currencies }: Props) {
                                                             >
                                                                 <Pencil className="h-4 w-4" />
                                                             </Button>
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="icon"
-                                                                onClick={() =>
-                                                                    setDeleteId(
-                                                                        currency.id,
-                                                                    )
-                                                                }
-                                                            >
-                                                                <Trash2 className="h-4 w-4 text-destructive" />
-                                                            </Button>
+                                                            {/* USD/IQD must always exist, so they have no delete action. */}
+                                                            {!currency.is_system && (
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="icon"
+                                                                    onClick={() =>
+                                                                        setDeleteId(
+                                                                            currency.id,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                                                </Button>
+                                                            )}
                                                         </div>
                                                     </TableCell>
                                                 )}

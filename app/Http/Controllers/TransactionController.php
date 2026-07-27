@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TransactionType;
 use App\Http\Requests\StoreTransactionRequest;
 use App\Models\Transaction;
-use App\Models\TransactionType;
 use App\Models\Customer;
 use App\Models\Currency;
 use App\Exports\TransactionsExport;
@@ -40,7 +40,7 @@ class TransactionController extends Controller
     public function index(Request $request)
     {
         $transactions = $this->scopeViewable(Transaction::query())
-            ->with(['transactionType', 'currency', 'customer'])
+            ->with(['currency', 'customer'])
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = $request->string('search')->toString();
 
@@ -50,7 +50,7 @@ class TransactionController extends Controller
                         ->orWhereHas('customer', fn($customerQuery) => $customerQuery->where('name', 'like', "%{$search}%"));
                 });
             })
-            ->when($request->filled('type_id'), fn($query) => $query->where('transaction_type_id', $request->integer('type_id')))
+            ->when($request->filled('type'), fn($query) => $query->where('type', $request->string('type')->toString()))
             ->when($request->filled('currency_id'), fn($query) => $query->where('currency_id', $request->integer('currency_id')))
             ->when($request->filled('customer_id'), fn($query) => $query->where('customer_id', $request->integer('customer_id')))
             ->when($request->from, fn($q, $d) => $q->where('transaction_date', '>=', $d))
@@ -61,10 +61,10 @@ class TransactionController extends Controller
 
         return Inertia::render('transactions/index', [
             'transactions' => $transactions,
-            'currencies' => $this->scopeViewable(Currency::query())->get(),
+            'currencies' => Currency::forClient($this->viewableClientId())->get(),
             'customers' => $this->scopeViewable(Customer::query())->select('id', 'name')->get(),
-            'transactionTypes' => $this->scopeViewable(TransactionType::query())->get(),
-            'filters' => $request->only('search', 'type_id', 'currency_id', 'customer_id', 'from', 'to'),
+            'transactionTypes' => TransactionType::options(),
+            'filters' => $request->only('search', 'type', 'currency_id', 'customer_id', 'from', 'to'),
         ]);
     }
 
@@ -73,8 +73,8 @@ class TransactionController extends Controller
         $clientId = Auth::user()->client_id;
         return Inertia::render('transactions/create', [
             'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
-            'transactionTypes' => TransactionType::where('client_id', $clientId)->get(),
-            'currencies' => Currency::where('client_id', $clientId)->get(),
+            'transactionTypes' => TransactionType::options(),
+            'currencies' => Currency::forClient($clientId)->get(),
         ]);
     }
 
@@ -95,10 +95,10 @@ class TransactionController extends Controller
         $clientId = Auth::user()->client_id;
 
         return Inertia::render('transactions/edit', [
-            'transaction' => $transaction->load(['transactionType', 'currency', 'customer']),
+            'transaction' => $transaction->load(['currency', 'customer']),
             'customers' => Customer::where('client_id', $clientId)->select('id', 'name')->get(),
-            'transactionTypes' => TransactionType::where('client_id', $clientId)->get(),
-            'currencies' => Currency::where('client_id', $clientId)->get(),
+            'transactionTypes' => TransactionType::options(),
+            'currencies' => Currency::forClient($clientId)->get(),
         ]);
     }
 
